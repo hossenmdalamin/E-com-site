@@ -38,6 +38,7 @@ assert.match(css,/column-gap:16px !important/);
 assert.match(css,/#socialLinks \.social-icon-link\.youtube\{[\s\S]*?background:#FF0033/);
 assert.match(css,/#socialLinks \.social-icon-link\.facebook\{[\s\S]*?background:#0866FF/);
 assert.match(css,/#socialLinks \.social-icon-link\.tiktok\{[\s\S]*?background:#000/);
+assert.match(css,/\.top-links-theme-strip #socialLinks \.social-icon-link,[\s\S]*?\.pm-theme-switcher button\{[\s\S]*?border-radius:0 !important/);
 assert.match(app,/#25F4EE/);
 assert.match(app,/#FE2C55/);
 assert.match(app,/const selected=theme==="light"\?"light":"dark"/);
