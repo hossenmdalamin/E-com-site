@@ -1602,3 +1602,10 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
   .top-links-theme-strip .social-links-label{font-size:6.5px}
   .top-links-theme-strip .pm-theme-switcher button{flex-basis:25px;width:25px;height:25px;min-height:25px;padding:3px}
 }
+
+
+/* Square-corner treatment for social brand tiles and theme icon controls */
+.top-links-theme-strip #socialLinks .social-icon-link,
+.top-links-theme-strip .pm-theme-switcher button{
+  border-radius:0 !important;
+}
