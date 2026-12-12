@@ -1415,3 +1415,63 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
   .top-links-theme-strip>.pm-theme-switcher{gap:3px}
   .top-links-theme-strip .pm-theme-switcher button{padding:3px 5px;font-size:8px}
 }
+
+/* Equal-width, single-line social and theme strip */
+.top-links-theme-strip{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:center;
+  gap:0;
+}
+.top-links-theme-strip>.top-social-strip{
+  width:100%;
+  min-width:0;
+  justify-content:center;
+  padding:0 8px 0 0;
+  border-right:1px solid var(--line);
+}
+.top-links-theme-strip .top-social-links{
+  width:100%;
+  min-width:0;
+  justify-content:center;
+  gap:clamp(4px,1.2vw,9px);
+}
+.top-links-theme-strip>.pm-theme-switcher{
+  width:100%;
+  min-width:0;
+  justify-content:center;
+  gap:clamp(2px,.7vw,6px);
+  margin:0;
+  padding:0 0 0 7px;
+}
+.top-links-theme-strip .pm-theme-switcher>span{
+  flex:0 1 auto;
+  min-width:0;
+  font-size:clamp(7px,1vw,9px);
+}
+.top-links-theme-strip .pm-theme-switcher button{
+  flex:1 1 0;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  padding:4px clamp(2px,.65vw,7px);
+  font-size:clamp(7px,1vw,9px);
+  text-overflow:ellipsis;
+}
+@media(max-width:760px){
+  .top-links-theme-strip{gap:0}
+  .top-links-theme-strip>.top-social-strip{padding-right:5px}
+  .top-links-theme-strip>.pm-theme-switcher{gap:2px;padding-left:5px}
+  .top-links-theme-strip .pm-theme-switcher>span{font-size:7px}
+  .top-links-theme-strip .pm-theme-switcher button{min-height:24px;padding:3px 2px;font-size:8px}
+}
+@media(max-width:380px){
+  .top-links-theme-strip{padding-right:5px;padding-left:5px}
+  .top-links-theme-strip .top-social-links{gap:3px}
+  .top-links-theme-strip .social-icon-link{width:22px;height:22px}
+  .top-links-theme-strip .social-icon-link svg{width:12px;height:12px}
+  .top-links-theme-strip>.top-social-strip{padding-right:4px}
+  .top-links-theme-strip>.pm-theme-switcher{gap:2px;padding-left:4px}
+  .top-links-theme-strip .pm-theme-switcher>span{font-size:6px}
+  .top-links-theme-strip .pm-theme-switcher button{min-height:23px;padding:2px 1px;font-size:7px}
+}
