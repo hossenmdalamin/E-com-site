@@ -57,6 +57,20 @@ jobs:
       - name: Start isolated local Supabase stack and apply migrations + seed
         run: |
           supabase --version
+          # CI exercises Auth, database, REST and Storage; SMTP inbox is not used by
+          # these tests. Disable only its listener here to avoid shared-runner port
+          # 54324 collisions, without changing the developer's local config.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          config_path = Path("supabase/config.toml")
+          config = config_path.read_text()
+          enabled = "[local_smtp]\nenabled = true"
+          disabled = "[local_smtp]\nenabled = false"
+          if enabled not in config:
+              raise SystemExit("Expected [local_smtp] enabled setting was not found")
+          config_path.write_text(config.replace(enabled, disabled, 1))
+          PY
           supabase start
           supabase db reset
 
