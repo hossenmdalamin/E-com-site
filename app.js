@@ -849,14 +849,13 @@ if(initialParams.get("cart")==="1"){openCart();history.replaceState({}, "", loca
 
 /* Customer-selectable storefront themes and mobile navigation */
 function applyStoreTheme(theme){
- const allowed=["cyber","light","dark"];
- const selected=allowed.includes(theme)?theme:"cyber";
+ const selected=theme==="light"?"light":"dark";
  document.body.dataset.storeTheme=selected;
  try{localStorage.setItem("pm_store_theme",selected)}catch{}
  document.querySelectorAll("[data-store-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeTheme===selected)));
 }
 document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme)));
-try{applyStoreTheme(localStorage.getItem("pm_store_theme")||"cyber")}catch{applyStoreTheme("cyber")}
+try{applyStoreTheme(localStorage.getItem("pm_store_theme")||"dark")}catch{applyStoreTheme("dark")}
 const mobileNavItems=[...document.querySelectorAll(".pm-mobile-bottom-nav [data-mobile-nav]")];
 function setMobileNavActive(active){mobileNavItems.forEach(item=>{const selected=item===active;item.classList.toggle("active",selected);if(selected)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current")})}
 $("mobileHomeOpen")?.addEventListener("click",()=>{setMobileNavActive($("mobileHomeOpen"));$("products")?.scrollIntoView({behavior:"smooth",block:"start"})});
