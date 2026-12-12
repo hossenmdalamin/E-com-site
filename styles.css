@@ -1475,3 +1475,74 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
   .top-links-theme-strip .pm-theme-switcher>span{font-size:6px}
   .top-links-theme-strip .pm-theme-switcher button{min-height:23px;padding:2px 1px;font-size:7px}
 }
+
+
+/* Social brand colors and explicit horizontal spacing */
+.top-links-theme-strip #socialLinks.social-links{
+  display:flex !important;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  gap:16px !important;
+  column-gap:16px !important;
+  row-gap:0 !important;
+}
+.top-links-theme-strip #socialLinks .social-icon-link{
+  display:grid;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  min-width:30px;
+  margin:0 !important;
+  padding:0;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  color:#fff;
+  background:#242a33;
+}
+.top-links-theme-strip #socialLinks .social-icon-link svg{
+  display:block;
+  width:17px;
+  height:17px;
+  fill:currentColor;
+}
+.top-links-theme-strip #socialLinks .social-icon-link.youtube{
+  background:#FF0033;
+  color:#fff;
+}
+.top-links-theme-strip #socialLinks .social-icon-link.facebook{
+  background:#0866FF;
+  color:#fff;
+}
+.top-links-theme-strip #socialLinks .social-icon-link.tiktok{
+  background:#000;
+  color:#fff;
+}
+@media(max-width:760px){
+  .top-links-theme-strip #socialLinks.social-links{
+    gap:14px !important;
+    column-gap:14px !important;
+  }
+  .top-links-theme-strip #socialLinks .social-icon-link{
+    flex-basis:28px;
+    width:28px;
+    height:28px;
+    min-width:28px;
+  }
+}
+@media(max-width:380px){
+  .top-links-theme-strip #socialLinks.social-links{
+    gap:12px !important;
+    column-gap:12px !important;
+  }
+  .top-links-theme-strip #socialLinks .social-icon-link{
+    flex-basis:27px;
+    width:27px;
+    height:27px;
+    min-width:27px;
+  }
+}
