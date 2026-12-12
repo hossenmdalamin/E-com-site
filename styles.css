@@ -1604,8 +1604,46 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
 }
 
 
-/* Square-corner treatment for social brand tiles and theme icon controls */
-.top-links-theme-strip #socialLinks .social-icon-link,
+/* Rectangular social brand tiles and theme icon controls */
+.top-links-theme-strip #socialLinks .social-icon-link{
+  flex-basis:34px;
+  width:34px;
+  min-width:34px;
+  height:28px;
+  border-radius:6px !important;
+}
 .top-links-theme-strip .pm-theme-switcher button{
-  border-radius:0 !important;
+  flex-basis:34px;
+  width:34px;
+  height:28px;
+  min-height:28px;
+  border-radius:6px !important;
+}
+@media(max-width:760px){
+  .top-links-theme-strip #socialLinks .social-icon-link{
+    flex-basis:32px;
+    width:32px;
+    min-width:32px;
+    height:27px;
+  }
+  .top-links-theme-strip .pm-theme-switcher button{
+    flex-basis:30px;
+    width:30px;
+    height:26px;
+    min-height:26px;
+  }
+}
+@media(max-width:380px){
+  .top-links-theme-strip #socialLinks .social-icon-link{
+    flex-basis:30px;
+    width:30px;
+    min-width:30px;
+    height:25px;
+  }
+  .top-links-theme-strip .pm-theme-switcher button{
+    flex-basis:28px;
+    width:28px;
+    height:24px;
+    min-height:24px;
+  }
 }
