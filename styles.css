@@ -1546,3 +1546,59 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
     min-width:27px;
   }
 }
+
+
+/* Labeled social links and compact, colored two-option theme controls */
+.top-links-theme-strip>.top-social-strip{
+  justify-content:center;
+  gap:clamp(4px,.8vw,10px);
+}
+.top-links-theme-strip .social-links-label{
+  flex:0 1 auto;
+  min-width:0;
+  color:var(--white,#f4f6fa);
+  font-size:clamp(7px,1.05vw,10px);
+  font-weight:700;
+  white-space:nowrap;
+}
+.top-links-theme-strip>.pm-theme-switcher{
+  justify-content:center;
+  gap:clamp(8px,1.4vw,16px);
+}
+.top-links-theme-strip .pm-theme-switcher button{
+  display:grid;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  min-height:30px;
+  padding:5px;
+  place-items:center;
+  border:1px solid transparent;
+  border-radius:50%;
+  background:transparent;
+  color:inherit;
+  cursor:pointer;
+}
+.top-links-theme-strip .pm-theme-switcher button svg{
+  display:block;
+  width:19px;
+  height:19px;
+}
+.top-links-theme-strip .pm-theme-switcher button[data-store-theme="light"]{color:#F59E0B}
+.top-links-theme-strip .pm-theme-switcher button[data-store-theme="dark"]{color:#A78BFA}
+.top-links-theme-strip .pm-theme-switcher button[aria-pressed="true"]{
+  border-color:currentColor;
+  background:color-mix(in srgb,currentColor 13%,transparent);
+}
+@media(max-width:760px){
+  .top-links-theme-strip>.top-social-strip{gap:4px;padding-right:4px}
+  .top-links-theme-strip .social-links-label{font-size:7px}
+  .top-links-theme-strip>.pm-theme-switcher{gap:6px;padding-left:4px}
+  .top-links-theme-strip .pm-theme-switcher button{flex-basis:27px;width:27px;height:27px;min-height:27px;padding:4px}
+  .top-links-theme-strip .pm-theme-switcher button svg{width:18px;height:18px}
+}
+@media(max-width:380px){
+  .top-links-theme-strip>.top-social-strip{gap:3px;padding-right:2px}
+  .top-links-theme-strip .social-links-label{font-size:6.5px}
+  .top-links-theme-strip .pm-theme-switcher button{flex-basis:25px;width:25px;height:25px;min-height:25px;padding:3px}
+}
