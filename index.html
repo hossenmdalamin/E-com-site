@@ -118,6 +118,18 @@
 
     <section class="section" id="products">
       <div class="section-heading product-heading"><div><p class="eyebrow">THE PARTS MARKET EDIT</p><h2>রাইডারদের পছন্দের পণ্য</h2><p class="section-subtitle">আপনার পরবর্তী আপগ্রেড শুরু হোক এখান থেকেই।</p></div><div class="product-heading-meta"><span class="section-side-note">SHOP / 02</span><span class="muted product-count-pill" id="productCount"></span></div></div>
+      <div class="product-sort-toolbar">
+        <label for="productSort">সাজান:</label>
+        <select id="productSort" aria-label="পণ্য সাজান">
+          <option value="default">ডিফল্ট</option>
+          <option value="price-asc">দাম: কম থেকে বেশি</option>
+          <option value="price-desc">দাম: বেশি থেকে কম</option>
+          <option value="newest">নতুন পণ্য আগে</option>
+          <option value="oldest">পুরোনো পণ্য আগে</option>
+          <option value="name-asc">নাম: A থেকে Z</option>
+          <option value="name-desc">নাম: Z থেকে A</option>
+        </select>
+      </div>
       <div id="productGrid" class="product-grid"><div class="loading">পণ্য লোড হচ্ছে...</div></div>
     </section>
 
@@ -239,14 +251,14 @@
   <script src="./ticker.js?v=news-ticker-20261122"></script>
   <script src="./image-optimizer.js?v=image-opt-v1"></script>
   <script src="./product-media-cleanup.js?v=media-cleanup-v1"></script>
-  <script src="./app.js?v=compact-mobile-demo2-v3"></script>
+  <script src="./app.js?v=compact-mobile-demo2-v4"></script>
   <script src="./growth-storefront.js?v=20261204"></script>
   <script src="./store-growth.js?v=20261204"></script>
 
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=compact-mobile-demo2-v2").catch((error) => console.error("PWA service worker registration failed:", error));
+      navigator.serviceWorker.register("./sw.js?v=compact-mobile-demo2-v3").catch((error) => console.error("PWA service worker registration failed:", error));
     });
   }
 </script>
