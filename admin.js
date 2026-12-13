@@ -449,7 +449,21 @@ $('addVariant').onclick=()=>addVariantRow();$('productForm').onsubmit=saveProduc
 function updateAdminNavScrollState(){
  const sidebar=document.querySelector('.sidebar');
  if(!sidebar)return;
- sidebar.classList.toggle('sidebar-compact',window.matchMedia('(max-width:760px)').matches&&window.scrollY>90);
+
+ const isMobile=window.matchMedia('(max-width:760px)').matches;
+ const isCompact=sidebar.classList.contains('sidebar-compact');
+ const scrollY=window.scrollY;
+
+ // Use separate enter/exit thresholds so small scroll reversals cannot flicker the nav.
+ if(!isMobile){
+  if(isCompact)sidebar.classList.remove('sidebar-compact');
+  return;
+ }
+ if(!isCompact&&scrollY>90){
+  sidebar.classList.add('sidebar-compact');
+ }else if(isCompact&&scrollY<40){
+  sidebar.classList.remove('sidebar-compact');
+ }
 }
 window.addEventListener('scroll',updateAdminNavScrollState,{passive:true});
 window.addEventListener('resize',updateAdminNavScrollState);
