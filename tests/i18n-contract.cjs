@@ -108,17 +108,19 @@ assert.equal(api.t("Delivered"), "ডেলিভারি সম্পন্ন
 assert.equal(api.t("Cancelled"), "বাতিল");
 assert.equal(api.t("All rights reserved."), "সর্বস্বত্ব সংরক্ষিত।");
 assert.equal(api.t("Categories"), "ক্যাটাগরি");
+assert.ok(!api.t("Small").includes("সব"), "The English word Small must not be corrupted by a match for All");
+assert.ok(!api.t("small-print").includes("small-সব"), "Substring matches must not alter a larger token");
+
+api.setLanguage("en");
 assert.equal(api.t("সাজান:"), "Sort by:");
+assert.equal(api.t("পণ্য সাজান"), "Sort products");
+assert.equal(api.t("ডিফল্ট"), "Default");
 assert.equal(api.t("দাম: কম থেকে বেশি"), "Price: Low to High");
 assert.equal(api.t("দাম: বেশি থেকে কম"), "Price: High to Low");
 assert.equal(api.t("নতুন পণ্য আগে"), "Newest First");
 assert.equal(api.t("পুরোনো পণ্য আগে"), "Oldest First");
 assert.equal(api.t("নাম: A থেকে Z"), "Name: A to Z");
 assert.equal(api.t("নাম: Z থেকে A"), "Name: Z to A");
-assert.ok(!api.t("Small").includes("সব"), "The English word Small must not be corrupted by a match for All");
-assert.ok(!api.t("small-print").includes("small-সব"), "Substring matches must not alter a larger token");
-
-api.setLanguage("en");
 assert.equal(api.t("অপেক্ষমাণ"), "Pending", "Order statuses must translate into English");
 assert.equal(api.t("View বিস্তারিত →"), "View Details →", "Mixed-language UI phrases must translate");
 
