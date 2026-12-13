@@ -10,8 +10,25 @@ const indexHtml = fs.readFileSync("index.html", "utf8");
 const adminHtml = fs.readFileSync("admin.html", "utf8");
 const sw = fs.readFileSync("sw.js", "utf8");
 
-function createOptimizer({ width = 2400, height = 1200, encode, bitmapError = false } = {}) {
-  const calls = { encodes: [], draw: [], contextOptions: null, fills: 0, clears: 0, bitmapClosed: 0 };
+function createOptimizer({
+  width = 2400,
+  height = 1200,
+  encode,
+  bitmapError = false,
+  bitmapOptionsError = false,
+  imageLoadError = false
+} = {}) {
+  const calls = {
+    encodes: [],
+    draw: [],
+    contextOptions: null,
+    fills: 0,
+    clears: 0,
+    bitmapClosed: 0,
+    bitmapCalls: [],
+    objectUrlsCreated: 0,
+    objectUrlsRevoked: 0
+  };
   const canvas = {
     width: 0,
     height: 0,
@@ -35,13 +52,39 @@ function createOptimizer({ width = 2400, height = 1200, encode, bitmapError = fa
     window,
     document: { createElement(tag) { assert.equal(tag, "canvas"); return canvas; } },
     createImageBitmap: async (_file, options) => {
-      if (bitmapError) throw new Error("ImageBitmap unavailable");
+      calls.bitmapCalls.push({ hasOptions: options !== undefined });
+      if (bitmapError || (bitmapOptionsError && options !== undefined)) {
+        throw new Error("ImageBitmap overload unavailable");
+      }
       calls.orientation = options?.imageOrientation;
       return { width, height, close() { calls.bitmapClosed++; } };
     },
+    Image: class {
+      constructor() {
+        this.naturalWidth = 0;
+        this.naturalHeight = 0;
+        this.width = 0;
+        this.height = 0;
+      }
+      set src(value) {
+        this._src = value;
+        Promise.resolve().then(() => {
+          if (imageLoadError) {
+            this.onerror?.(new Error("Image element decode failed"));
+            return;
+          }
+          this.naturalWidth = width;
+          this.naturalHeight = height;
+          this.width = width;
+          this.height = height;
+          this.onload?.();
+        });
+      }
+      get src() { return this._src; }
+    },
     URL: {
-      createObjectURL() { return "blob:test-image"; },
-      revokeObjectURL() {}
+      createObjectURL() { calls.objectUrlsCreated++; return "blob:test-image"; },
+      revokeObjectURL() { calls.objectUrlsRevoked++; }
     },
     File,
     Blob,
@@ -62,7 +105,10 @@ async function main() {
   // The shared module must be loaded before both upload entry points.
   assert.ok(indexHtml.indexOf("image-optimizer.js") < indexHtml.indexOf("app.js"), "Storefront must load optimizer before app.js");
   assert.ok(adminHtml.indexOf("image-optimizer.js") < adminHtml.indexOf("admin.js"), "Admin must load optimizer before admin.js");
-  assert.match(sw, /image-optimizer\.js\?v=image-opt-v1/, "PWA app shell must include the optimizer");
+  assert.match(indexHtml, /image-optimizer\.js\?v=image-opt-v2/, "Storefront must request the updated optimizer");
+  assert.match(adminHtml, /image-optimizer\.js\?v=image-opt-v2/, "Admin must request the updated optimizer");
+  assert.match(sw, /image-optimizer\.js\?v=image-opt-v2/, "PWA app shell must include the updated optimizer");
+  assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v9/, "PWA cache must be versioned for the updated optimizer");
 
   // Both product upload implementations use the shared optimizer.
   assert.match(admin, /window\.PMImageOptimizer/);
@@ -101,6 +147,51 @@ async function main() {
     assert.equal(env.calls.bitmapClosed, 1);
     assert.equal(env.calls.encodes[0].quality, 0.84);
     assert.ok(result.optimizedSize < result.originalSize);
+  }
+
+  // If a browser rejects the options overload, retry createImageBitmap(file)
+  // with the browser defaults before trying the HTML Image fallback.
+  {
+    const env = createOptimizer({
+      bitmapOptionsError: true,
+      encode(type) {
+        return type === "image/webp" ? blobOf(210_000, "image/webp") : null;
+      }
+    });
+    const result = await env.optimizer.optimize(largeJpeg);
+    assert.equal(result.file.type, "image/webp");
+    assert.deepEqual(env.calls.bitmapCalls, [
+      { hasOptions: true },
+      { hasOptions: false }
+    ]);
+    assert.equal(env.calls.objectUrlsCreated, 0);
+  }
+
+  // If both ImageBitmap overloads fail, decode through an object URL and
+  // HTMLImageElement, then always revoke the temporary URL.
+  {
+    const env = createOptimizer({
+      bitmapError: true,
+      encode(type) {
+        return type === "image/webp" ? blobOf(220_000, "image/webp") : null;
+      }
+    });
+    const result = await env.optimizer.optimize(largeJpeg);
+    assert.equal(result.file.type, "image/webp");
+    assert.equal(env.calls.bitmapCalls.length, 2);
+    assert.equal(env.calls.objectUrlsCreated, 1);
+    assert.equal(env.calls.objectUrlsRevoked, 1);
+  }
+
+  // If every browser decoder fails, show a useful format hint instead of
+  // silently uploading the original file or leaving a generic image error.
+  {
+    const env = createOptimizer({ bitmapError: true, imageLoadError: true, encode() { return null; } });
+    await assert.rejects(
+      () => env.optimizer.optimize(largeJpeg),
+      /JPG, PNG বা WebP/
+    );
+    assert.equal(env.calls.objectUrlsRevoked, 1);
   }
 
   // A browser that returns PNG when asked for WebP must not be mislabeled;

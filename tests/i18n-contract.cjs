@@ -12,10 +12,10 @@ for (const page of pages) {
 }
 
 const sw = fs.readFileSync("sw.js", "utf8");
-assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v8/);
+assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v9/);
 assert.match(sw, /i18n\.js\?v=bilingual-stable-v3/);
 assert.match(sw, /language\.css/);
-assert.match(sw, /image-optimizer\.js\?v=image-opt-v1/);
+assert.match(sw, /image-optimizer\.js\?v=image-opt-v2/);
 
 function makeParent(skip) {
   return {
