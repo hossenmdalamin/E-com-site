@@ -15,37 +15,61 @@
   }
 
   async function decodeImage(file) {
+    let bitmapError = null;
+
     if (typeof createImageBitmap === "function") {
-      try {
-        const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-        if (bitmap.width > 0 && bitmap.height > 0) {
-          return {
-            source: bitmap,
-            width: bitmap.width,
-            height: bitmap.height,
-            cleanup() { bitmap.close?.(); }
-          };
+      // Some mobile browsers reject the options overload even though they
+      // support createImageBitmap(file). Retry with the browser defaults
+      // before falling back to HTMLImageElement.
+      const attempts = [
+        () => createImageBitmap(file, { imageOrientation: "from-image" }),
+        () => createImageBitmap(file)
+      ];
+
+      for (const attempt of attempts) {
+        try {
+          const bitmap = await attempt();
+          if (bitmap && bitmap.width > 0 && bitmap.height > 0) {
+            return {
+              source: bitmap,
+              width: bitmap.width,
+              height: bitmap.height,
+              cleanup() { bitmap.close?.(); }
+            };
+          }
+          bitmap?.close?.();
+          bitmapError = new Error("Decoded image has invalid dimensions.");
+        } catch (error) {
+          bitmapError = error;
         }
-        bitmap.close?.();
-      } catch (_) {
-        // Older browsers may not support the ImageBitmap options. Use Image below.
       }
     }
 
-    const objectUrl = URL.createObjectURL(file);
+    let objectUrl = null;
     try {
+      objectUrl = URL.createObjectURL(file);
       const image = await new Promise((resolve, reject) => {
         const element = new Image();
         element.onload = () => resolve(element);
-        element.onerror = () => reject(new Error("ছবিটি পড়া যাচ্ছে না। অন্য ছবি নির্বাচন করুন।"));
+        element.onerror = () => reject(new Error("HTML image decoding failed."));
         element.src = objectUrl;
       });
       const width = image.naturalWidth || image.width;
       const height = image.naturalHeight || image.height;
       if (!width || !height) throw new Error("ছবির Dimension পড়া যাচ্ছে না।");
       return { source: image, width, height, cleanup() {} };
+    } catch (imageError) {
+      const format = String(file.type || file.name || "").toLowerCase();
+      const formatHint = /heic|heif/.test(format)
+        ? " HEIC/HEIF ফাইল এই ব্রাউজারে সমর্থিত নাও হতে পারে।"
+        : "";
+      throw new Error(
+        "ছবিটি ব্রাউজারে পড়া যাচ্ছে না। ফাইলটি নষ্ট অথবা ফরম্যাটটি অসমর্থিত হতে পারে." +
+        formatHint +
+        " JPG, PNG বা WebP ছবি দিয়ে আবার চেষ্টা করুন।"
+      );
     } finally {
-      URL.revokeObjectURL(objectUrl);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     }
   }
 
