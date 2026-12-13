@@ -1,4 +1,4 @@
-const CACHE_NAME = "parts-market-pwa-compact-mobile-demo2-v8";
+const CACHE_NAME = "parts-market-pwa-compact-mobile-demo2-v9";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
@@ -8,7 +8,7 @@ const APP_SHELL = [
   "./icon.svg",
   "./i18n.js?v=bilingual-stable-v3",
   "./language.css?v=strict-bilingual-v2",
-  "./image-optimizer.js?v=image-opt-v1",
+  "./image-optimizer.js?v=image-opt-v2",
   "./product-media-cleanup.js?v=media-cleanup-v1"
 ];
 
