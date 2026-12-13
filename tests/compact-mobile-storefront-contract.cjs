@@ -1,5 +1,6 @@
 const fs=require("node:fs");
 const assert=require("node:assert/strict");
+const vm=require("node:vm");
 const index=fs.readFileSync("index.html","utf8");
 const app=fs.readFileSync("app.js","utf8");
 const css=fs.readFileSync("styles.css","utf8");
@@ -57,7 +58,40 @@ assert.match(css,/flex:\s*0 0 58px/);
 assert.match(css,/grid-template-columns: minmax\(0, 1fr\) max-content/);
 assert.match(css,/overflow: visible/);
 assert.match(index,/placeholder="পার্টস বা বাইক মডেল খুঁজুন\.\.\."/);
-assert.match(sw,/parts-market-pwa-compact-mobile-demo2-v7/);
+assert.ok(index.includes('<label for="productSort">সাজান:</label>'));
+assert.ok(index.includes('id="productSort" aria-label="পণ্য সাজান" data-translate-options'));
+assert.ok(css.includes(".product-sort-toolbar"));
+assert.ok(css.includes("@media(max-width:760px)"));
+assert.ok(css.includes("@media(max-width:380px)"));
+for(const value of ["default","price-asc","price-desc","newest","oldest","name-asc","name-desc"]){
+  assert.ok(index.includes('<option value="'+value+'">'),"Missing product sort option: "+value);
+}
+assert.ok(app.includes("const filteredProducts=products.filter(p=>{"));
+assert.ok(app.includes("sortProductsForStore(filteredProducts,productSort)"));
+assert.ok(app.includes('$("productSort")?.addEventListener("change"'));
+const helperStart=app.indexOf("function getProductPriceRangeForSort(");
+const helperEnd=app.indexOf("function renderProducts(",helperStart);
+assert.ok(helperStart>=0&&helperEnd>helperStart,"Product sorting helpers must be defined before renderProducts.");
+const sortContext={};
+vm.runInNewContext(app.slice(helperStart,helperEnd)+"\nthis.sortProductsForStore=sortProductsForStore;",sortContext);
+const sortFixtures=[
+  {id:"older",name:"Part 10",price:1200,created_at:"2025-01-01T00:00:00.000Z"},
+  {id:"no-date",name:"Part 2",price:1500},
+  {id:"range",name:"Part 1",price:2500,variants:[{name:"Small",price:1000},{name:"Large",price:3000}]},
+  {id:"newer",name:"Part 3",price:4000,created_at:"2026-01-01T00:00:00.000Z"}
+];
+const sortedIds=mode=>Array.from(sortContext.sortProductsForStore(sortFixtures,mode),product=>product.id);
+assert.deepEqual(sortedIds("default"),["older","no-date","range","newer"]);
+assert.deepEqual(sortedIds("price-asc"),["range","older","no-date","newer"]);
+assert.deepEqual(sortedIds("price-desc"),["newer","range","no-date","older"]);
+assert.deepEqual(sortedIds("newest"),["newer","older","no-date","range"]);
+assert.deepEqual(sortedIds("oldest"),["older","newer","no-date","range"]);
+assert.deepEqual(sortedIds("name-asc"),["range","no-date","newer","older"]);
+assert.deepEqual(sortedIds("name-desc"),["older","newer","no-date","range"]);
+assert.deepEqual(sortFixtures.map(product=>product.id),["older","no-date","range","newer"],"Sorting must not mutate the source catalogue.");
+assert.match(sw,/parts-market-pwa-compact-mobile-demo2-v8/);
 assert.match(index,/styles\.css\?v=compact-mobile-demo2-v8/);
-assert.match(index,/app\.js\?v=compact-mobile-demo2-v3/);
+assert.ok(index.includes("app.js?v=compact-mobile-demo2-v4"));
+assert.ok(index.includes("sw.js?v=compact-mobile-demo2-v3"));
+assert.ok(sw.includes("app.js?v=compact-mobile-demo2-v4"));
 console.log("PASS: compact mobile header, mini hero, horizontal category quick-nav, preserved category drawer, full-width top contact row, single-line social/theme controls, bottom navigation, safe-area spacing and versioned PWA assets.");

@@ -12,7 +12,7 @@ for (const page of pages) {
 }
 
 const sw = fs.readFileSync("sw.js", "utf8");
-assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v7/);
+assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v8/);
 assert.match(sw, /i18n\.js\?v=bilingual-stable-v3/);
 assert.match(sw, /language\.css/);
 assert.match(sw, /image-optimizer\.js\?v=image-opt-v1/);
@@ -112,6 +112,15 @@ assert.ok(!api.t("Small").includes("সব"), "The English word Small must not b
 assert.ok(!api.t("small-print").includes("small-সব"), "Substring matches must not alter a larger token");
 
 api.setLanguage("en");
+assert.equal(api.t("সাজান:"), "Sort by:");
+assert.equal(api.t("পণ্য সাজান"), "Sort products");
+assert.equal(api.t("ডিফল্ট"), "Default");
+assert.equal(api.t("দাম: কম থেকে বেশি"), "Price: Low to High");
+assert.equal(api.t("দাম: বেশি থেকে কম"), "Price: High to Low");
+assert.equal(api.t("নতুন পণ্য আগে"), "Newest First");
+assert.equal(api.t("পুরোনো পণ্য আগে"), "Oldest First");
+assert.equal(api.t("নাম: A থেকে Z"), "Name: A to Z");
+assert.equal(api.t("নাম: Z থেকে A"), "Name: Z to A");
 assert.equal(api.t("অপেক্ষমাণ"), "Pending", "Order statuses must translate into English");
 assert.equal(api.t("View বিস্তারিত →"), "View Details →", "Mixed-language UI phrases must translate");
 

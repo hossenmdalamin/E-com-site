@@ -8,7 +8,7 @@
     "অর্ডার ট্র্যাক করুন":"Track Your Order","কার্ট":"Cart","কার্ট দেখুন":"View Cart","খুঁজুন":"Search",
     "পার্টস, এক্সেসরিজ বা বাইক মডেল খুঁজুন...":"Search parts, accessories or bike models...",
     "বাইকের মডেল লিখুন...":"Enter bike model...","সব বাইকের পার্টস":"Parts for All Bikes",
-    "সব":"All","পছন্দের পণ্য":"Wishlist","তালিকা খালি করুন":"Clear List","বাইক নির্বাচন":"Select Bike",
+    "সব":"All","সাজান:":"Sort by:","পণ্য সাজান":"Sort products","ডিফল্ট":"Default","দাম: কম থেকে বেশি":"Price: Low to High","দাম: বেশি থেকে কম":"Price: High to Low","নতুন পণ্য আগে":"Newest First","পুরোনো পণ্য আগে":"Oldest First","নাম: A থেকে Z":"Name: A to Z","নাম: Z থেকে A":"Name: Z to A","পছন্দের পণ্য":"Wishlist","তালিকা খালি করুন":"Clear List","বাইক নির্বাচন":"Select Bike",
     "বাইকের মডেল":"Bike Model","বাইক মডেল":"Bike Model","বাইক মডেল নির্বাচন":"Select Bike Model",
     "কোনো নির্দিষ্ট মডেল নয়":"No specific model","কোনো বাইক পাওয়া যায়নি। অন্য নামে খুঁজুন।":"No bikes found. Try another name.",
     "বাইক মডেল পাওয়া যায়নি":"No bike models found","Filter":"Filter","Filter ম্যানেজ করুন":"Manage Filters",
