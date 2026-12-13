@@ -59,6 +59,7 @@ assert.match(css,/grid-template-columns: minmax\(0, 1fr\) max-content/);
 assert.match(css,/overflow: visible/);
 assert.match(index,/placeholder="পার্টস বা বাইক মডেল খুঁজুন\.\.\."/);
 assert.ok(index.includes('<label for="productSort">সাজান:</label>'));
+assert.ok(index.includes('id="productSort" aria-label="পণ্য সাজান" data-translate-options'));
 assert.ok(css.includes(".product-sort-toolbar"));
 assert.ok(css.includes("@media(max-width:760px)"));
 assert.ok(css.includes("@media(max-width:380px)"));
