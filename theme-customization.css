@@ -1,0 +1,184 @@
+/* Parts Market published theme variables and interactive states. Loaded after styles.css. */
+body[data-pm-theme="true"] {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--pm-font-body, "Hind Siliguri", sans-serif);
+  font-size: calc(16px * var(--pm-font-scale, 1));
+  transition: background-color var(--pm-motion-speed, .22s) ease, color var(--pm-motion-speed, .22s) ease;
+}
+
+body[data-pm-theme="true"] .site-header,
+body[data-pm-theme="true"] .product-card,
+body[data-pm-theme="true"] .benefits > div,
+body[data-pm-theme="true"] .category-tile,
+body[data-pm-theme="true"] .track-card,
+body[data-pm-theme="true"] .product-detail-card {
+  border-color: var(--line);
+}
+
+body[data-pm-theme="true"] .brand-mark,
+body[data-pm-theme="true"] .topline,
+body[data-pm-theme="true"] .search-wrap button,
+body[data-pm-theme="true"] .btn-red,
+body[data-pm-theme="true"] .cart-open,
+body[data-pm-theme="true"] .product-bottom button,
+body[data-pm-theme="true"] .detail-order,
+body[data-pm-theme="true"] .detail-add,
+body[data-pm-theme="true"] .track-card button,
+body[data-pm-theme="true"] .bike-selector-admin-save {
+  background: var(--pm-primary);
+  color: var(--pm-primary-text);
+  border-color: var(--pm-primary);
+  box-shadow: var(--pm-button-shadow);
+}
+
+body[data-pm-theme="true"] .brand-mark {
+  background-image: linear-gradient(140deg, var(--pm-primary-hover), var(--pm-primary));
+}
+
+body[data-pm-theme="true"] .btn-red:hover,
+body[data-pm-theme="true"] .search-wrap button:hover,
+body[data-pm-theme="true"] .cart-open:hover,
+body[data-pm-theme="true"] .product-bottom button:hover,
+body[data-pm-theme="true"] .detail-order:hover:not(:disabled),
+body[data-pm-theme="true"] .detail-add:hover:not(:disabled),
+body[data-pm-theme="true"] .track-card button:hover {
+  background: var(--pm-primary-hover);
+  border-color: var(--pm-primary-hover);
+}
+
+body[data-pm-theme="true"] button:not(:disabled),
+body[data-pm-theme="true"] .btn,
+body[data-pm-theme="true"] .product-card {
+  transition-duration: var(--pm-motion-speed, .22s);
+}
+
+body[data-pm-theme="true"] button:not(:disabled):active,
+body[data-pm-theme="true"] .btn:active {
+  filter: brightness(.88);
+  transform: translateY(1px) scale(.985);
+}
+
+body[data-pm-theme="true"] button[aria-pressed="true"],
+body[data-pm-theme="true"] [role="radio"][aria-checked="true"],
+body[data-pm-theme="true"] .category-tile.active,
+body[data-pm-theme="true"] .wishlist-toggle[aria-pressed="true"] {
+  border-color: var(--pm-primary);
+  background-color: color-mix(in srgb, var(--pm-primary) 15%, var(--surface));
+  color: var(--pm-primary);
+}
+
+body[data-pm-theme="true"] .pm-theme-switcher button[aria-pressed="true"] {
+  background: var(--pm-primary);
+  border-color: var(--pm-primary);
+  color: var(--pm-primary-text);
+}
+
+body[data-pm-theme="true"] .product-card {
+  border: var(--pm-card-border);
+  border-radius: var(--pm-card-radius);
+  box-shadow: var(--pm-card-shadow);
+}
+
+body[data-pm-theme="true"] .product-image {
+  border-radius: var(--pm-card-image-radius) var(--pm-card-image-radius) 0 0;
+}
+
+body[data-pm-theme="true"] .product-info h3,
+body[data-pm-theme="true"] .price,
+body[data-pm-theme="true"] .hero h1,
+body[data-pm-theme="true"] .section-heading,
+body[data-pm-theme="true"] h1,
+body[data-pm-theme="true"] h2,
+body[data-pm-theme="true"] h3 {
+  font-family: var(--pm-font-heading, "Rajdhani", sans-serif);
+}
+
+body[data-pm-theme="true"] .product-info h3,
+body[data-pm-theme="true"] .price,
+body[data-pm-theme="true"] .product-card,
+body[data-pm-theme="true"] .benefits > div,
+body[data-pm-theme="true"] .category-tile {
+  color: var(--white);
+}
+
+body[data-pm-theme="true"] .product-info > small,
+body[data-pm-theme="true"] .hero-kicker,
+body[data-pm-theme="true"] .hero h1 em {
+  color: var(--pm-accent);
+}
+
+body[data-pm-theme="true"] .detail-color-option[aria-pressed="true"],
+body[data-pm-theme="true"] .variant-option[aria-pressed="true"],
+body[data-pm-theme="true"] .detail-variant-option[aria-pressed="true"] {
+  background: var(--pm-primary);
+  border-color: var(--pm-primary);
+  color: var(--pm-primary-text);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pm-primary) 22%, transparent);
+}
+
+body[data-pm-theme="true"] .btn,
+body[data-pm-theme="true"] .btn-red,
+body[data-pm-theme="true"] .detail-order,
+body[data-pm-theme="true"] .detail-add,
+body[data-pm-theme="true"] .product-bottom button,
+body[data-pm-theme="true"] .track-card button {
+  min-height: var(--pm-button-height);
+  border-radius: var(--pm-button-radius);
+}
+
+body[data-pm-theme="true"] .btn-red,
+body[data-pm-theme="true"] .detail-order,
+body[data-pm-theme="true"] .detail-add {
+  border-width: var(--pm-button-border-width);
+}
+
+body[data-pm-theme="true"] .detail-back,
+body[data-pm-theme="true"] .detail-share-button,
+body[data-pm-theme="true"] .detail-share-whatsapp,
+body[data-pm-theme="true"] .detail-share-facebook,
+body[data-pm-theme="true"] .btn-outline {
+  border-radius: var(--pm-button-radius);
+}
+
+body[data-store-theme="light"][data-pm-theme="true"] .site-header {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+}
+
+body[data-store-theme="light"][data-pm-theme="true"] .search-wrap,
+body[data-store-theme="light"][data-pm-theme="true"] .search-wrap input {
+  background: var(--surface2);
+  color: var(--white);
+}
+
+body[data-store-theme="light"][data-pm-theme="true"] .hero {
+  color: var(--white);
+  border-color: var(--line);
+}
+
+body[data-store-theme="light"][data-pm-theme="true"] .hero h1,
+body[data-store-theme="light"][data-pm-theme="true"] .site-header nav a,
+body[data-store-theme="light"][data-pm-theme="true"] .brand b,
+body[data-store-theme="light"][data-pm-theme="true"] .product-info h3,
+body[data-store-theme="light"][data-pm-theme="true"] .price {
+  color: var(--white);
+}
+
+body[data-pm-motion="off"],
+body[data-pm-motion="off"] * {
+  scroll-behavior: auto !important;
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-pm-theme="true"] *,
+  body[data-pm-theme="true"] *::before,
+  body[data-pm-theme="true"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
