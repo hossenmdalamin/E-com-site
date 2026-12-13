@@ -105,9 +105,9 @@ async function main() {
   // The shared module must be loaded before both upload entry points.
   assert.ok(indexHtml.indexOf("image-optimizer.js") < indexHtml.indexOf("app.js"), "Storefront must load optimizer before app.js");
   assert.ok(adminHtml.indexOf("image-optimizer.js") < adminHtml.indexOf("admin.js"), "Admin must load optimizer before admin.js");
-  assert.match(indexHtml, /image-optimizer\\.js\\?v=image-opt-v2/, "Storefront must request the updated optimizer");
-  assert.match(adminHtml, /image-optimizer\\.js\\?v=image-opt-v2/, "Admin must request the updated optimizer");
-  assert.match(sw, /image-optimizer\\.js\\?v=image-opt-v2/, "PWA app shell must include the updated optimizer");
+  assert.match(indexHtml, /image-optimizer\.js\?v=image-opt-v2/, "Storefront must request the updated optimizer");
+  assert.match(adminHtml, /image-optimizer\.js\?v=image-opt-v2/, "Admin must request the updated optimizer");
+  assert.match(sw, /image-optimizer\.js\?v=image-opt-v2/, "PWA app shell must include the updated optimizer");
   assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v9/, "PWA cache must be versioned for the updated optimizer");
 
   // Both product upload implementations use the shared optimizer.
