@@ -59,6 +59,9 @@ assert.match(css,/grid-template-columns: minmax\(0, 1fr\) max-content/);
 assert.match(css,/overflow: visible/);
 assert.match(index,/placeholder="পার্টস বা বাইক মডেল খুঁজুন\.\.\."/);
 assert.ok(index.includes('<label for="productSort">সাজান:</label>'));
+assert.ok(css.includes(".product-sort-toolbar"));
+assert.ok(css.includes("@media(max-width:760px)"));
+assert.ok(css.includes("@media(max-width:380px)"));
 for(const value of ["default","price-asc","price-desc","newest","oldest","name-asc","name-desc"]){
   assert.ok(index.includes('<option value="'+value+'">'),"Missing product sort option: "+value);
 }
@@ -69,7 +72,7 @@ const helperStart=app.indexOf("function getProductPriceRangeForSort(");
 const helperEnd=app.indexOf("function renderProducts(",helperStart);
 assert.ok(helperStart>=0&&helperEnd>helperStart,"Product sorting helpers must be defined before renderProducts.");
 const sortContext={};
-vm.runInNewContext(app.slice(helperStart,helperEnd)+"\\nthis.sortProductsForStore=sortProductsForStore;",sortContext);
+vm.runInNewContext(app.slice(helperStart,helperEnd)+"\nthis.sortProductsForStore=sortProductsForStore;",sortContext);
 const sortFixtures=[
   {id:"older",name:"Part 10",price:1200,created_at:"2025-01-01T00:00:00.000Z"},
   {id:"no-date",name:"Part 2",price:1500},
