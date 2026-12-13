@@ -12,7 +12,7 @@ for (const page of pages) {
 }
 
 const sw = fs.readFileSync("sw.js", "utf8");
-assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v7/);
+assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v8/);
 assert.match(sw, /i18n\.js\?v=bilingual-stable-v3/);
 assert.match(sw, /language\.css/);
 assert.match(sw, /image-optimizer\.js\?v=image-opt-v1/);
@@ -108,6 +108,13 @@ assert.equal(api.t("Delivered"), "ডেলিভারি সম্পন্ন
 assert.equal(api.t("Cancelled"), "বাতিল");
 assert.equal(api.t("All rights reserved."), "সর্বস্বত্ব সংরক্ষিত।");
 assert.equal(api.t("Categories"), "ক্যাটাগরি");
+assert.equal(api.t("সাজান:"), "Sort by:");
+assert.equal(api.t("দাম: কম থেকে বেশি"), "Price: Low to High");
+assert.equal(api.t("দাম: বেশি থেকে কম"), "Price: High to Low");
+assert.equal(api.t("নতুন পণ্য আগে"), "Newest First");
+assert.equal(api.t("পুরোনো পণ্য আগে"), "Oldest First");
+assert.equal(api.t("নাম: A থেকে Z"), "Name: A to Z");
+assert.equal(api.t("নাম: Z থেকে A"), "Name: Z to A");
 assert.ok(!api.t("Small").includes("সব"), "The English word Small must not be corrupted by a match for All");
 assert.ok(!api.t("small-print").includes("small-সব"), "Substring matches must not alter a larger token");
 
