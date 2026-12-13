@@ -1864,3 +1864,53 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
     line-height: 1.1;
   }
 }
+
+
+/* Follow-up refinement: another 10% increase to the hero supporting text and bike artwork. */
+@media (min-width: 1025px) {
+  .hero-premium .hero-description {
+    font-size: clamp(18.7px, 1.32vw, 20.9px);
+  }
+  .hero-premium .hero-secondary-link {
+    font-size: clamp(15.4px, 1.1vw, 17.6px);
+  }
+  .hero-premium .hero-proof {
+    font-size: clamp(13.2px, .99vw, 15.4px);
+  }
+  .hero-premium .hero-proof b {
+    font-size: clamp(14.3px, 1.045vw, 16.5px);
+  }
+  .hero-premium .hero-bike-image {
+    transform: scale(1.144);
+  }
+  .benefits-premium > div > span { font-size: 16.5px; }
+  .benefits-premium small { font-size: 13.2px; }
+}
+
+@media (min-width: 761px) and (max-width: 1024px) {
+  .hero-premium .hero-description { font-size: 17.6px; }
+  .hero-premium .hero-secondary-link { font-size: 15.4px; }
+  .hero-premium .hero-proof { font-size: 13.2px; }
+  .hero-premium .hero-proof b { font-size: 14.3px; }
+  .hero-premium .hero-bike-image { transform: scale(1.144); }
+  .benefits-premium > div > span { font-size: 15.4px; }
+  .benefits-premium small { font-size: 12.1px; }
+}
+
+@media (max-width: 760px) {
+  .hero-premium .hero-description { font-size: 12.1px !important; }
+  .hero-premium .hero-secondary-link { font-size: 9.9px; }
+  .hero-premium .hero-proof span { font-size: 8.8px; }
+  .hero-premium .hero-proof span b { font-size: 8.8px; }
+  .hero-premium .hero-bike-image { transform: scale(1.232); }
+  .benefits-premium > div > span { font-size: 9.9px; }
+  .benefits-premium small { font-size: 8.8px; }
+}
+
+@media (max-width: 380px) {
+  .hero-premium .hero-description { font-size: 10.45px !important; }
+  .hero-premium .hero-secondary-link { font-size: 9.35px; }
+  .hero-premium .hero-bike-image { transform: scale(1.21); }
+  .benefits-premium > div > span { font-size: 8.8px; }
+  .benefits-premium small { font-size: 7.7px; }
+}
