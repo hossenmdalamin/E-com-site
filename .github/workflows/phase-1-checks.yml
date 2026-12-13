@@ -11,6 +11,7 @@ on:
       - "index.html"
       - "styles.css"
       - "tests/compact-mobile-storefront-contract.cjs"
+      - "tests/admin-nav-scroll-contract.cjs"
       - "product.html"
       - "product.js"
       - "product-seo.js"
@@ -46,6 +47,7 @@ on:
       - "index.html"
       - "styles.css"
       - "tests/compact-mobile-storefront-contract.cjs"
+      - "tests/admin-nav-scroll-contract.cjs"
       - "product.html"
       - "product.js"
       - "product-seo.js"
@@ -117,5 +119,7 @@ jobs:
         run: node tests/phase-1-static-check.cjs
       - name: Run compact mobile storefront contract checks
         run: node tests/compact-mobile-storefront-contract.cjs
+      - name: Run mobile admin navigation scroll contract checks
+        run: node tests/admin-nav-scroll-contract.cjs
       - name: Run SEO, product sharing, performance and backup contract checks
         run: node tests/seo-performance-contract.cjs
