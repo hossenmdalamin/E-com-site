@@ -1475,3 +1475,175 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
   .top-links-theme-strip .pm-theme-switcher>span{font-size:6px}
   .top-links-theme-strip .pm-theme-switcher button{min-height:23px;padding:2px 1px;font-size:7px}
 }
+
+
+/* Social brand colors and explicit horizontal spacing */
+.top-links-theme-strip #socialLinks.social-links{
+  display:flex !important;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  gap:16px !important;
+  column-gap:16px !important;
+  row-gap:0 !important;
+}
+.top-links-theme-strip #socialLinks .social-icon-link{
+  display:grid;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  min-width:30px;
+  margin:0 !important;
+  padding:0;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  color:#fff;
+  background:#242a33;
+}
+.top-links-theme-strip #socialLinks .social-icon-link svg{
+  display:block;
+  width:17px;
+  height:17px;
+  fill:currentColor;
+}
+.top-links-theme-strip #socialLinks .social-icon-link.youtube{
+  background:#FF0033;
+  color:#fff;
+}
+.top-links-theme-strip #socialLinks .social-icon-link.facebook{
+  background:#0866FF;
+  color:#fff;
+}
+.top-links-theme-strip #socialLinks .social-icon-link.tiktok{
+  background:#000;
+  color:#fff;
+}
+@media(max-width:760px){
+  .top-links-theme-strip #socialLinks.social-links{
+    gap:14px !important;
+    column-gap:14px !important;
+  }
+  .top-links-theme-strip #socialLinks .social-icon-link{
+    flex-basis:28px;
+    width:28px;
+    height:28px;
+    min-width:28px;
+  }
+}
+@media(max-width:380px){
+  .top-links-theme-strip #socialLinks.social-links{
+    gap:12px !important;
+    column-gap:12px !important;
+  }
+  .top-links-theme-strip #socialLinks .social-icon-link{
+    flex-basis:27px;
+    width:27px;
+    height:27px;
+    min-width:27px;
+  }
+}
+
+
+/* Labeled social links and compact, colored two-option theme controls */
+.top-links-theme-strip>.top-social-strip{
+  justify-content:center;
+  gap:clamp(4px,.8vw,10px);
+}
+.top-links-theme-strip .social-links-label{
+  flex:0 1 auto;
+  min-width:0;
+  color:var(--white,#f4f6fa);
+  font-size:clamp(7px,1.05vw,10px);
+  font-weight:700;
+  white-space:nowrap;
+}
+.top-links-theme-strip>.pm-theme-switcher{
+  justify-content:center;
+  gap:clamp(8px,1.4vw,16px);
+}
+.top-links-theme-strip .pm-theme-switcher button{
+  display:grid;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  min-height:30px;
+  padding:5px;
+  place-items:center;
+  border:1px solid transparent;
+  border-radius:50%;
+  background:transparent;
+  color:inherit;
+  cursor:pointer;
+}
+.top-links-theme-strip .pm-theme-switcher button svg{
+  display:block;
+  width:19px;
+  height:19px;
+}
+.top-links-theme-strip .pm-theme-switcher button[data-store-theme="light"]{color:#F59E0B}
+.top-links-theme-strip .pm-theme-switcher button[data-store-theme="dark"]{color:#A78BFA}
+.top-links-theme-strip .pm-theme-switcher button[aria-pressed="true"]{
+  border-color:currentColor;
+  background:color-mix(in srgb,currentColor 13%,transparent);
+}
+@media(max-width:760px){
+  .top-links-theme-strip>.top-social-strip{gap:4px;padding-right:4px}
+  .top-links-theme-strip .social-links-label{font-size:7px}
+  .top-links-theme-strip>.pm-theme-switcher{gap:6px;padding-left:4px}
+  .top-links-theme-strip .pm-theme-switcher button{flex-basis:27px;width:27px;height:27px;min-height:27px;padding:4px}
+  .top-links-theme-strip .pm-theme-switcher button svg{width:18px;height:18px}
+}
+@media(max-width:380px){
+  .top-links-theme-strip>.top-social-strip{gap:3px;padding-right:2px}
+  .top-links-theme-strip .social-links-label{font-size:6.5px}
+  .top-links-theme-strip .pm-theme-switcher button{flex-basis:25px;width:25px;height:25px;min-height:25px;padding:3px}
+}
+
+
+/* Rectangular social brand tiles and theme icon controls */
+.top-links-theme-strip #socialLinks .social-icon-link{
+  flex-basis:34px;
+  width:34px;
+  min-width:34px;
+  height:28px;
+  border-radius:6px !important;
+}
+.top-links-theme-strip .pm-theme-switcher button{
+  flex-basis:34px;
+  width:34px;
+  height:28px;
+  min-height:28px;
+  border-radius:6px !important;
+}
+@media(max-width:760px){
+  .top-links-theme-strip #socialLinks .social-icon-link{
+    flex-basis:32px;
+    width:32px;
+    min-width:32px;
+    height:27px;
+  }
+  .top-links-theme-strip .pm-theme-switcher button{
+    flex-basis:30px;
+    width:30px;
+    height:26px;
+    min-height:26px;
+  }
+}
+@media(max-width:380px){
+  .top-links-theme-strip #socialLinks .social-icon-link{
+    flex-basis:30px;
+    width:30px;
+    min-width:30px;
+    height:25px;
+  }
+  .top-links-theme-strip .pm-theme-switcher button{
+    flex-basis:28px;
+    width:28px;
+    height:24px;
+    min-height:24px;
+  }
+}

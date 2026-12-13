@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://yxptguaexcanlmvomlny.supabase.co" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=compact-mobile-demo2-v5">
+  <link rel="stylesheet" href="./styles.css?v=compact-mobile-demo2-v8">
   <link rel="stylesheet" href="./language.css?v=strict-bilingual-v2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config-loader.js"></script>
@@ -58,13 +58,13 @@
   </div>
   <div class="top-links-theme-strip" aria-label="সোশ্যাল মিডিয়া ও থিম">
     <div class="top-social-strip" aria-label="সোশ্যাল মিডিয়া লিংক">
+      <span class="social-links-label">Social media links:</span>
       <div class="social-links top-social-links" id="socialLinks" aria-label="Facebook, TikTok ও YouTube লিংক"></div>
     </div>
     <div class="pm-theme-switcher" role="group" aria-label="ওয়েবসাইটের থিম নির্বাচন">
-      <span>THEME</span>
-      <button type="button" data-store-theme="cyber" aria-pressed="true">Cyber Racing</button>
-      <button type="button" data-store-theme="light" aria-pressed="false">Light</button>
-      <button type="button" data-store-theme="dark" aria-pressed="false">Dark</button>
+      <span class="theme-switcher-label">theme :</span>
+      <button type="button" data-store-theme="light" aria-label="Light theme" title="Light theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button type="button" data-store-theme="dark" aria-label="Dark theme" title="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" fill="currentColor"/></svg></button>
     </div>
   </div>
   <div id="siteNewsTicker" class="site-news-ticker" hidden></div>
@@ -239,14 +239,14 @@
   <script src="./ticker.js?v=news-ticker-20261122"></script>
   <script src="./image-optimizer.js?v=image-opt-v1"></script>
   <script src="./product-media-cleanup.js?v=media-cleanup-v1"></script>
-  <script src="./app.js?v=compact-mobile-demo2-v2"></script>
+  <script src="./app.js?v=compact-mobile-demo2-v3"></script>
   <script src="./growth-storefront.js?v=20261204"></script>
   <script src="./store-growth.js?v=20261204"></script>
 
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=compact-mobile-demo2-v1").catch((error) => console.error("PWA service worker registration failed:", error));
+      navigator.serviceWorker.register("./sw.js?v=compact-mobile-demo2-v2").catch((error) => console.error("PWA service worker registration failed:", error));
     });
   }
 </script>
