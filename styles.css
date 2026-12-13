@@ -1700,3 +1700,167 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
   .product-sort-toolbar label{font-size:10px}
   .product-sort-toolbar select{max-width:220px;min-height:32px;font-size:10px}
 }
+
+
+/* Home hero polish: improve supporting-text readability and enlarge the bike visual
+   while keeping the three benefit cards at their existing dimensions. */
+@media (min-width: 1025px) {
+  .hero-premium .hero-description {
+    max-width: 500px;
+    font-size: clamp(17px, 1.2vw, 19px);
+    line-height: 1.72;
+  }
+  .hero-premium .hero-secondary-link {
+    font-size: clamp(14px, 1vw, 16px);
+  }
+  .hero-premium .hero-proof {
+    gap: 15px 17px;
+    font-size: clamp(12px, .9vw, 14px);
+  }
+  .hero-premium .hero-proof b {
+    font-size: clamp(13px, .95vw, 15px);
+  }
+  .hero-premium .hero-visual {
+    width: min(44%, 505px);
+    height: 405px;
+  }
+  .hero-premium .hero-product-tile {
+    width: 75%;
+    height: 82%;
+  }
+  .hero-premium .hero-bike-image {
+    inset: 4% 2% 10%;
+    width: 96%;
+    height: 84%;
+    object-fit: contain;
+    transform: scale(1.04);
+  }
+  .benefits-premium > div > span {
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .benefits-premium small {
+    font-size: 12px;
+    line-height: 1.15;
+    margin-top: 3px;
+  }
+}
+
+/* Tablet: retain the two-column balance while increasing the bike inside its tile. */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .hero-premium .hero-description {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .hero-premium .hero-secondary-link {
+    font-size: 14px;
+  }
+  .hero-premium .hero-proof {
+    font-size: 12px;
+  }
+  .hero-premium .hero-proof b {
+    font-size: 13px;
+  }
+  .hero-premium .hero-visual {
+    width: 43%;
+    height: 390px;
+  }
+  .hero-premium .hero-product-tile {
+    width: 73%;
+    height: 82%;
+  }
+  .hero-premium .hero-bike-image {
+    inset: 4% 2% 10%;
+    width: 96%;
+    height: 84%;
+    object-fit: contain;
+    transform: scale(1.04);
+  }
+  .benefits-premium > div > span {
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .benefits-premium small {
+    font-size: 11px;
+    line-height: 1.15;
+  }
+}
+
+/* Mobile: enlarge supporting copy and bike artwork without changing card padding. */
+@media (max-width: 760px) {
+  .hero.hero-premium {
+    grid-template-columns: minmax(0, 1fr) minmax(94px, 32%);
+  }
+  .hero-premium .hero-description {
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+  }
+  .hero-premium .hero-actions .btn {
+    font-size: 10px;
+  }
+  .hero-premium .hero-secondary-link {
+    font-size: 9px;
+  }
+  .hero-premium .hero-proof {
+    gap: 4px 6px;
+    margin-top: 8px;
+  }
+  .hero-premium .hero-proof span {
+    font-size: 8px;
+    line-height: 1.1;
+  }
+  .hero-premium .hero-proof span b {
+    font-size: 8px;
+  }
+  .hero-premium .hero-visual {
+    height: 96px;
+  }
+  .hero-premium .hero-product-tile {
+    height: 86px;
+  }
+  .hero-premium .hero-bike-image {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scale(1.12);
+  }
+  .benefits-premium > div > span {
+    font-size: 9px;
+    line-height: 1.1;
+  }
+  .benefits-premium small {
+    font-size: 8px;
+    line-height: 1.1;
+  }
+}
+
+/* Extra-small phones: preserve the compact layout and card footprint. */
+@media (max-width: 380px) {
+  .hero.hero-premium {
+    grid-template-columns: minmax(0, 1fr) minmax(88px, 88px);
+  }
+  .hero-premium .hero-description {
+    font-size: 9.5px !important;
+  }
+  .hero-premium .hero-secondary-link {
+    font-size: 8.5px;
+  }
+  .hero-premium .hero-visual {
+    height: 92px;
+  }
+  .hero-premium .hero-product-tile {
+    height: 82px;
+  }
+  .hero-premium .hero-bike-image {
+    transform: scale(1.1);
+  }
+  .benefits-premium > div > span {
+    font-size: 8px;
+    line-height: 1.1;
+  }
+  .benefits-premium small {
+    font-size: 7px;
+    line-height: 1.1;
+  }
+}
