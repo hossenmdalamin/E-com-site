@@ -8,6 +8,12 @@ on:
       - "admin.js"
       - "admin.html"
       - "admin.css"
+      - "theme-engine.js"
+      - "theme-admin.js"
+      - "theme-customization.css"
+      - "theme-admin.css"
+      - "supabase/migrations/20261214100000_store_theme_settings.sql"
+      - "tests/theme-settings-contract.cjs"
       - "index.html"
       - "styles.css"
       - "tests/compact-mobile-storefront-contract.cjs"
@@ -94,6 +100,8 @@ jobs:
           node --check product.js
           node --check product-seo.js
           node --check admin.js
+          node --check theme-engine.js
+          node --check theme-admin.js
           node --check track.js
           node --check ticker.js
           node --check i18n.js
@@ -105,6 +113,8 @@ jobs:
           node --input-type=module --check < functions/api/[[path]].js
           node --input-type=module --check < functions/api/resolve-facebook.js
           node --input-type=module --check < functions/api/resolve-tiktok.js
+      - name: Run theme customization contract checks
+        run: node tests/theme-settings-contract.cjs
       - name: Run bilingual language engine contract checks
         run: node tests/i18n-contract.cjs
       - name: Run shared image optimizer contract checks
