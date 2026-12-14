@@ -108,7 +108,7 @@ async function main() {
   assert.match(indexHtml, /image-optimizer\.js\?v=image-opt-v2/, "Storefront must request the updated optimizer");
   assert.match(adminHtml, /image-optimizer\.js\?v=image-opt-v2/, "Admin must request the updated optimizer");
   assert.match(sw, /image-optimizer\.js\?v=image-opt-v2/, "PWA app shell must include the updated optimizer");
-  assert.match(sw, /parts-market-pwa-compact-mobile-demo2-v9/, "PWA cache must be versioned for the updated optimizer");
+  assert.match(sw, /parts-market-pwa-theme-center-v10/, "PWA cache must be versioned for the updated optimizer");
 
   // Both product upload implementations use the shared optimizer.
   assert.match(admin, /window\.PMImageOptimizer/);
