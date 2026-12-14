@@ -57,7 +57,7 @@
     cfg.defaultMode=["light","dark","system"].includes(candidate.defaultMode)?candidate.defaultMode:"dark";
     cfg.publishedTheme=normalizeTheme(candidate.publishedTheme||candidate.theme||DEFAULT_THEME);
     cfg.savedThemes=Array.isArray(candidate.savedThemes)?candidate.savedThemes.slice(0,24).map((x,i)=>({id:String(x.id||"saved-"+i).slice(0,60),name:String(x.name||"Saved Theme").slice(0,60),theme:normalizeTheme(x.theme||x)})):[];
-    cfg.backups=Array.isArray(candidate.backups)?candidate.backups.slice(0,10).map((x,i)=>({id:String(x.id||"backup-"+i).slice(0,80),name:String(x.name||"Theme Backup").slice(0,60),createdAt:String(x.createdAt||"").slice(0,40),config:normalizeConfig(x.config||{})})):[];
+    cfg.backups=Array.isArray(candidate.backups)?candidate.backups.slice(0,10).map((x,i)=>{const nested=x.config&&typeof x.config==="object"?x.config:{};return{id:String(x.id||"backup-"+i).slice(0,80),name:String(x.name||"Theme Backup").slice(0,60),createdAt:String(x.createdAt||"").slice(0,40),config:{version:1,defaultMode:["light","dark","system"].includes(nested.defaultMode)?nested.defaultMode:"dark",publishedTheme:normalizeTheme(nested.publishedTheme),savedThemes:Array.isArray(nested.savedThemes)?nested.savedThemes.slice(0,24).map((saved,j)=>({id:String(saved.id||"saved-"+j).slice(0,60),name:String(saved.name||"Saved Theme").slice(0,60),theme:normalizeTheme(saved.theme||saved)})):[],backups:[]}}}):[];
     return cfg;
   };
 
@@ -131,6 +131,7 @@
     if(!isHex(hex))return;if(record)recordHistory();
     activePalette()[targetKey()]=hex.toLowerCase();
     const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v;
+    if(record)recordHistory();
     renderColorPicker();updatePreview();
   }
   function renderColorPicker(){
@@ -222,11 +223,11 @@
 
   $("themeHueWheel").addEventListener("pointerdown",event=>{recordHistory();isDrawing=true;$("themeHueWheel").setPointerCapture(event.pointerId);pickWheel(event)});
   $("themeHueWheel").addEventListener("pointermove",event=>{if(isDrawing)pickWheel(event)});
-  $("themeHueWheel").addEventListener("pointerup",()=>{isDrawing=false});
+  $("themeHueWheel").addEventListener("pointerup",()=>{isDrawing=false;recordHistory()});
   $("themeHueWheel").addEventListener("pointercancel",()=>{isDrawing=false});
   $("themeSvSquare").addEventListener("pointerdown",event=>{recordHistory();isDrawing=true;$("themeSvSquare").setPointerCapture(event.pointerId);pickSpectrum(event)});
   $("themeSvSquare").addEventListener("pointermove",event=>{if(isDrawing)pickSpectrum(event)});
-  $("themeSvSquare").addEventListener("pointerup",()=>{isDrawing=false});
+  $("themeSvSquare").addEventListener("pointerup",()=>{isDrawing=false;recordHistory()});
   $("themeSvSquare").addEventListener("pointercancel",()=>{isDrawing=false});
   $("themeColorMode").addEventListener("change",renderColorPicker);
   $("themeColorTarget").addEventListener("change",renderColorPicker);
