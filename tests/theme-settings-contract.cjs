@@ -19,6 +19,7 @@ const sw = read("sw.js");
 
 assert.match(admin, /id="page-settings"/);
 assert.match(admin, /id="themeCenter"/);
+assert.match(admin, /id="themePreviewCanvas"/);
 assert.match(admin, /theme-admin\.css/);
 assert.match(admin, /theme-admin\.js/);
 for (const page of ["index.html", "product.html", "track.html"]) {
@@ -35,7 +36,8 @@ assert.match(track, /window\.PMThemeDB/);
 assert.doesNotMatch(admin, /theme-engine\.js/);
 assert.match(engine, /select\("config"\)/);
 assert.match(engine, /prefers-color-scheme: dark/);
-assert.match(engine, /PM_THEME_PREVIEW/);
+assert.doesNotMatch(engine, /PM_THEME_PREVIEW/);
+assert.match(editor, /themePreviewCanvas/);
 assert.match(editor, /themeHueWheel/);
 assert.match(editor, /themeSvSquare/);
 assert.match(editor, /themeUndo/);
@@ -48,7 +50,7 @@ assert.match(editor, /store_theme_settings/);
 assert.match(css, /:active/);
 assert.match(css, /aria-pressed="true"/);
 assert.match(css, /prefers-reduced-motion/);
-assert.match(adminCss, /theme-preview-frame/);
+assert.match(adminCss, /theme-preview-canvas/);
 assert.match(migration, /enable row level security/i);
 assert.match(migration, /for select to anon, authenticated/i);
 assert.match(migration, /has_admin_permission\('settings\.manage'::text\)/);
