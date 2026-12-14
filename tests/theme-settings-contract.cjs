@@ -12,6 +12,7 @@ for (const mode of ["light", "dark"]) {
     assert.match(value, /^#[0-9a-f]{6}$/i, mode + "." + key + " must be a six-digit RGB color.");
   }
 }
+assert.equal(core.normalizeTheme({}).buttons.radius, 8, "Partial themes must inherit the default button radius.");
 const normalized = core.normalizeTheme({
   mode: "system",
   colors: { dark: { primary: "#abcdef", background: "invalid" } },
@@ -45,9 +46,11 @@ for (const id of ["pmThemeEditor", "pmThemeWheel", "pmThemeSquare", "pmThemePrev
 }
 const adminJs = fs.readFileSync("admin.js", "utf8");
 assert.match(adminJs, /PMThemeAdmin/);
+assert.match(adminJs, /settings.manage/);
 const runtime = fs.readFileSync("theme-runtime.js", "utf8");
 assert.match(runtime, /store_theme_settings/);
 assert.match(runtime, /PM_THEME_PREVIEW/);
+assert.match(runtime, /pm_store_theme_override/);
 const css = fs.readFileSync("styles.css", "utf8");
 assert.match(css, /--pm-primary-pressed/);
 assert.match(css, /detail-color-option\.selected/);
