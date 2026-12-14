@@ -92,6 +92,7 @@
     getMode:()=>currentMode,
     resolvedMode:()=>resolvedMode(currentMode)
   };
+  document.addEventListener("DOMContentLoaded",applyPalette,{once:true});
   window.addEventListener("message",event=>{
     if(event.origin!==location.origin||event.source!==window.parent||!event.data||event.data.type!=="PM_THEME_PREVIEW")return;
     applyTheme(event.data.theme,{applyMode:true});
