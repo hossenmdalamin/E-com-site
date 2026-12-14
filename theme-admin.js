@@ -198,14 +198,18 @@
     });
     setDraft(next);
   }
-  async function persistConfig(successText){
+  async function persistConfig(successText,publish=false){
     if(!db)throw new Error("Supabase সংযোগ পাওয়া যায়নি।");
     const auth=await db.auth.getUser();
     if(auth.error||!auth.data.user)throw new Error("Admin session পাওয়া যায়নি। আবার লগইন করুন।");
     adminUserId=auth.data.user.id;
     const result=await db.from("store_theme_settings").upsert({id:1,config,updated_by:adminUserId,updated_at:new Date().toISOString()},{onConflict:"id"});
     if(result.error)throw result.error;
-    try{localStorage.setItem("pm_published_theme_config_v1",JSON.stringify({version:1,defaultMode:config.defaultMode,publishedTheme:config.publishedTheme,savedThemes:config.savedThemes,backups:config.backups}))}catch(_){}
+    if(publish){
+      const publicResult=await db.from("store_theme_public").upsert({id:1,config:{version:1,defaultMode:config.defaultMode,publishedTheme:config.publishedTheme},updated_at:new Date().toISOString()},{onConflict:"id"});
+      if(publicResult.error)throw publicResult.error;
+      try{localStorage.setItem("pm_published_theme_config_v1",JSON.stringify({version:1,defaultMode:config.defaultMode,publishedTheme:config.publishedTheme}))}catch(_){}
+    }
     setStatus(successText,"success");
   }
   async function loadConfig(){
@@ -317,7 +321,7 @@
   $("themePublish").addEventListener("click",async()=>{
     if(!confirm("এই Theme কি Parts Market-এর সব Customer Page-এ Publish করবেন?"))return;
     config.publishedTheme=clone(draft);
-    try{await persistConfig("Theme সফলভাবে Publish হয়েছে। Customer Page রিফ্রেশ করলে নতুন Theme দেখা যাবে।")}
+    try{await persistConfig("Theme সফলভাবে Publish হয়েছে। Customer Page রিফ্রেশ করলে নতুন Theme দেখা যাবে।",true)}
     catch(error){setStatus("Publish হয়নি: "+(error.message||String(error)),"error")}
   });
   loadConfig();
