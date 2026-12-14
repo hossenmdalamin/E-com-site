@@ -113,7 +113,7 @@
     canvas.dataset.mode=mode;canvas.dataset.motion=draft.motion.enabled?"on":"off";
     canvas.style.colorScheme=mode;
   }
-  function markCustom(){draft.id="custom";draft.name="Custom Theme"}
+  function markCustom(){draft.id="custom";draft.name="Custom Theme";renderPresets()}
   function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
   function contrastText(hex){
     const rgb=hexToRgb(hex),linear=value=>{const c=value/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2)};
