@@ -3,7 +3,8 @@
   const host=document.getElementById("siteNewsTicker");
   if(!host)return;
   const cfg=window.PM_CONFIG||{};
-  const client=window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+  const client=window.PMThemeDB||(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY?window.supabase?.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null);
+  if(client&&!window.PMThemeDB)window.PMThemeDB=client;
   if(!client)return;
   try{
     const {data,error}=await client.from("store_settings").select("ticker_message,ticker_enabled").eq("id",1).maybeSingle();

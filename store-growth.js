@@ -59,7 +59,7 @@
   }
   if(detailRoot){
     const observer=new MutationObserver(mountProductTools);
-    observer.observe(detailRoot,{childList:true,subtree:true});
+    observer.observe(detailRoot,{childList:true});
     mountProductTools();
   }
   document.addEventListener("click",event=>{

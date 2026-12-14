@@ -100,7 +100,15 @@
   function observeActionChanges() {
     const app = $("app");
     if (app && !app.dataset.rbacObserver) {
-      new MutationObserver(applyActionControls).observe(app,{childList:true,subtree:true});
+      let queued = false;
+      new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        queueMicrotask(() => {
+          queued = false;
+          applyActionControls();
+        });
+      }).observe(app,{childList:true,subtree:true});
       app.dataset.rbacObserver = "1";
     }
   }

@@ -306,11 +306,13 @@
     statusLookup[labels.en.toLowerCase().replace(/[\\s-]+/g,"_")]=labels;
     statusLookup[labels.bn.toLowerCase().replace(/[\\s-]+/g,"_")]=labels;
   }
-  let current="bn",observer=null,queued=false;
+  let current="bn",observer=null,queued=false,pendingRecords=[];
   const textStates=new WeakMap();
   const attributeStates=new WeakMap();
   const missingTranslations=new Set();
   const translatedAttributes=["placeholder","title","aria-label","alt"];
+  const attributeSelector="["+translatedAttributes.join("],[")+"]";
+  const translationCache={bn:new Map(),en:new Map()};
   const skipSelector=[
     "script","style","textarea","code","pre",
     "[contenteditable='true']","[data-no-translate]","#pmLanguageSwitcher",
@@ -334,46 +336,60 @@
   function escapeRegExp(value){
     return String(value).replace(/[.*+?^{}()|[\]\\]/g,"\\$&").replace(/\$/g,"\\$");
   }
+  function compilePhraseEntry([source,destination]){
+    if(!source||source===destination)return null;
+    const chars=[...source];
+    const firstIsWord=/[\p{L}\p{N}_]/u.test(chars[0]||"");
+    const lastIsWord=/[\p{L}\p{N}_]/u.test(chars[chars.length-1]||"");
+    const left=firstIsWord?"(^|[^\\p{L}\\p{N}_])":"";
+    const right=lastIsWord?"(?![\\p{L}\\p{N}_])":"";
+    return {
+      firstIsWord,
+      destination,
+      pattern:new RegExp(left+escapeRegExp(source)+right,"giu")
+    };
+  }
   const phraseEntries={
-    bn:Object.entries(reverse).sort((a,b)=>b[0].length-a[0].length),
-    en:Object.entries(translations).sort((a,b)=>b[0].length-a[0].length)
+    bn:Object.entries(reverse).sort((a,b)=>b[0].length-a[0].length).map(compilePhraseEntry).filter(Boolean),
+    en:Object.entries(translations).sort((a,b)=>b[0].length-a[0].length).map(compilePhraseEntry).filter(Boolean)
   };
   function replaceKnownPhrases(value,target){
     let result=String(value??"");
+    if(!/[\p{L}]/u.test(result))return result;
     const entries=phraseEntries[target]||[];
-    for(const [source,destination] of entries){
-      if(!source||source===destination)continue;
-      const chars=[...source];
-      const firstIsWord=/[\p{L}\p{N}_]/u.test(chars[0]||"");
-      const lastIsWord=/[\p{L}\p{N}_]/u.test(chars[chars.length-1]||"");
-      const left=firstIsWord?"(^|[^\\p{L}\\p{N}_])":"";
-      const right=lastIsWord?"(?![\\p{L}\\p{N}_])":"";
-      const pattern=new RegExp(left+escapeRegExp(source)+right,"giu");
-      result=result.replace(pattern,function(match,prefix){
-        return (firstIsWord?(prefix||""):"")+destination;
+    for(const entry of entries){
+      result=result.replace(entry.pattern,function(match,prefix){
+        return (entry.firstIsWord?(prefix||""):"")+entry.destination;
       });
     }
     return result;
   }
   function translateValue(value,target){
-    const raw=String(value??""),key=clean(raw);
+    const raw=String(value??"");
+    const cache=translationCache[target];
+    if(cache&&cache.has(raw))return cache.get(raw);
+    const key=clean(raw);
     const statusKey=key.toLowerCase().replace(/[\s-]+/g,"_");
     const status=statusLookup[statusKey];
-    if(status)return preserveEdges(raw,status[target]);
-    const mapped=(maps[target]||{})[key];
-    let result=raw;
-    if(mapped!==undefined){
-      result=preserveEdges(raw,mapped);
+    let out;
+    if(status){
+      out=preserveEdges(raw,status[target]);
     }else{
-      result=replaceKnownPhrases(raw,target);
+      const mapped=(maps[target]||{})[key];
+      let result=mapped!==undefined?preserveEdges(raw,mapped):replaceKnownPhrases(raw,target);
+      if(target==="en"){
+        result=result.replace(/([0-9০-৯]+)টি অর্ডার/g,"$1 orders")
+          .replace(/([0-9০-৯]+)টি বিক্রি/g,"$1 sold")
+          .replace(/ছাড় /g,"Discount ").replace(/ব্যবহার /g,"Used ")
+          .replace(/মোট মডেল: /g,"Total models: ");
+      }
+      out=englishDigits(result);
     }
-    if(target==="en"){
-      result=result.replace(/([0-9০-৯]+)টি অর্ডার/g,"$1 orders")
-        .replace(/([0-9০-৯]+)টি বিক্রি/g,"$1 sold")
-        .replace(/ছাড় /g,"Discount ").replace(/ব্যবহার /g,"Used ")
-        .replace(/মোট মডেল: /g,"Total models: ");
+    if(cache){
+      if(cache.size>=2000)cache.clear();
+      cache.set(raw,out);
     }
-    return englishDigits(result);
+    return out;
   }
   function shouldSkipElement(element){
     if(!element||element.nodeType!==1)return false;
@@ -416,6 +432,7 @@
   function translateNode(root){
     if(!root)return;
     if(root.nodeType===3){translateTextNode(root);return}
+    if(root.nodeType!==1&&root.nodeType!==11)return;
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
       acceptNode(node){
         if(!node.nodeValue||!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;
@@ -426,14 +443,15 @@
     const nodes=[];
     while(walker.nextNode())nodes.push(walker.currentNode);
     for(const node of nodes)translateTextNode(node);
-    const elements=root.nodeType===1?[root,...root.querySelectorAll("*")]:[...root.querySelectorAll("*")];
+    const descendants=root.querySelectorAll(attributeSelector);
+    const elements=root.nodeType===1?[root,...descendants]:[...descendants];
     for(const element of elements){
       if(shouldSkipElement(element))continue;
       for(const name of translatedAttributes)translateAttribute(element,name);
     }
   }
   function diagnoseMissingTranslations(root){
-    if(current!=="en"||!root)return;
+    if(current!=="en"||!root||(root.nodeType!==1&&root.nodeType!==11))return;
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
       acceptNode(node){
         if(!node.nodeValue||!node.nodeValue.trim()||!node.parentElement||shouldSkipElement(node.parentElement))return NodeFilter.FILTER_REJECT;
@@ -497,11 +515,14 @@
     apply(saved);
     if(observer)observer.disconnect();
     observer=new MutationObserver(records=>{
+      pendingRecords.push(...records);
       if(queued)return;
       queued=true;
       queueMicrotask(()=>{
         queued=false;
-        for(const record of records){
+        const batch=pendingRecords;
+        pendingRecords=[];
+        for(const record of batch){
           if(record.type==="childList"){
             for(const node of record.addedNodes){
               if(node.nodeType===3)translateTextNode(node);

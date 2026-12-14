@@ -65,6 +65,7 @@ export async function onRequestGet({ request }) {
         });
         if (![301, 302, 303, 307, 308].includes(redirectResponse.status)) break;
         const location = redirectResponse.headers.get("location");
+        await redirectResponse.body?.cancel();
         if (!location) break;
         const nextUrl = new URL(location, currentUrl);
         if (!isAllowed(nextUrl)) {
