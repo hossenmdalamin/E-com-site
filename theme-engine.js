@@ -207,9 +207,10 @@
     if (!isPreview) applyPublished();
 
     const cfg = window.PM_CONFIG || {};
-    const client = window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
+    const client = window.PMThemeDB || (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
       ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
-      : null;
+      : null);
+    if (client) window.PMThemeDB = client;
     if (!client) return publishedConfig;
     try {
       const { data, error } = await client.from("store_theme_public").select("config").eq("id", 1).maybeSingle();
