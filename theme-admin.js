@@ -99,13 +99,15 @@
       "--preview-primary":colors.primary,"--preview-primary-hover":colors.primaryHover,
       "--preview-primary-text":colors.primaryText,"--preview-secondary":colors.secondary,
       "--preview-secondary-text":colors.secondaryText,"--preview-accent":colors.accent,
-      "--preview-button-radius":draft.buttons.radius+"px","--preview-button-height":draft.buttons.height+"px",
+      "--preview-button-radius":draft.buttons.radius+"px","--preview-button-height":draft.buttons.height+"px","--preview-button-border-width":draft.buttons.borderWidth+"px",
       "--preview-card-radius":draft.cards.radius+"px","--preview-image-radius":draft.cards.imageRadius+"px",
       "--preview-font-body":'"'+draft.typography.bodyFont+'", sans-serif',
       "--preview-font-heading":'"'+draft.typography.headingFont+'", sans-serif',
       "--preview-font-scale":String(draft.typography.scale),
       "--preview-button-shadow":draft.buttons.shadow?"0 5px 14px rgba(0,0,0,.18)":"none",
-      "--preview-card-shadow":draft.cards.shadow?"0 8px 20px rgba(0,0,0,.15)":"none"
+      "--preview-card-shadow":draft.cards.shadow?"0 8px 20px rgba(0,0,0,.15)":"none",
+      "--preview-card-border":draft.cards.border?"1px solid "+colors.border:"1px solid transparent",
+      "--preview-motion-speed":String(.22*draft.motion.speed)+"s"
     };
     Object.entries(vars).forEach(([key,value])=>canvas.style.setProperty(key,value));
     canvas.dataset.mode=mode;canvas.dataset.motion=draft.motion.enabled?"on":"off";
