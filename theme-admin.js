@@ -166,6 +166,7 @@
   function renderColorPicker(){
     const hex=currentHex();if(isHex(hex)){const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v}
     $("themeHexInput").value=hex.toUpperCase();$("themeNativeColor").value=hex;
+    const rgb=hexToRgb(hex);$("themeRgbR").value=rgb.r;$("themeRgbG").value=rgb.g;$("themeRgbB").value=rgb.b;
     $("themeHexHint").textContent=hex.toUpperCase()+" · RGB "+Object.values(hexToRgb(hex)).join(", ");
     drawWheel();drawSpectrum();syncColorFields();
   }
@@ -287,6 +288,14 @@
     applyPickerHex(hex);
   });
   $("themeNativeColor").addEventListener("input",event=>applyPickerHex(event.target.value));
+  const applyRgbInputs=()=>{
+    const rgb={r:Number($("themeRgbR").value),g:Number($("themeRgbG").value),b:Number($("themeRgbB").value)};
+    if(Object.values(rgb).some(value=>!Number.isInteger(value)||value<0||value>255)){
+      setStatus("RGB-এর প্রতিটি মান ০ থেকে ২৫৫-এর পূর্ণসংখ্যা হতে হবে।","error");renderColorPicker();return;
+    }
+    applyPickerHex(rgbToHex(rgb.r,rgb.g,rgb.b));
+  };
+  ["themeRgbR","themeRgbG","themeRgbB"].forEach(id=>$(id).addEventListener("change",applyRgbInputs));
   $("themeColorFields").addEventListener("input",event=>{
     const key=event.target.dataset.colorKey;if(!key)return;
     $("themeColorTarget").value=key;applyPickerHex(event.target.value);
