@@ -113,7 +113,13 @@
     canvas.dataset.mode=mode;canvas.dataset.motion=draft.motion.enabled?"on":"off";
     canvas.style.colorScheme=mode;
   }
+  function markCustom(){draft.id="custom";draft.name="Custom Theme"}
   function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
+  function contrastText(hex){
+    const rgb=hexToRgb(hex),linear=value=>{const c=value/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2)};
+    const luminance=.2126*linear(rgb.r)+.7152*linear(rgb.g)+.0722*linear(rgb.b);
+    return 1.05/(luminance+.05) >= (luminance+.05)/.05 ? "#ffffff" : "#171717";
+  }
   function rgbToHex(r,g,b){return"#"+[r,g,b].map(n=>Math.round(n).toString(16).padStart(2,"0")).join("").toUpperCase()}
   function hsvToHex(h,s,v){
     const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;
@@ -151,7 +157,7 @@
   function currentHex(){return activePalette()[targetKey()]}
   function applyPickerHex(hex,record=true){
     if(!isHex(hex))return;if(record)recordHistory();
-    activePalette()[targetKey()]=hex.toLowerCase();
+    markCustom();activePalette()[targetKey()]=hex.toLowerCase();
     const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v;
     if(record)recordHistory();
     renderColorPicker();updatePreview();
@@ -171,12 +177,12 @@
     const canvas=$("themeHueWheel"),p=canvasPoint(canvas,event),dx=p.x-canvas.width/2,dy=p.y-canvas.height/2;
     if(Math.hypot(dx,dy)>130||Math.hypot(dx,dy)<80)return;
     hue=(Math.atan2(dy,dx)*180/Math.PI+360)%360;
-    activePalette()[targetKey()]=hsvToHex(hue,saturation,value).toLowerCase();renderColorPicker();updatePreview();
+    markCustom();activePalette()[targetKey()]=hsvToHex(hue,saturation,value).toLowerCase();renderColorPicker();updatePreview();
   }
   function pickSpectrum(event){
     const canvas=$("themeSvSquare"),p=canvasPoint(canvas,event);
     saturation=clamp(p.x/canvas.width,0,1);value=1-clamp(p.y/canvas.height,0,1);
-    activePalette()[targetKey()]=hsvToHex(hue,saturation,value).toLowerCase();renderColorPicker();updatePreview();
+    markCustom();activePalette()[targetKey()]=hsvToHex(hue,saturation,value).toLowerCase();renderColorPicker();updatePreview();
   }
   function renderControls(){
     $("themeDefaultMode").value=config.defaultMode;
@@ -213,7 +219,7 @@
       const pal=next.colors[mode],primary=preset.primary;
       pal.primary=primary;pal.primaryHover=hsvToHex(base.h,Math.min(1,base.s*1.05),Math.max(.1,base.v*.82)).toLowerCase();
       pal.primaryPressed=hsvToHex(base.h,Math.min(1,base.s*1.1),Math.max(.08,base.v*.62)).toLowerCase();
-      pal.primaryText="#ffffff";pal.accent=primary;
+      pal.primaryText=contrastText(primary);pal.accent=primary;
       pal.background=mode==="dark"?preset.darkBg:preset.lightBg;
       pal.surface=mode==="dark"?preset.darkSurface:preset.lightSurface;
       pal.surface2=mode==="dark"?"#20252d":preset.lightBg;
@@ -274,7 +280,7 @@
     document.querySelectorAll("[data-theme-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===button)));
     document.querySelectorAll("[data-theme-panel]").forEach(x=>x.hidden=x.dataset.themePanel!==button.dataset.themeTab);
   }));
-  const bindRange=(id,update)=>$(id).addEventListener("input",event=>{update(Number(event.target.value));renderControls();updatePreview();queueHistory()});
+  const bindRange=(id,update)=>$(id).addEventListener("input",event=>{markCustom();update(Number(event.target.value));renderControls();updatePreview();queueHistory()});
   bindRange("themeButtonRadius",v=>draft.buttons.radius=v);
   bindRange("themeButtonHeight",v=>draft.buttons.height=v);
   bindRange("themeButtonBorder",v=>draft.buttons.borderWidth=v);
@@ -282,13 +288,13 @@
   bindRange("themeCardImageRadius",v=>draft.cards.imageRadius=v);
   bindRange("themeFontScale",v=>draft.typography.scale=v/100);
   bindRange("themeMotionSpeed",v=>draft.motion.speed=v/100);
-  const bindCheck=(id,update)=>$(id).addEventListener("change",event=>{recordHistory();update(event.target.checked);renderControls();updatePreview()});
+  const bindCheck=(id,update)=>$(id).addEventListener("change",event=>{recordHistory();markCustom();update(event.target.checked);renderControls();updatePreview()});
   bindCheck("themeButtonShadow",v=>draft.buttons.shadow=v);
   bindCheck("themeCardShadow",v=>draft.cards.shadow=v);
   bindCheck("themeCardBorder",v=>draft.cards.border=v);
   bindCheck("themeMotionEnabled",v=>draft.motion.enabled=v);
-  $("themeBodyFont").addEventListener("change",e=>{recordHistory();draft.typography.bodyFont=e.target.value;updatePreview()});
-  $("themeHeadingFont").addEventListener("change",e=>{recordHistory();draft.typography.headingFont=e.target.value;updatePreview()});
+  $("themeBodyFont").addEventListener("change",e=>{recordHistory();markCustom();draft.typography.bodyFont=e.target.value;updatePreview()});
+  $("themeHeadingFont").addEventListener("change",e=>{recordHistory();markCustom();draft.typography.headingFont=e.target.value;updatePreview()});
   $("themeDefaultMode").addEventListener("change",e=>{recordHistory();config.defaultMode=e.target.value;recordHistory();renderControls();updatePreview()});
   $("themePreviewMode").addEventListener("change",updatePreview);
   $("themeUndo").addEventListener("click",()=>restoreHistory(historyIndex-1));
