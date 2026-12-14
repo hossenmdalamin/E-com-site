@@ -12,6 +12,7 @@ const css = read("theme-customization.css");
 const adminCss = read("theme-admin.css");
 const app = read("app.js");
 const migration = read("supabase/migrations/20261214100000_store_theme_settings.sql");
+const publicMigration = read("supabase/migrations/20261214103000_separate_public_theme_config.sql");
 const sw = read("sw.js");
 
 assert.match(admin, /id="page-settings"/);
@@ -23,7 +24,7 @@ for (const page of ["index.html", "product.html", "track.html"]) {
   assert.match(html, /theme-customization\.css/);
   assert.match(html, /theme-engine\.js/);
 }
-assert.match(engine, /store_theme_settings/);
+assert.match(engine, /store_theme_public/);
 assert.match(engine, /select\("config"\)/);
 assert.match(engine, /prefers-color-scheme: dark/);
 assert.match(engine, /PM_THEME_PREVIEW/);
@@ -48,3 +49,6 @@ assert.match(sw, /theme-engine\.js/);
 assert.match(sw, /theme-customization\.css/);
 
 console.log("Theme settings contract checks passed.");
+assert.match(publicMigration, /store_theme_public/);
+assert.match(publicMigration, /revoke select on public\\.store_theme_settings from anon/i);
+assert.match(publicMigration, /has_admin_permission/);
