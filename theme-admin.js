@@ -142,7 +142,7 @@
   function renderSavedThemes(){
     const host=$("pmThemeSavedList");if(!host)return;
     if(!savedThemes.length){host.innerHTML='<p class="muted">এখনো কোনো Custom Theme সংরক্ষণ করা হয়নি।</p>';return}
-    host.innerHTML=savedThemes.map(item=>'<div class="pm-theme-saved-item"><span><b>'+html(item.name)+'</b><small>'+html(item.updatedAt?new Date(item.updatedAt).toLocaleDateString("bn-BD"):"Custom Theme")+'</small></span><div><button type="button" class="ghost" data-pm-theme-apply="'+html(item.id)+'">Apply</button><button type="button" class="ghost" data-pm-theme-delete="'+html(item.id)+'">Delete</button></div></div>').join("");
+    host.innerHTML=savedThemes.map(item=>'<div class="pm-theme-saved-item"><span><b>'+html(item.name)+'</b><small>'+html(item.updatedAt?new Date(item.updatedAt).toLocaleDateString("bn-BD"):"Custom Theme")+'</small></span><div><button type="button" class="ghost" data-pm-theme-apply="'+html(item.id)+'">Apply</button><button type="button" class="ghost" data-pm-theme-duplicate="'+html(item.id)+'">Duplicate</button><button type="button" class="ghost" data-pm-theme-rename="'+html(item.id)+'">Rename</button><button type="button" class="ghost" data-pm-theme-delete="'+html(item.id)+'">Delete</button></div></div>').join("");
   }
   function renderAll(){
     const set=(id,val)=>{const node=$(id);if(node)node.value=String(val)};
@@ -255,8 +255,12 @@
     $("pmThemePresetList").addEventListener("click",event=>{const button=event.target.closest("[data-pm-preset]");if(button)applyPreset(button.dataset.pmPreset)});
     $("pmThemeSavedList").addEventListener("click",event=>{
       const apply=event.target.closest("[data-pm-theme-apply]");
+      const duplicate=event.target.closest("[data-pm-theme-duplicate]");
+      const rename=event.target.closest("[data-pm-theme-rename]");
       const remove=event.target.closest("[data-pm-theme-delete]");
       if(apply){const item=savedThemes.find(x=>x.id===apply.dataset.pmThemeApply);if(item)setCurrent(item.theme,true)}
+      if(duplicate){const item=savedThemes.find(x=>x.id===duplicate.dataset.pmThemeDuplicate);if(item){if(savedThemes.length>=30){message("সর্বোচ্চ ৩০টি Custom Theme সংরক্ষণ করা যাবে।");return}const name=window.prompt("Duplicate Theme-এর নাম দিন:",item.name+" Copy");if(name&&name.trim()){savedThemes.push({id:(window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():"theme-"+Date.now()),name:name.trim().slice(0,48),theme:clone(item.theme),updatedAt:new Date().toISOString()});renderSavedThemes();persist("draft")}}}
+      if(rename){const item=savedThemes.find(x=>x.id===rename.dataset.pmThemeRename);if(item){const name=window.prompt("Theme-এর নতুন নাম দিন:",item.name);if(name&&name.trim()){item.name=name.trim().slice(0,48);item.updatedAt=new Date().toISOString();renderSavedThemes();persist("draft")}}}
       if(remove){if(!window.confirm("এই Saved Theme মুছে ফেলবেন?"))return;savedThemes=savedThemes.filter(x=>x.id!==remove.dataset.pmThemeDelete);renderSavedThemes();persist("draft")}
     });
     document.querySelectorAll("[data-pm-preview-size]").forEach(button=>button.onclick=()=>{
