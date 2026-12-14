@@ -253,3 +253,35 @@ body[data-pm-theme="true"] .variant-option:active,
 body[data-pm-theme="true"] .detail-variant-option:active {
   transform: scale(.96);
 }
+
+
+body[data-pm-theme="true"] .btn-outline,
+body[data-pm-theme="true"] .detail-cart,
+body[data-pm-theme="true"] .detail-share-button,
+body[data-pm-theme="true"] .pm-theme-switcher button:not([aria-pressed="true"]),
+body[data-pm-theme="true"] .detail-color-option:not([aria-pressed="true"]),
+body[data-pm-theme="true"] .store-filters select,
+body[data-pm-theme="true"] .wishlist-toggle:not(.active) {
+  background: var(--pm-secondary);
+  color: var(--pm-secondary-text);
+  border-color: var(--line);
+}
+body[data-pm-theme="true"] .detail-back {
+  color: var(--pm-accent);
+}
+body[data-pm-theme="true"] .wishlist-toggle.active {
+  background: color-mix(in srgb, var(--pm-primary) 16%, var(--surface));
+  color: var(--pm-primary);
+  border-color: var(--pm-primary);
+}
+body[data-pm-theme="true"] .pm-theme-switcher button[aria-pressed="true"] {
+  background: var(--pm-primary);
+  color: var(--pm-primary-text);
+  border-color: var(--pm-primary);
+}
+body[data-pm-theme="true"] .detail-color-option.selected,
+body[data-pm-theme="true"] .detail-color-option[aria-pressed="true"] {
+  background: var(--pm-primary);
+  color: var(--pm-primary-text);
+  border-color: var(--pm-primary);
+}
