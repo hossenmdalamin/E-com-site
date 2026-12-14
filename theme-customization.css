@@ -285,3 +285,16 @@ body[data-pm-theme="true"] .detail-color-option[aria-pressed="true"] {
   color: var(--pm-primary-text);
   border-color: var(--pm-primary);
 }
+
+
+body[data-pm-theme="true"] button:disabled {
+  background: var(--pm-disabled);
+  color: var(--pm-primary-text);
+  border-color: var(--line);
+}
+body[data-pm-theme="true"] .detail-cart,
+body[data-pm-theme="true"] .detail-share-button {
+  min-height: var(--pm-button-height);
+  border-radius: var(--pm-button-radius);
+  border-width: var(--pm-button-border-width);
+}
