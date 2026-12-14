@@ -66,7 +66,7 @@
   let adminUserId=null;
   const setStatus=(message,state="")=>{const el=$("themeAdminMessage");el.textContent=message;el.dataset.state=state};
   const safeText=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  const snapshot=()=>JSON.stringify(draft);
+  const snapshot=()=>JSON.stringify({theme:draft,defaultMode:config.defaultMode});
   function recordHistory(){
     const current=snapshot();if(history[historyIndex]===current)return;
     history=history.slice(0,historyIndex+1);history.push(current);
@@ -78,12 +78,12 @@
   function setDraft(next,record=true){
     if(record)recordHistory();
     draft=normalizeTheme(next);
-    if(record){history.push(JSON.stringify(draft));if(history.length>60)history.shift();historyIndex=history.length-1}
+    if(record){history.push(snapshot());if(history.length>60)history.shift();historyIndex=history.length-1}
     renderControls();renderColorPicker();renderPresets();updatePreview();updateHistoryButtons();
   }
   function restoreHistory(index){
     if(index<0||index>=history.length)return;
-    historyIndex=index;draft=normalizeTheme(JSON.parse(history[index]));renderControls();renderColorPicker();renderPresets();updatePreview();updateHistoryButtons();
+    historyIndex=index;const state=JSON.parse(history[index]);draft=normalizeTheme(state.theme||state);if(state.defaultMode)config.defaultMode=state.defaultMode;renderControls();renderColorPicker();renderPresets();updatePreview();updateHistoryButtons();
   }
   function updatePreview(){
     const frame=$("themePreviewFrame");if(!frame||!frame.contentWindow)return;
@@ -219,7 +219,7 @@
       const {data,error}=await db.from("store_theme_settings").select("config").eq("id",1).maybeSingle();
       if(error)throw error;
       config=normalizeConfig(data&&data.config?data.config:null);draft=clone(config.publishedTheme);
-      history=[JSON.stringify(draft)];historyIndex=0;
+      history=[snapshot()];historyIndex=0;
       renderControls();renderPresets();renderColorPicker();updatePreview();
       setStatus("Theme Settings প্রস্তুত। পরিবর্তনগুলো Preview-তে দেখে Publish করুন।","success");
     }catch(error){setStatus("Theme Settings লোড হয়নি: "+(error.message||String(error)),"error")}
@@ -267,7 +267,7 @@
   bindCheck("themeMotionEnabled",v=>draft.motion.enabled=v);
   $("themeBodyFont").addEventListener("change",e=>{recordHistory();draft.typography.bodyFont=e.target.value;updatePreview()});
   $("themeHeadingFont").addEventListener("change",e=>{recordHistory();draft.typography.headingFont=e.target.value;updatePreview()});
-  $("themeDefaultMode").addEventListener("change",e=>{config.defaultMode=e.target.value;updatePreview()});
+  $("themeDefaultMode").addEventListener("change",e=>{recordHistory();config.defaultMode=e.target.value;recordHistory();renderControls();updatePreview()});
   $("themePreviewMode").addEventListener("change",updatePreview);
   $("themePreviewFrame").addEventListener("load",()=>{lastPreview="";updatePreview()});
   $("themeUndo").addEventListener("click",()=>restoreHistory(historyIndex-1));
