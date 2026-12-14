@@ -116,7 +116,7 @@
   function getPreferredMode() {
     try {
       const saved = localStorage.getItem(MODE_KEY);
-      if (saved === "light" || saved === "dark") return saved;
+      if (saved === "light" || saved === "dark" || saved === "system") return saved;
     } catch (_) {}
     return publishedConfig.defaultMode;
   }
@@ -133,6 +133,8 @@
 
   function applyTheme(candidate, mode) {
     if (!document.body) return;
+    const isStorefront = isPreview || !!document.querySelector(".site-header, .topline, .pm-theme-switcher");
+    if (!isStorefront) return;
     const theme = normalizeTheme(candidate);
     const effectiveMode = resolveMode(mode);
     const colors = theme.colors[effectiveMode];
@@ -185,8 +187,7 @@
     const value = mode === "system" ? "system" : (mode === "light" ? "light" : "dark");
     if (options.persist !== false) {
       try {
-        if (value === "system") localStorage.removeItem(MODE_KEY);
-        else localStorage.setItem(MODE_KEY, value);
+        localStorage.setItem(MODE_KEY, value);
       } catch (_) {}
     }
     applyTheme(publishedConfig.publishedTheme, value === "system" ? "system" : value);
@@ -211,8 +212,8 @@
       : null;
     if (!client) return publishedConfig;
     try {
-      const { data, error } = await client.from("store_settings").select("theme_config").eq("id", 1).maybeSingle();
-      if (!error && data && data.theme_config) installPublishedConfig(data.theme_config);
+      const { data, error } = await client.from("store_theme_settings").select("config").eq("id", 1).maybeSingle();
+      if (!error && data && data.config) installPublishedConfig(data.config);
     } catch (error) {
       console.warn("Published theme could not be refreshed; cached/default theme remains active.", error);
     }
