@@ -163,6 +163,24 @@
     if(record)recordHistory();
     renderColorPicker();updatePreview();
   }
+  function renderColorSelection(){
+    const key=targetKey(),selected=COLOR_KEYS.find(item=>item[0]===key),hex=currentHex();
+    const name=$("themeColorEditingLabel"),value=$("themeColorEditingValue"),swatch=$("themeColorEditingSwatch");
+    if(name)name.textContent=selected?selected[1]:"Primary Button";
+    if(value)value.textContent=hex.toUpperCase();
+    if(swatch)swatch.style.backgroundColor=hex;
+    const host=$("themeColorFields");
+    if(host)host.querySelectorAll("[data-theme-color-field]").forEach(field=>{
+      const active=field.dataset.themeColorField===key;
+      field.classList.toggle("is-active",active);
+      field.setAttribute("aria-current",active?"true":"false");
+    });
+  }
+  function selectColorTarget(key){
+    if(!COLOR_KEYS.some(item=>item[0]===key))return;
+    $("themeColorTarget").value=key;
+    renderColorSelection();
+  }
   function renderColorPicker(){
     const hex=currentHex();if(isHex(hex)){const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v}
     $("themeHexInput").value=hex.toUpperCase();$("themeNativeColor").value=hex;
@@ -172,12 +190,13 @@
   }
   function renderColorFields(){
     const palette=activePalette();
-    $("themeColorFields").innerHTML=COLOR_KEYS.map(item=>'<label class="theme-color-field"><input type="color" data-color-key="'+item[0]+'" value="'+palette[item[0]]+'" aria-label="'+item[1]+'"><span>'+item[1]+'</span></label>').join("");
+    $("themeColorFields").innerHTML=COLOR_KEYS.map(item=>'<label class="theme-color-field" data-theme-color-field="'+item[0]+'" aria-current="'+(item[0]===targetKey()?'true':'false')+'"><input type="color" data-color-key="'+item[0]+'" value="'+palette[item[0]]+'" aria-label="'+item[1]+'"><span>'+item[1]+'</span></label>').join("");
   }
   function syncColorFields(){
     const host=$("themeColorFields");
-    if(!host.querySelector("[data-color-key]")){renderColorFields();return}
-    host.querySelectorAll("[data-color-key]").forEach(input=>{input.value=activePalette()[input.dataset.colorKey]||"#000000"});
+    if(!host.querySelector("[data-color-key]"))renderColorFields();
+    else host.querySelectorAll("[data-color-key]").forEach(input=>{input.value=activePalette()[input.dataset.colorKey]||"#000000"});
+    renderColorSelection();
   }
   function canvasPoint(canvas,event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
   function pickWheel(event){
@@ -281,6 +300,14 @@
   $("themeSvSquare").addEventListener("pointermove",event=>{if(isDrawing)pickSpectrum(event)});
   $("themeSvSquare").addEventListener("pointerup",()=>{isDrawing=false;recordHistory()});
   $("themeSvSquare").addEventListener("pointercancel",()=>{isDrawing=false});
+  $("themeColorFields").addEventListener("pointerdown",event=>{
+    const field=event.target.closest("[data-theme-color-field]");
+    if(field)selectColorTarget(field.dataset.themeColorField);
+  });
+  $("themeColorFields").addEventListener("focusin",event=>{
+    const field=event.target.closest("[data-theme-color-field]");
+    if(field)selectColorTarget(field.dataset.themeColorField);
+  });
   $("themeColorMode").addEventListener("change",renderColorPicker);
   $("themeColorTarget").addEventListener("change",renderColorPicker);
   $("themeHexInput").addEventListener("change",event=>{
@@ -298,7 +325,7 @@
   ["themeRgbR","themeRgbG","themeRgbB"].forEach(id=>$(id).addEventListener("change",applyRgbInputs));
   $("themeColorFields").addEventListener("input",event=>{
     const key=event.target.dataset.colorKey;if(!key)return;
-    $("themeColorTarget").value=key;applyPickerHex(event.target.value);
+    selectColorTarget(key);applyPickerHex(event.target.value);
   });
   $("themePresetGrid").addEventListener("click",event=>{
     const button=event.target.closest("[data-preset]");if(!button)return;
