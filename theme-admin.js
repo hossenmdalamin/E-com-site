@@ -61,7 +61,7 @@
     return cfg;
   };
 
-  let config=defaultConfig(),draft=clone(DEFAULT_THEME),history=[],historyIndex=-1,historyTimer=null;
+  let config=defaultConfig(),publishedDefaultMode="dark",draft=clone(DEFAULT_THEME),history=[],historyIndex=-1,historyTimer=null;
   let hue=0,saturation=1,value=1,isDrawing=false,lastPreview="";
   let adminUserId=null;
   const setStatus=(message,state="")=>{const el=$("themeAdminMessage");el.textContent=message;el.dataset.state=state};
@@ -246,7 +246,7 @@
     try{
       const {data,error}=await db.from("store_theme_settings").select("config").eq("id",1).maybeSingle();
       if(error)throw error;
-      config=normalizeConfig(data&&data.config?data.config:null);draft=clone(config.publishedTheme);
+      config=normalizeConfig(data&&data.config?data.config:null);publishedDefaultMode=config.defaultMode;draft=clone(config.publishedTheme);
       history=[snapshot()];historyIndex=0;
       renderControls();renderPresets();renderColorPicker();updatePreview();
       setStatus("Theme Settings প্রস্তুত। পরিবর্তনগুলো Preview-তে দেখে Publish করুন।","success");
@@ -299,7 +299,7 @@
   $("themePreviewMode").addEventListener("change",updatePreview);
   $("themeUndo").addEventListener("click",()=>restoreHistory(historyIndex-1));
   $("themeRedo").addEventListener("click",()=>restoreHistory(historyIndex+1));
-  $("themeReset").addEventListener("click",()=>{if(!confirm("প্রকাশিত Theme অনুযায়ী Draft Reset করবেন?"))return;setDraft(config.publishedTheme)});
+  $("themeReset").addEventListener("click",()=>{if(!confirm("প্রকাশিত Theme অনুযায়ী Draft Reset করবেন?"))return;config.defaultMode=publishedDefaultMode;setDraft(config.publishedTheme)});
   $("themeSaveNamed").addEventListener("click",async()=>{
     const name=$("themeSaveName").value.trim();if(!name){setStatus("Saved Theme-এর নাম লিখুন।","error");return}
     const id="theme-"+Date.now().toString(36);
@@ -347,9 +347,16 @@
   });
   $("themePublish").addEventListener("click",async()=>{
     if(!confirm("এই Theme কি Parts Market-এর সব Customer Page-এ Publish করবেন?"))return;
+    const previous=clone(config.publishedTheme),previousMode=publishedDefaultMode;
     config.publishedTheme=clone(draft);
-    try{await persistConfig("Theme সফলভাবে Publish হয়েছে। Customer Page রিফ্রেশ করলে নতুন Theme দেখা যাবে।",true)}
-    catch(error){setStatus("Publish হয়নি: "+(error.message||String(error)),"error")}
+    try{
+      await persistConfig("Theme সফলভাবে Publish হয়েছে। Customer Page রিফ্রেশ করলে নতুন Theme দেখা যাবে।",true);
+      publishedDefaultMode=config.defaultMode;
+    }catch(error){
+      config.publishedTheme=previous;publishedDefaultMode=previousMode;
+      try{await persistConfig("Publish ব্যর্থ হওয়ায় আগের প্রকাশিত Theme ফিরিয়ে রাখা হয়েছে।")}catch(_){}
+      setStatus("Publish হয়নি: "+(error.message||String(error)),"error");
+    }
   });
   loadConfig();
 })();
