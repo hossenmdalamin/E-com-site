@@ -3,6 +3,7 @@
   if(!core)return;
   const CFG=window.PM_CONFIG||{};
   const previewMode=new URLSearchParams(location.search).get("theme-preview")==="1";
+  if(previewMode)document.documentElement.dataset.pmPreview="true";
   let currentTheme=core.normalizeTheme(core.DEFAULT_THEME);
   let currentMode="system";
   let mediaQuery=null;
