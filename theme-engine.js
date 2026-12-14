@@ -185,7 +185,7 @@
 
   function setCustomerMode(mode, options = {}) {
     const value = mode === "system" ? "system" : (mode === "light" ? "light" : "dark");
-    if (options.persist !== false) {
+    if (options.persist !== false && !isPreview) {
       try {
         localStorage.setItem(MODE_KEY, value);
       } catch (_) {}
