@@ -49,6 +49,7 @@ assert.match(admin, /id="themeColorEditingSwatch"/);
 assert.match(editor, /function renderColorSelection/);
 assert.match(editor, /function selectColorTarget/);
 assert.match(adminCss, /theme-color-field/);
+assert.match(adminCss, /is-active/);
 assert.match(editor, /pointerdown/);
 assert.match(editor, /focusin/);
 assert.match(editor, /is-active/);
