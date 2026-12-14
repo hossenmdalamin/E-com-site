@@ -96,7 +96,7 @@
     const vars={
       "--preview-bg":colors.background,"--preview-surface":colors.surface,"--preview-surface2":colors.surface2,
       "--preview-text":colors.text,"--preview-muted":colors.muted,"--preview-border":colors.border,
-      "--preview-primary":colors.primary,"--preview-primary-hover":colors.primaryHover,
+      "--preview-primary":colors.primary,"--preview-primary-hover":colors.primaryHover,"--preview-primary-pressed":colors.primaryPressed,
       "--preview-primary-text":colors.primaryText,"--preview-secondary":colors.secondary,
       "--preview-secondary-text":colors.secondaryText,"--preview-accent":colors.accent,
       "--preview-button-radius":draft.buttons.radius+"px","--preview-button-height":draft.buttons.height+"px","--preview-button-border-width":draft.buttons.borderWidth+"px",
@@ -107,7 +107,7 @@
       "--preview-button-shadow":draft.buttons.shadow?"0 5px 14px rgba(0,0,0,.18)":"none",
       "--preview-card-shadow":draft.cards.shadow?"0 8px 20px rgba(0,0,0,.15)":"none",
       "--preview-card-border":draft.cards.border?"1px solid "+colors.border:"1px solid transparent",
-      "--preview-motion-speed":String(.22*draft.motion.speed)+"s"
+      "--preview-motion-speed":String(.22*draft.motion.speed)+"s"+"s"
     };
     Object.entries(vars).forEach(([key,value])=>canvas.style.setProperty(key,value));
     canvas.dataset.mode=mode;canvas.dataset.motion=draft.motion.enabled?"on":"off";
