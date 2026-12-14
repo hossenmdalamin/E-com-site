@@ -171,7 +171,8 @@
     next.draft=clone(current);
     if(kind==="publish")next.published=clone(current);
     message(kind==="publish"?"Theme Publish হচ্ছে...":"Draft Theme সংরক্ষণ হচ্ছে...");
-    const result=await db.from("store_theme_settings").upsert({id:1,config:next,updated_by:userId||null,updated_at:new Date().toISOString()},{onConflict:"id"});
+    let result;
+    try{result=await db.from("store_theme_settings").upsert({id:1,config:next,updated_by:userId||null,updated_at:new Date().toISOString()},{onConflict:"id"})}catch(error){message("Theme সংরক্ষণ হয়নি: "+(error.message||String(error)));return false}
     if(result.error){message("Theme সংরক্ষণ হয়নি: "+result.error.message);return false}
     envelope=next;
     if(kind==="publish"){published=clone(current);message("Theme সফলভাবে Publish হয়েছে। কাস্টমাররা ওয়েবসাইট রিফ্রেশ করলে নতুন Theme দেখতে পাবেন।")}
@@ -279,7 +280,8 @@
     }
     if(!db){message("Supabase সংযোগ পাওয়া যায়নি। Theme Settings লোড হয়নি।");return}
     message("Theme Settings লোড হচ্ছে...");
-    const result=await db.from("store_theme_settings").select("config").eq("id",1).maybeSingle();
+    let result;
+    try{result=await db.from("store_theme_settings").select("config").eq("id",1).maybeSingle()}catch(error){message("Theme Settings লোড হয়নি: "+(error.message||String(error)));return}
     if(result.error){message("Theme Settings লোড হয়নি: "+result.error.message);return}
     envelope=result.data&&result.data.config&&typeof result.data.config==="object"?result.data.config:{version:1};
     published=core.normalizeTheme(envelope.published||DEFAULT);
