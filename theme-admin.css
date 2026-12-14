@@ -37,7 +37,7 @@
 .theme-center .theme-editor-tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 12px;margin:0 0 12px;border-bottom:1px solid var(--line)}
 .theme-center .theme-editor-tabs button{flex:0 0 auto;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px}
 .theme-center .theme-editor-tabs button[aria-pressed="true"]{background:var(--pm-primary,var(--red));border-color:var(--pm-primary,var(--red));color:var(--pm-primary-text,#fff)}
-.theme-center .theme-preview-frame{width:100%;height:550px;border:1px solid var(--line);border-radius:12px;background:#fff}
+
 .theme-center .theme-preview-note{font-size:11px;line-height:1.6;color:var(--muted);margin:8px 0 0}
 .theme-center .theme-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:10px 0}
 .theme-center .theme-history-row select{min-width:0;width:100%}
@@ -62,3 +62,22 @@
  .theme-center .theme-primary-actions button{flex-basis:100%}
  .theme-center .theme-history-row{grid-template-columns:1fr}
 }
+
+.theme-center .theme-preview-canvas{width:100%;min-height:430px;padding:13px;background:var(--preview-bg);color:var(--preview-text);border:1px solid var(--preview-border);border-radius:13px;font-family:var(--preview-font-body);font-size:calc(14px * var(--preview-font-scale));overflow:hidden;transition:background-color .2s,color .2s}
+.theme-center .theme-preview-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:var(--preview-surface);border:1px solid var(--preview-border);border-radius:9px;font:700 11px var(--preview-font-heading);letter-spacing:1px}
+.theme-center .theme-preview-topbar span{font:700 9px var(--preview-font-body);color:var(--preview-accent);letter-spacing:1px}
+.theme-center .theme-preview-hero{margin:12px 0;padding:19px 16px;background:var(--preview-surface2);border:1px solid var(--preview-border);border-radius:var(--preview-card-radius);box-shadow:var(--preview-card-shadow)}
+.theme-center .theme-preview-hero p{margin:0 0 7px;color:var(--preview-accent);font-size:9px;font-weight:800;letter-spacing:1.3px}
+.theme-center .theme-preview-hero h3{margin:0 0 4px;color:var(--preview-text);font:700 25px var(--preview-font-heading)}
+.theme-center .theme-preview-hero>span{display:block;color:var(--preview-muted);font-size:11px}
+.theme-center .theme-preview-primary,.theme-center .theme-preview-secondary{min-height:var(--preview-button-height);margin-top:13px;padding:8px 13px;border:1px solid var(--preview-primary);border-radius:var(--preview-button-radius);background:var(--preview-primary);color:var(--preview-primary-text);font:700 11px var(--preview-font-body);box-shadow:var(--preview-button-shadow)}
+.theme-center .theme-preview-primary:active,.theme-center .theme-preview-secondary:active{background:var(--preview-primary-hover)}
+.theme-center .theme-preview-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.theme-center .theme-preview-product{min-width:0;padding:10px;background:var(--preview-surface);border:1px solid var(--preview-border);border-radius:var(--preview-card-radius);box-shadow:var(--preview-card-shadow);font-size:10px}
+.theme-center .theme-preview-product-art{height:75px;display:grid;place-items:center;margin-bottom:8px;border-radius:var(--preview-image-radius);background:var(--preview-surface2);color:var(--preview-accent);font:700 25px var(--preview-font-heading)}
+.theme-center .theme-preview-product>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--preview-text)}
+.theme-center .theme-preview-price{display:block;margin-top:4px;color:var(--preview-accent);font-weight:800}
+.theme-center .theme-preview-secondary{width:100%;min-height:34px;margin-top:8px;background:var(--preview-secondary);color:var(--preview-secondary-text);border-color:var(--preview-border);box-shadow:none}
+.theme-center .theme-preview-footer{padding:13px 0 2px;text-align:center;color:var(--preview-muted);font-size:9px}
+.theme-center .theme-preview-canvas[data-motion="off"] *{transition:none!important;animation:none!important}
+@media(max-width:620px){.theme-center .theme-preview-canvas{min-height:390px;padding:9px}.theme-center .theme-preview-hero{padding:14px}.theme-center .theme-preview-hero h3{font-size:21px}.theme-center .theme-preview-product{padding:7px}}
