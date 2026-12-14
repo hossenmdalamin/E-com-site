@@ -11,8 +11,8 @@ const editor = read("theme-admin.js");
 const css = read("theme-customization.css");
 const adminCss = read("theme-admin.css");
 const app = read("app.js");
-const migration = read("supabase/migrations/20261214100000_store_theme_settings.sql");
-const publicMigration = read("supabase/migrations/20261214103000_separate_public_theme_config.sql");
+const migration = read("supabase/migrations/20261214043342_store_theme_settings.sql");
+const publicMigration = read("supabase/migrations/20261214043748_separate_public_theme_config.sql");
 const sw = read("sw.js");
 
 assert.match(admin, /id="page-settings"/);
