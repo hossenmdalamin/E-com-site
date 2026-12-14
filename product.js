@@ -1,4 +1,4 @@
-const CFG=window.PM_CONFIG||{},db=window.supabase?.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY),$=id=>document.getElementById(id),money=n=>'৳'+Number(n||0).toLocaleString('en-BD'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let product=null,selectedColor='',selectedVariant=null,currentImages=[];
+const CFG=window.PM_CONFIG||{},db=window.PMThemeDB||window.supabase?.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY),$=id=>document.getElementById(id),money=n=>'৳'+Number(n||0).toLocaleString('en-BD'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let product=null,selectedColor='',selectedVariant=null,currentImages=[];
 function toast(t){$('detailToast').textContent=t;$('detailToast').classList.add('show');setTimeout(()=>$('detailToast').classList.remove('show'),2300)}
 
 function videoEmbed(type,url){
