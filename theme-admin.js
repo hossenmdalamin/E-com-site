@@ -147,7 +147,7 @@
   function canvasPoint(canvas,event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
   function pickWheel(event){
     const canvas=$("themeHueWheel"),p=canvasPoint(canvas,event),dx=p.x-canvas.width/2,dy=p.y-canvas.height/2;
-    if(Math.hypot(dx,dy)>130)return;
+    if(Math.hypot(dx,dy)>130||Math.hypot(dx,dy)<80)return;
     hue=(Math.atan2(dy,dx)*180/Math.PI+360)%360;
     activePalette()[targetKey()]=hsvToHex(hue,saturation,value).toLowerCase();renderColorPicker();updatePreview();
   }
@@ -168,7 +168,7 @@
     $("themeBodyFont").value=draft.typography.bodyFont;$("themeHeadingFont").value=draft.typography.headingFont;
     $("themeFontScale").value=Math.round(draft.typography.scale*100);$("themeFontScaleValue").textContent=Math.round(draft.typography.scale*100)+"%";
     $("themeMotionEnabled").checked=draft.motion.enabled;
-    $("themeMotionSpeed").value=Math.round(draft.motion.speed*100);$("themeMotionSpeedValue").textContent=draft.motion.speed.toFixed(2)+" s";
+    $("themeMotionSpeed").value=Math.round(draft.motion.speed*100);$("themeMotionSpeedValue").textContent=draft.motion.speed.toFixed(2)+"×";
     renderSavedThemes();renderBackups();
   }
   function renderPresets(){
