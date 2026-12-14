@@ -900,7 +900,7 @@ function applyStoreTheme(theme,persist=true){
  }
  document.querySelectorAll("[data-store-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeTheme===effective)));
 }
-document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme,true)));
+document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme,!window.PMTheme?.isPreview)));
 if(!window.PMTheme?.isPreview){
  const savedPreference=(()=>{try{return localStorage.getItem("pm_store_theme")}catch{return ""}})();
  const initialMode=savedPreference==="light"||savedPreference==="dark"?savedPreference:null;
