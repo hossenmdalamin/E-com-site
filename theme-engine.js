@@ -166,7 +166,7 @@
       "--pm-font-body": '"' + theme.typography.bodyFont + '", sans-serif',
       "--pm-font-heading": '"' + theme.typography.headingFont + '", sans-serif',
       "--pm-font-scale": String(theme.typography.scale),
-      "--pm-motion-speed": String(theme.motion.speed) + "s",
+      "--pm-motion-speed": String(0.22 * theme.motion.speed) + "s",
       "--pm-button-shadow": theme.buttons.shadow ? "0 7px 22px color-mix(in srgb, " + colors.primary + " 18%, transparent)" : "none",
       "--pm-card-shadow": theme.cards.shadow ? "0 14px 32px rgba(0,0,0,.14)" : "none",
       "--pm-card-border": theme.cards.border ? "1px solid " + colors.border : "1px solid transparent"
