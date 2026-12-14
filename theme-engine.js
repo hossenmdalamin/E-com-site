@@ -2,7 +2,7 @@
   "use strict";
 
   const CACHE_KEY = "pm_published_theme_config_v1";
-  const MODE_KEY = "pm_store_theme";
+  const MODE_KEY = "pm_store_theme_override";
   const DEFAULT_THEME = {
     id: "racing-red",
     name: "Racing Red",
