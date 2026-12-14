@@ -1,7 +1,7 @@
 // PARTS MARKET storefront. Configure Supabase in config.js before publishing.
 const CFG = window.PM_CONFIG || {};
 const supabaseReady = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
-const db = supabaseReady ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+const db = supabaseReady ? (window.PMThemeDB || window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)) : null;
 
 // Browser storage can contain malformed JSON or be unavailable in private/restricted
 // browsing contexts. Treat saved customer preferences as optional, never as a
