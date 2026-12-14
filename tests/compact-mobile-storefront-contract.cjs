@@ -46,7 +46,9 @@ assert.match(css,/@media\(max-width:760px\)[\s\S]*?height:27px/);
 assert.match(css,/@media\(max-width:380px\)[\s\S]*?height:25px/);
 assert.match(app,/#25F4EE/);
 assert.match(app,/#FE2C55/);
-assert.match(app,/const selected=theme==="light"\?"light":"dark"/);
+assert.match(app,/function applyStoreTheme\(theme,persist=true\)/);
+assert.match(app,/window\.PMTheme\?\.applyMode/);
+assert.match(app,/pm_store_theme_override/);
 assert.doesNotMatch(app,/allowed=\["cyber","light","dark"\]/);
 assert.doesNotMatch(index,/50%/);
 assert.match(app,/const items=\[\["youtube_url","YouTube","youtube"\],\["facebook_url","Facebook","facebook"\],\["tiktok_url","TikTok","tiktok"\]\]/);
@@ -92,6 +94,6 @@ assert.deepEqual(sortFixtures.map(product=>product.id),["older","no-date","range
 assert.match(sw,/parts-market-pwa-theme-customization-v10/);
 assert.match(index,/styles\.css\?v=theme-customization-v1/);
 assert.ok(index.includes("app.js?v=theme-customization-v1"));
-assert.ok(index.includes("sw.js?v=image-decode-fallback-v2"));
+assert.ok(index.includes("sw.js?v=theme-customization-v1"));
 assert.ok(sw.includes("app.js?v=theme-customization-v1"));
 console.log("PASS: compact mobile header, mini hero, horizontal category quick-nav, preserved category drawer, full-width top contact row, single-line social/theme controls, bottom navigation, safe-area spacing and versioned PWA assets.");
