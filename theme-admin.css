@@ -83,3 +83,52 @@
 .theme-center .theme-rgb-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .theme-center .theme-rgb-inputs label{display:block;color:var(--theme-muted);font-size:11px}
 .theme-center .theme-rgb-inputs input{width:100%;min-width:0;margin-top:5px}
+
+
+/* Make the currently edited color unmistakable on compact screens. */
+.theme-center .theme-color-field.is-active{
+  border-color:var(--pm-primary,var(--red));
+  background:color-mix(in srgb,var(--pm-primary,var(--red)) 12%,var(--panel));
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--pm-primary,var(--red)) 30%,transparent);
+}
+.theme-center .theme-color-field.is-active span{
+  color:var(--white);
+  font-weight:700;
+}
+.theme-center .theme-color-selection{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px 0 6px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--panel);
+  font-size:12px;
+}
+.theme-center .theme-color-selection-label{
+  color:var(--muted);
+}
+.theme-center .theme-color-selection strong{
+  color:var(--white);
+  font-size:13px;
+}
+.theme-center .theme-color-selection-swatch{
+  display:inline-block;
+  width:20px;
+  height:20px;
+  border:1px solid #ffffff55;
+  border-radius:5px;
+  background:#ed394b;
+}
+.theme-center .theme-color-selection-value{
+  color:var(--muted);
+  font:600 11px ui-monospace,monospace;
+}
+.theme-center .theme-color-selection small{
+  flex-basis:100%;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
