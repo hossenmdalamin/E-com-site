@@ -1,11 +1,13 @@
-const CACHE_NAME = "parts-market-pwa-compact-mobile-demo2-v9";
+const CACHE_NAME = "parts-market-pwa-theme-customization-v10";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
-  "./styles.css?v=compact-mobile-demo2-v8",
-  "./app.js?v=compact-mobile-demo2-v4",
+  "./styles.css?v=theme-customization-v1",
+  "./app.js?v=theme-customization-v1",
   "./manifest.json",
   "./icon.svg",
+  "./theme-core.js?v=theme-customization-v1",
+  "./theme-runtime.js?v=theme-customization-v1",
   "./i18n.js?v=bilingual-stable-v3",
   "./language.css?v=strict-bilingual-v2",
   "./image-optimizer.js?v=image-opt-v2",
