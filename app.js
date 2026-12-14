@@ -887,20 +887,20 @@ if(initialParams.get("cart")==="1"){openCart();history.replaceState({}, "", loca
 
 
 /* Customer-selectable storefront themes and mobile navigation */
-function applyStoreTheme(theme){
- const selected=["light","dark","system"].includes(theme)?theme:"dark";
- if(window.PMThemeStore){window.PMThemeStore.setCustomerMode(selected);return}
- const fallback=selected==="light"?"light":"dark";
+function applyStoreTheme(theme,persist=true){
+ const selected=["light","dark","system"].includes(theme)?theme:"system";
+ if(window.PMThemeStore){window.PMThemeStore.setCustomerMode(selected,{persist});return}
+ const fallback=selected==="system"?(window.matchMedia?.("(prefers-color-scheme: dark)").matches?"dark":"light"):selected;
  document.body.dataset.storeTheme=fallback;
- try{localStorage.setItem("pm_store_theme",selected)}catch{}
+ if(persist){try{if(selected==="system")localStorage.removeItem("pm_store_theme_override");else localStorage.setItem("pm_store_theme_override",selected)}catch{}}
  document.querySelectorAll("[data-store-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeTheme===fallback)));
 }
-document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme)));
+document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme,true)));
 try{
- const saved=localStorage.getItem("pm_store_theme");
+ const saved=localStorage.getItem("pm_store_theme_override");
  const defaultMode=window.PMThemeStore?.getPublishedConfig()?.defaultMode||"dark";
- applyStoreTheme(saved||defaultMode);
-}catch{applyStoreTheme(window.PMThemeStore?.getPublishedConfig()?.defaultMode||"dark")}
+ applyStoreTheme(saved||defaultMode,false);
+}catch{applyStoreTheme(window.PMThemeStore?.getPublishedConfig()?.defaultMode||"dark",false)}
 const mobileNavItems=[...document.querySelectorAll(".pm-mobile-bottom-nav [data-mobile-nav]")];
 function setMobileNavActive(active){mobileNavItems.forEach(item=>{const selected=item===active;item.classList.toggle("active",selected);if(selected)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current")})}
 $("mobileHomeOpen")?.addEventListener("click",()=>{setMobileNavActive($("mobileHomeOpen"));$("products")?.scrollIntoView({behavior:"smooth",block:"start"})});
