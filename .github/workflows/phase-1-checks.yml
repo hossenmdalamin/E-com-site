@@ -6,6 +6,10 @@ on:
     paths:
       - "app.js"
       - "admin.js"
+      - "tests/theme-settings-contract.cjs"
+      - "theme-admin.js"
+      - "theme-runtime.js"
+      - "theme-core.js"
       - "admin.html"
       - "admin.css"
       - "index.html"
@@ -42,6 +46,10 @@ on:
     paths:
       - "app.js"
       - "admin.js"
+      - "tests/theme-settings-contract.cjs"
+      - "theme-admin.js"
+      - "theme-runtime.js"
+      - "theme-core.js"
       - "admin.html"
       - "admin.css"
       - "index.html"
@@ -94,6 +102,9 @@ jobs:
           node --check product.js
           node --check product-seo.js
           node --check admin.js
+          node --check theme-core.js
+          node --check theme-runtime.js
+          node --check theme-admin.js
           node --check track.js
           node --check ticker.js
           node --check i18n.js
@@ -105,6 +116,8 @@ jobs:
           node --input-type=module --check < functions/api/[[path]].js
           node --input-type=module --check < functions/api/resolve-facebook.js
           node --input-type=module --check < functions/api/resolve-tiktok.js
+      - name: Run Theme Customization Center contract checks
+        run: node tests/theme-settings-contract.cjs
       - name: Run bilingual language engine contract checks
         run: node tests/i18n-contract.cjs
       - name: Run shared image optimizer contract checks
