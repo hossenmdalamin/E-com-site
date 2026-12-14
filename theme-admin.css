@@ -47,19 +47,16 @@
 .theme-center .theme-primary-actions button{flex:1 1 130px}
 .theme-center .theme-hex-hint{font-size:11px;color:var(--muted);margin:5px 0 0}
 .theme-center .theme-value{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.theme-center .theme-preview-frame-wrap{background:var(--panel2);padding:9px;border-radius:13px}
 @media(max-width:1000px){
  .theme-center .theme-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
  .theme-center .theme-editor-grid{grid-template-columns:1fr}
- .theme-center .theme-preview-frame{height:490px}
-}
+ }
 @media(max-width:620px){
  .theme-center{padding:13px}
  .theme-center .theme-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
  .theme-center .theme-color-layout{grid-template-columns:1fr}
  .theme-center .theme-control-grid{grid-template-columns:1fr}
- .theme-center .theme-preview-frame{height:470px}
- .theme-center .theme-primary-actions button{flex-basis:100%}
+  .theme-center .theme-primary-actions button{flex-basis:100%}
  .theme-center .theme-history-row{grid-template-columns:1fr}
 }
 
