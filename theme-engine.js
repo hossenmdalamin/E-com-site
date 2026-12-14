@@ -111,7 +111,6 @@
   let publishedConfig = defaultConfig();
   let activeMode = "dark";
   let mediaQuery = null;
-  const isPreview = new URLSearchParams(location.search).get("theme-preview") === "1";
 
   function getPreferredMode() {
     try {
@@ -133,7 +132,7 @@
 
   function applyTheme(candidate, mode) {
     if (!document.body) return;
-    const isStorefront = isPreview || !!document.querySelector(".site-header, .topline, .pm-theme-switcher");
+    const isStorefront = !!document.querySelector(".site-header, .topline, .pm-theme-switcher");
     if (!isStorefront) return;
     const theme = normalizeTheme(candidate);
     const effectiveMode = resolveMode(mode);
@@ -185,7 +184,7 @@
 
   function setCustomerMode(mode, options = {}) {
     const value = mode === "system" ? "system" : (mode === "light" ? "light" : "dark");
-    if (options.persist !== false && !isPreview) {
+    if (options.persist !== false) {
       try {
         localStorage.setItem(MODE_KEY, value);
       } catch (_) {}
@@ -196,7 +195,7 @@
   function installPublishedConfig(config) {
     publishedConfig = normalizeConfig(config);
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(publishedConfig)); } catch (_) {}
-    if (!isPreview) applyPublished();
+    applyPublished();
   }
 
   async function loadPublished() {
@@ -224,7 +223,7 @@
   if (window.matchMedia) {
     mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const onMediaChange = () => {
-      if (getPreferredMode() === "system" && !isPreview) applyPublished();
+      if (getPreferredMode() === "system") applyPublished();
     };
     if (mediaQuery.addEventListener) mediaQuery.addEventListener("change", onMediaChange);
     else if (mediaQuery.addListener) mediaQuery.addListener(onMediaChange);
@@ -241,15 +240,6 @@
     getPublishedConfig: () => clone(publishedConfig),
     applyPreviewTheme: (theme, mode) => applyTheme(theme, mode)
   };
-
-  if (isPreview) {
-    window.addEventListener("message", event => {
-      if (event.origin !== location.origin || event.source !== window.parent) return;
-      const message = event.data;
-      if (!message || message.type !== "PM_THEME_PREVIEW" || typeof message !== "object") return;
-      applyTheme(message.theme, message.mode);
-    });
-  }
 
   loadPublished();
 })();
