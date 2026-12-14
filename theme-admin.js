@@ -149,7 +149,7 @@
     set("pmThemeMode",current.mode);
     set("pmThemePalette",paletteMode);
     set("pmThemeColorKey",colorKey);
-    set("pmThemeButtonRadius",current.buttons.radius);
+    set("pmThemeButtonRadius",current.buttons.radius);if($("pmThemeButtonRadiusOutput"))$("pmThemeButtonRadiusOutput").textContent=current.buttons.radius+"px";
     set("pmThemeButtonSize",current.buttons.size);
     set("pmThemeButtonBorder",current.buttons.borderWidth);
     if($("pmThemeButtonShadow"))$("pmThemeButtonShadow").checked=current.buttons.shadow;
