@@ -79,3 +79,7 @@
 .theme-center .theme-preview-footer{padding:13px 0 2px;text-align:center;color:var(--preview-muted);font-size:9px}
 .theme-center .theme-preview-canvas[data-motion="off"] *{transition:none!important;animation:none!important}
 @media(max-width:620px){.theme-center .theme-preview-canvas{min-height:390px;padding:9px}.theme-center .theme-preview-hero{padding:14px}.theme-center .theme-preview-hero h3{font-size:21px}.theme-center .theme-preview-product{padding:7px}}
+
+.theme-center .theme-rgb-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.theme-center .theme-rgb-inputs label{display:block;color:var(--theme-muted);font-size:11px}
+.theme-center .theme-rgb-inputs input{width:100%;min-width:0;margin-top:5px}
