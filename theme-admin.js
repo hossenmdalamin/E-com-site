@@ -51,13 +51,14 @@
     theme.typography={bodyFont:fonts.includes(t.bodyFont)?t.bodyFont:"Hind Siliguri",headingFont:fonts.includes(t.headingFont)?t.headingFont:"Rajdhani",scale:clamp(t.scale??1,.85,1.2)};
     return theme;
   };
-  const defaultConfig=()=>({version:1,defaultMode:"dark",publishedTheme:clone(DEFAULT_THEME),savedThemes:[],backups:[]});
+  const defaultConfig=()=>({version:1,defaultMode:"dark",publishedTheme:clone(DEFAULT_THEME),draftTheme:clone(DEFAULT_THEME),savedThemes:[],backups:[]});
   const normalizeConfig=candidate=>{
     const cfg=defaultConfig();if(!candidate||typeof candidate!=="object")return cfg;
     cfg.defaultMode=["light","dark","system"].includes(candidate.defaultMode)?candidate.defaultMode:"dark";
     cfg.publishedTheme=normalizeTheme(candidate.publishedTheme||candidate.theme||DEFAULT_THEME);
+    cfg.draftTheme=normalizeTheme(candidate.draftTheme||cfg.publishedTheme);
     cfg.savedThemes=Array.isArray(candidate.savedThemes)?candidate.savedThemes.slice(0,24).filter(x=>x&&typeof x==="object").map((x,i)=>({id:String(x.id||"saved-"+i).slice(0,60),name:String(x.name||"Saved Theme").slice(0,60),theme:normalizeTheme(x.theme||x)})):[];
-    cfg.backups=Array.isArray(candidate.backups)?candidate.backups.slice(0,10).filter(x=>x&&typeof x==="object").map((x,i)=>{const nested=x.config&&typeof x.config==="object"?x.config:{};return{id:String(x.id||"backup-"+i).slice(0,80),name:String(x.name||"Theme Backup").slice(0,60),createdAt:String(x.createdAt||"").slice(0,40),config:{version:1,defaultMode:["light","dark","system"].includes(nested.defaultMode)?nested.defaultMode:"dark",publishedTheme:normalizeTheme(nested.publishedTheme),savedThemes:Array.isArray(nested.savedThemes)?nested.savedThemes.slice(0,24).filter(saved=>saved&&typeof saved==="object").map((saved,j)=>({id:String(saved.id||"saved-"+j).slice(0,60),name:String(saved.name||"Saved Theme").slice(0,60),theme:normalizeTheme(saved.theme||saved)})):[],backups:[]}}}):[];
+    cfg.backups=Array.isArray(candidate.backups)?candidate.backups.slice(0,10).filter(x=>x&&typeof x==="object").map((x,i)=>{const nested=x.config&&typeof x.config==="object"?x.config:{};return{id:String(x.id||"backup-"+i).slice(0,80),name:String(x.name||"Theme Backup").slice(0,60),createdAt:String(x.createdAt||"").slice(0,40),config:{version:1,defaultMode:["light","dark","system"].includes(nested.defaultMode)?nested.defaultMode:"dark",publishedTheme:normalizeTheme(nested.publishedTheme),draftTheme:normalizeTheme(nested.draftTheme||nested.publishedTheme),savedThemes:Array.isArray(nested.savedThemes)?nested.savedThemes.slice(0,24).filter(saved=>saved&&typeof saved==="object").map((saved,j)=>({id:String(saved.id||"saved-"+j).slice(0,60),name:String(saved.name||"Saved Theme").slice(0,60),theme:normalizeTheme(saved.theme||saved)})):[],backups:[]}}}):[];
     return cfg;
   };
 
@@ -107,7 +108,7 @@
       "--preview-button-shadow":draft.buttons.shadow?"0 5px 14px rgba(0,0,0,.18)":"none",
       "--preview-card-shadow":draft.cards.shadow?"0 8px 20px rgba(0,0,0,.15)":"none",
       "--preview-card-border":draft.cards.border?"1px solid "+colors.border:"1px solid transparent",
-      "--preview-motion-speed":String(.22*draft.motion.speed)+"s"+"s"
+      "--preview-motion-speed":String(.22*draft.motion.speed)+"s"
     };
     Object.entries(vars).forEach(([key,value])=>canvas.style.setProperty(key,value));
     canvas.dataset.mode=mode;canvas.dataset.motion=draft.motion.enabled?"on":"off";
@@ -166,11 +167,16 @@
     const hex=currentHex();if(isHex(hex)){const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v}
     $("themeHexInput").value=hex.toUpperCase();$("themeNativeColor").value=hex;
     $("themeHexHint").textContent=hex.toUpperCase()+" · RGB "+Object.values(hexToRgb(hex)).join(", ");
-    drawWheel();drawSpectrum();renderColorFields();
+    drawWheel();drawSpectrum();syncColorFields();
   }
   function renderColorFields(){
     const palette=activePalette();
     $("themeColorFields").innerHTML=COLOR_KEYS.map(item=>'<label class="theme-color-field"><input type="color" data-color-key="'+item[0]+'" value="'+palette[item[0]]+'" aria-label="'+item[1]+'"><span>'+item[1]+'</span></label>').join("");
+  }
+  function syncColorFields(){
+    const host=$("themeColorFields");
+    if(!host.querySelector("[data-color-key]")){renderColorFields();return}
+    host.querySelectorAll("[data-color-key]").forEach(input=>{input.value=activePalette()[input.dataset.colorKey]||"#000000"});
   }
   function canvasPoint(canvas,event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
   function pickWheel(event){
@@ -231,6 +237,7 @@
     const auth=await db.auth.getUser();
     if(auth.error||!auth.data.user)throw new Error("Admin session পাওয়া যায়নি। আবার লগইন করুন।");
     adminUserId=auth.data.user.id;
+    config.draftTheme=clone(draft);
     const result=await db.from("store_theme_settings").upsert({id:1,config,updated_by:adminUserId,updated_at:new Date().toISOString()},{onConflict:"id"});
     if(result.error)throw result.error;
     if(publish){
@@ -257,7 +264,7 @@
       if(publicResult.error)throw publicResult.error;
       config=normalizeConfig(privateResult.data&&privateResult.data.config?privateResult.data.config:null);
       publishedDefaultMode=publicResult.data&&publicResult.data.config&&["light","dark","system"].includes(publicResult.data.config.defaultMode)?publicResult.data.config.defaultMode:"dark";
-      draft=clone(config.publishedTheme);loadedUserId=auth.data.user.id;
+      draft=clone(config.draftTheme||config.publishedTheme);loadedUserId=auth.data.user.id;
       history=[snapshot()];historyIndex=0;
       renderControls();renderPresets();renderColorPicker();updatePreview();
       setStatus("Theme Settings প্রস্তুত। পরিবর্তনগুলো Preview-তে দেখে Publish করুন।","success");
@@ -331,6 +338,7 @@
     catch(error){setStatus("Theme মুছতে সমস্যা: "+(error.message||String(error)),"error")}
   });
   $("themeCreateBackup").addEventListener("click",async()=>{
+    config.draftTheme=clone(draft);
     const createdAt=new Date().toISOString(),backup={id:"backup-"+Date.now().toString(36),name:"Backup "+new Date().toLocaleString(),createdAt,config:clone(config)};
     config.backups.unshift(backup);config.backups=config.backups.slice(0,10);
     try{await persistConfig("Theme Backup তৈরি হয়েছে।");renderBackups();$("themeBackupSelect").value=backup.id}
@@ -339,10 +347,10 @@
   $("themeRestoreBackup").addEventListener("click",()=>{
     const backup=config.backups.find(x=>x.id===$("themeBackupSelect").value);if(!backup){setStatus("একটি Backup নির্বাচন করুন।","error");return}
     if(!confirm("এই Backup থেকে Theme Settings পুনরুদ্ধার করবেন?"))return;
-    const restored=normalizeConfig(backup.config);config.defaultMode=restored.defaultMode;config.savedThemes=restored.savedThemes;setDraft(restored.publishedTheme);renderControls();setStatus("Backup Draft-এ Restore হয়েছে। পরিবর্তনগুলো Publish করতে হবে।","success");
+    const restored=normalizeConfig(backup.config);config.defaultMode=restored.defaultMode;config.savedThemes=restored.savedThemes;config.backups=restored.backups;config.draftTheme=clone(restored.draftTheme||restored.publishedTheme);setDraft(config.draftTheme);renderControls();setStatus("Backup Draft-এ Restore হয়েছে। পরিবর্তনগুলো Publish করতে হবে।","success");
   });
   $("themeExport").addEventListener("click",()=>{
-    const payload=JSON.stringify({...config,publishedTheme:draft},null,2),blob=new Blob([payload],{type:"application/json"});
+    const payload=JSON.stringify({...config,draftTheme:draft},null,2),blob=new Blob([payload],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="parts-market-theme-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
     setStatus("বর্তমান Draft Theme JSON হিসেবে Export হয়েছে।","success");
   });
@@ -352,15 +360,19 @@
     try{
       if(file.size>1024*1024)throw new Error("JSON ফাইল ১ MB-এর মধ্যে হতে হবে।");
       const imported=normalizeConfig(JSON.parse(await file.text()));
-      config.defaultMode=imported.defaultMode;config.savedThemes=imported.savedThemes;config.backups=imported.backups;
-      setDraft(imported.publishedTheme);renderControls();setStatus("JSON Import হয়েছে। Publish না করা পর্যন্ত Storefront বদলাবে না।","success");
+      config.defaultMode=imported.defaultMode;config.savedThemes=imported.savedThemes;config.backups=imported.backups;config.draftTheme=clone(imported.draftTheme||imported.publishedTheme);
+      setDraft(config.draftTheme);renderControls();setStatus("JSON Import হয়েছে। Publish না করা পর্যন্ত Storefront বদলাবে না।","success");
     }catch(error){setStatus("JSON Import হয়নি: "+(error.message||String(error)),"error")}
     event.target.value="";
+  });
+  $("themeSaveDraft").addEventListener("click",async()=>{
+    try{await persistConfig("Draft Theme সংরক্ষণ হয়েছে। Publish না করা পর্যন্ত Customer Website পরিবর্তন হবে না।")}
+    catch(error){setStatus("Draft Theme সংরক্ষণ হয়নি: "+(error.message||String(error)),"error")}
   });
   $("themePublish").addEventListener("click",async()=>{
     if(!confirm("এই Theme কি Parts Market-এর সব Customer Page-এ Publish করবেন?"))return;
     const previous=clone(config.publishedTheme),previousMode=publishedDefaultMode;
-    config.publishedTheme=clone(draft);
+    config.publishedTheme=clone(draft);config.draftTheme=clone(draft);
     try{
       await persistConfig("Theme সফলভাবে Publish হয়েছে। Customer Page রিফ্রেশ করলে নতুন Theme দেখা যাবে।",true);
       publishedDefaultMode=config.defaultMode;
