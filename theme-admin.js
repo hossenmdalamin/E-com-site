@@ -244,9 +244,15 @@
     if(!db){setStatus("Supabase সংযোগ পাওয়া যায়নি।","error");return}
     setStatus("Theme Settings লোড হচ্ছে...");
     try{
-      const {data,error}=await db.from("store_theme_settings").select("config").eq("id",1).maybeSingle();
-      if(error)throw error;
-      config=normalizeConfig(data&&data.config?data.config:null);publishedDefaultMode=config.defaultMode;draft=clone(config.publishedTheme);
+      const [privateResult,publicResult]=await Promise.all([
+        db.from("store_theme_settings").select("config").eq("id",1).maybeSingle(),
+        db.from("store_theme_public").select("config").eq("id",1).maybeSingle()
+      ]);
+      if(privateResult.error)throw privateResult.error;
+      if(publicResult.error)throw publicResult.error;
+      config=normalizeConfig(privateResult.data&&privateResult.data.config?privateResult.data.config:null);
+      publishedDefaultMode=publicResult.data&&publicResult.data.config&&["light","dark","system"].includes(publicResult.data.config.defaultMode)?publicResult.data.config.defaultMode:"dark";
+      draft=clone(config.publishedTheme);
       history=[snapshot()];historyIndex=0;
       renderControls();renderPresets();renderColorPicker();updatePreview();
       setStatus("Theme Settings প্রস্তুত। পরিবর্তনগুলো Preview-তে দেখে Publish করুন।","success");
