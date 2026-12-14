@@ -63,7 +63,7 @@
 
   let config=defaultConfig(),publishedDefaultMode="dark",draft=clone(DEFAULT_THEME),history=[],historyIndex=-1,historyTimer=null;
   let hue=0,saturation=1,value=1,isDrawing=false,lastPreview="";
-  let adminUserId=null;
+  let adminUserId=null,loadedUserId="",loadInFlight=false;
   const setStatus=(message,state="")=>{const el=$("themeAdminMessage");el.textContent=message;el.dataset.state=state};
   const safeText=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const snapshot=()=>JSON.stringify({theme:draft,defaultMode:config.defaultMode});
@@ -242,8 +242,13 @@
   }
   async function loadConfig(){
     if(!db){setStatus("Supabase সংযোগ পাওয়া যায়নি।","error");return}
+    if(loadInFlight)return;
+    loadInFlight=true;
     setStatus("Theme Settings লোড হচ্ছে...");
     try{
+      const auth=await db.auth.getUser();
+      if(auth.error||!auth.data.user){setStatus("Theme Settings দেখতে Admin হিসেবে লগইন করুন।","error");return}
+      if(loadedUserId===auth.data.user.id)return;
       const [privateResult,publicResult]=await Promise.all([
         db.from("store_theme_settings").select("config").eq("id",1).maybeSingle(),
         db.from("store_theme_public").select("config").eq("id",1).maybeSingle()
@@ -252,11 +257,12 @@
       if(publicResult.error)throw publicResult.error;
       config=normalizeConfig(privateResult.data&&privateResult.data.config?privateResult.data.config:null);
       publishedDefaultMode=publicResult.data&&publicResult.data.config&&["light","dark","system"].includes(publicResult.data.config.defaultMode)?publicResult.data.config.defaultMode:"dark";
-      draft=clone(config.publishedTheme);
+      draft=clone(config.publishedTheme);loadedUserId=auth.data.user.id;
       history=[snapshot()];historyIndex=0;
       renderControls();renderPresets();renderColorPicker();updatePreview();
       setStatus("Theme Settings প্রস্তুত। পরিবর্তনগুলো Preview-তে দেখে Publish করুন।","success");
     }catch(error){setStatus("Theme Settings লোড হয়নি: "+(error.message||String(error)),"error")}
+    finally{loadInFlight=false}
   }
 
   $("themeHueWheel").addEventListener("pointerdown",event=>{recordHistory();isDrawing=true;$("themeHueWheel").setPointerCapture(event.pointerId);pickWheel(event)});
@@ -364,5 +370,15 @@
       setStatus("Publish হয়নি: "+(error.message||String(error)),"error");
     }
   });
-  loadConfig();
+  if(db){
+    db.auth.getSession().then(({data,error})=>{
+      if(error){setStatus("Admin Session যাচাই করা যায়নি: "+error.message,"error");return}
+      if(data&&data.session)loadConfig();
+      else setStatus("Theme Settings দেখতে Admin হিসেবে লগইন করুন।");
+    }).catch(error=>setStatus("Admin Session যাচাই করা যায়নি: "+(error.message||String(error)),"error"));
+    db.auth.onAuthStateChange((event,session)=>{
+      if(session&&session.user)setTimeout(()=>loadConfig(),0);
+      else if(event==="SIGNED_OUT"){loadedUserId="";setStatus("Theme Settings দেখতে Admin হিসেবে লগইন করুন.")}
+    });
+  }else setStatus("Supabase সংযোগ পাওয়া যায়নি।","error");
 })();
