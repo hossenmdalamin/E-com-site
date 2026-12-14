@@ -47,6 +47,9 @@ for (const id of ["pmThemeEditor", "pmThemeWheel", "pmThemeSquare", "pmThemePrev
 const adminJs = fs.readFileSync("admin.js", "utf8");
 assert.match(adminJs, /PMThemeAdmin/);
 assert.match(adminJs, /settings.manage/);
+const themeAdmin = fs.readFileSync("theme-admin.js", "utf8");
+assert.match(themeAdmin, /data-pm-theme-duplicate/);
+assert.match(themeAdmin, /data-pm-theme-rename/);
 const runtime = fs.readFileSync("theme-runtime.js", "utf8");
 assert.match(runtime, /store_theme_settings/);
 assert.match(runtime, /PM_THEME_PREVIEW/);
