@@ -5,9 +5,9 @@
   if (!panel) return;
 
   const CFG = window.PM_CONFIG || {};
-  const db = window.supabase && CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY
+  const db = window.PMAdminDB || (window.supabase && CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY
     ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
-    : null;
+    : null);
   const DEFAULT_THEME = {
     id: "racing-red", name: "Racing Red",
     colors: {
@@ -56,8 +56,8 @@
     const cfg=defaultConfig();if(!candidate||typeof candidate!=="object")return cfg;
     cfg.defaultMode=["light","dark","system"].includes(candidate.defaultMode)?candidate.defaultMode:"dark";
     cfg.publishedTheme=normalizeTheme(candidate.publishedTheme||candidate.theme||DEFAULT_THEME);
-    cfg.savedThemes=Array.isArray(candidate.savedThemes)?candidate.savedThemes.slice(0,24).map((x,i)=>({id:String(x.id||"saved-"+i).slice(0,60),name:String(x.name||"Saved Theme").slice(0,60),theme:normalizeTheme(x.theme||x)})):[];
-    cfg.backups=Array.isArray(candidate.backups)?candidate.backups.slice(0,10).map((x,i)=>{const nested=x.config&&typeof x.config==="object"?x.config:{};return{id:String(x.id||"backup-"+i).slice(0,80),name:String(x.name||"Theme Backup").slice(0,60),createdAt:String(x.createdAt||"").slice(0,40),config:{version:1,defaultMode:["light","dark","system"].includes(nested.defaultMode)?nested.defaultMode:"dark",publishedTheme:normalizeTheme(nested.publishedTheme),savedThemes:Array.isArray(nested.savedThemes)?nested.savedThemes.slice(0,24).map((saved,j)=>({id:String(saved.id||"saved-"+j).slice(0,60),name:String(saved.name||"Saved Theme").slice(0,60),theme:normalizeTheme(saved.theme||saved)})):[],backups:[]}}}):[];
+    cfg.savedThemes=Array.isArray(candidate.savedThemes)?candidate.savedThemes.slice(0,24).filter(x=>x&&typeof x==="object").map((x,i)=>({id:String(x.id||"saved-"+i).slice(0,60),name:String(x.name||"Saved Theme").slice(0,60),theme:normalizeTheme(x.theme||x)})):[];
+    cfg.backups=Array.isArray(candidate.backups)?candidate.backups.slice(0,10).filter(x=>x&&typeof x==="object").map((x,i)=>{const nested=x.config&&typeof x.config==="object"?x.config:{};return{id:String(x.id||"backup-"+i).slice(0,80),name:String(x.name||"Theme Backup").slice(0,60),createdAt:String(x.createdAt||"").slice(0,40),config:{version:1,defaultMode:["light","dark","system"].includes(nested.defaultMode)?nested.defaultMode:"dark",publishedTheme:normalizeTheme(nested.publishedTheme),savedThemes:Array.isArray(nested.savedThemes)?nested.savedThemes.slice(0,24).filter(saved=>saved&&typeof saved==="object").map((saved,j)=>({id:String(saved.id||"saved-"+j).slice(0,60),name:String(saved.name||"Saved Theme").slice(0,60),theme:normalizeTheme(saved.theme||saved)})):[],backups:[]}}}):[];
     return cfg;
   };
 
