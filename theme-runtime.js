@@ -9,7 +9,7 @@
   let mediaQuery=null;
   let mediaListener=null;
   function readPreference(){
-    try{const value=localStorage.getItem("pm_store_theme");return value==="light"||value==="dark"?value:""}catch{return ""}
+    try{const value=localStorage.getItem("pm_store_theme_override");return value==="light"||value==="dark"?value:""}catch{return ""}
   }
   function resolvedMode(mode){
     if(mode==="light"||mode==="dark")return mode;
