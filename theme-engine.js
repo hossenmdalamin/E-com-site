@@ -132,7 +132,7 @@
 
   function applyTheme(candidate, mode) {
     if (!document.body) {
-      document.addEventListener("DOMContentLoaded", () => applyTheme(candidate, mode), { once: true });
+      document.addEventListener("DOMContentLoaded", () => applyPublished(), { once: true });
       return;
     }
     const isStorefront = !!document.querySelector(".site-header, .topline, .pm-theme-switcher");
