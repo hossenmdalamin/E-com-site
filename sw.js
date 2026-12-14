@@ -49,7 +49,11 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            event.waitUntil(
+              caches.open(CACHE_NAME)
+                .then((cache) => cache.put(request, copy))
+                .catch(() => {})
+            );
           }
           return response;
         })
@@ -79,6 +83,6 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(request)
       .then((cached) => cached || refresh)
-      .catch(() => refresh.catch(() => caches.match(request)))
+      .catch(() => caches.match(request).then((cached) => cached || new Response("", { status: 504, statusText: "Offline" })))
   );
 });

@@ -1,5 +1,6 @@
 import { onRequestGet as resolveFacebook } from "./functions/api/resolve-facebook.js";
 import { onRequestGet as resolveTikTok } from "./functions/api/resolve-tiktok.js";
+import { onRequest as sitemapXml } from "./functions/sitemap.xml.js";
 
 const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
@@ -75,6 +76,14 @@ export default {
           response = json({ error: "API endpoint not found." }, 404);
         }
         return withSecurityHeaders(response);
+      }
+
+      if (pathname === "/sitemap.xml") {
+        return withSecurityHeaders(
+          request.method === "GET" || request.method === "HEAD"
+            ? await sitemapXml({ request, env })
+            : methodNotAllowed()
+        );
       }
 
       return withSecurityHeaders(await env.ASSETS.fetch(request));
