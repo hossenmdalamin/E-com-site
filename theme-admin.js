@@ -86,10 +86,30 @@
     historyIndex=index;const state=JSON.parse(history[index]);draft=normalizeTheme(state.theme||state);if(state.defaultMode)config.defaultMode=state.defaultMode;renderControls();renderColorPicker();renderPresets();updatePreview();updateHistoryButtons();
   }
   function updatePreview(){
-    const frame=$("themePreviewFrame");if(!frame||!frame.contentWindow)return;
-    const payload=JSON.stringify({theme:draft,mode:$("themePreviewMode").value});
+    const canvas=$("themePreviewCanvas");if(!canvas)return;
+    const requested=$("themePreviewMode").value;
+    let mode=requested;
+    if(mode==="system"){try{mode=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(_){mode="dark"}}
+    const payload=JSON.stringify({theme:draft,mode,defaultMode:config.defaultMode});
     if(payload===lastPreview)return;lastPreview=payload;
-    frame.contentWindow.postMessage({type:"PM_THEME_PREVIEW",theme:clone(draft),mode:$("themePreviewMode").value},location.origin);
+    const colors=draft.colors[mode];
+    const vars={
+      "--preview-bg":colors.background,"--preview-surface":colors.surface,"--preview-surface2":colors.surface2,
+      "--preview-text":colors.text,"--preview-muted":colors.muted,"--preview-border":colors.border,
+      "--preview-primary":colors.primary,"--preview-primary-hover":colors.primaryHover,
+      "--preview-primary-text":colors.primaryText,"--preview-secondary":colors.secondary,
+      "--preview-secondary-text":colors.secondaryText,"--preview-accent":colors.accent,
+      "--preview-button-radius":draft.buttons.radius+"px","--preview-button-height":draft.buttons.height+"px",
+      "--preview-card-radius":draft.cards.radius+"px","--preview-image-radius":draft.cards.imageRadius+"px",
+      "--preview-font-body":'"'+draft.typography.bodyFont+'", sans-serif',
+      "--preview-font-heading":'"'+draft.typography.headingFont+'", sans-serif',
+      "--preview-font-scale":String(draft.typography.scale),
+      "--preview-button-shadow":draft.buttons.shadow?"0 5px 14px rgba(0,0,0,.18)":"none",
+      "--preview-card-shadow":draft.cards.shadow?"0 8px 20px rgba(0,0,0,.15)":"none"
+    };
+    Object.entries(vars).forEach(([key,value])=>canvas.style.setProperty(key,value));
+    canvas.dataset.mode=mode;canvas.dataset.motion=draft.motion.enabled?"on":"off";
+    canvas.style.colorScheme=mode;
   }
   function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
   function rgbToHex(r,g,b){return"#"+[r,g,b].map(n=>Math.round(n).toString(16).padStart(2,"0")).join("").toUpperCase()}
@@ -269,7 +289,6 @@
   $("themeHeadingFont").addEventListener("change",e=>{recordHistory();draft.typography.headingFont=e.target.value;updatePreview()});
   $("themeDefaultMode").addEventListener("change",e=>{recordHistory();config.defaultMode=e.target.value;recordHistory();renderControls();updatePreview()});
   $("themePreviewMode").addEventListener("change",updatePreview);
-  $("themePreviewFrame").addEventListener("load",()=>{lastPreview="";updatePreview()});
   $("themeUndo").addEventListener("click",()=>restoreHistory(historyIndex-1));
   $("themeRedo").addEventListener("click",()=>restoreHistory(historyIndex+1));
   $("themeReset").addEventListener("click",()=>{if(!confirm("প্রকাশিত Theme অনুযায়ী Draft Reset করবেন?"))return;setDraft(config.publishedTheme)});
