@@ -1,0 +1,323 @@
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const panel = $("themeCenter");
+  if (!panel) return;
+
+  const CFG = window.PM_CONFIG || {};
+  const db = window.supabase && CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY
+    ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
+    : null;
+  const DEFAULT_THEME = {
+    id: "racing-red", name: "Racing Red",
+    colors: {
+      dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
+      light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
+    },
+    buttons:{radius:10,height:44,shadow:true,borderWidth:1},
+    cards:{radius:14,imageRadius:10,shadow:true,border:true},
+    motion:{enabled:true,speed:1},
+    typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1}
+  };
+  const PRESETS = [
+    {id:"racing-red",name:"Racing Red",primary:"#ed394b",darkBg:"#090b0f",darkSurface:"#121720",lightBg:"#f3f5f8",lightSurface:"#ffffff"},
+    {id:"orange-sport",name:"Orange Sport",primary:"#ff6b00",darkBg:"#10100f",darkSurface:"#1c1b19",lightBg:"#f7f4f0",lightSurface:"#ffffff"},
+    {id:"electric-blue",name:"Electric Blue",primary:"#1769ff",darkBg:"#090e18",darkSurface:"#121d30",lightBg:"#f1f5fc",lightSurface:"#ffffff"},
+    {id:"premium-gold",name:"Premium Gold",primary:"#c69a35",darkBg:"#11100d",darkSurface:"#211d14",lightBg:"#f7f4ec",lightSurface:"#ffffff"},
+    {id:"graphite-green",name:"Graphite Green",primary:"#16846a",darkBg:"#09110f",darkSurface:"#12211d",lightBg:"#f0f7f4",lightSurface:"#ffffff"}
+  ];
+  const COLOR_KEYS = [
+    ["primary","Primary Button"],["primaryHover","Button Hover"],["primaryPressed","Button Pressed"],["primaryText","Button Text"],
+    ["secondary","Secondary Button"],["secondaryText","Secondary Text"],["accent","Accent"],["background","Page Background"],
+    ["surface","Card / Surface"],["surface2","Secondary Surface"],["text","Main Text"],["muted","Muted Text"],["border","Border"],["disabled","Disabled"]
+  ];
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const clamp = (n,min,max) => Math.min(max,Math.max(min,Number(n)||0));
+  const isHex = value => typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value);
+  const normalizeTheme = candidate => {
+    const theme=clone(DEFAULT_THEME);
+    if(!candidate||typeof candidate!=="object")return theme;
+    if(typeof candidate.id==="string"&&/^[a-z0-9-]{1,40}$/i.test(candidate.id))theme.id=candidate.id;
+    if(typeof candidate.name==="string")theme.name=candidate.name.slice(0,60);
+    ["dark","light"].forEach(mode=>{
+      const colors=candidate.colors&&candidate.colors[mode];
+      if(colors&&typeof colors==="object")Object.keys(theme.colors[mode]).forEach(key=>{if(isHex(colors[key]))theme.colors[mode][key]=colors[key].toLowerCase()});
+    });
+    const b=candidate.buttons||{},c=candidate.cards||{},m=candidate.motion||{},t=candidate.typography||{};
+    theme.buttons={radius:clamp(b.radius??10,0,28),height:clamp(b.height??44,32,64),shadow:b.shadow!==false,borderWidth:clamp(b.borderWidth??1,0,4)};
+    theme.cards={radius:clamp(c.radius??14,0,28),imageRadius:clamp(c.imageRadius??10,0,24),shadow:c.shadow!==false,border:c.border!==false};
+    theme.motion={enabled:m.enabled!==false,speed:clamp(m.speed??1,.5,2)};
+    const fonts=["Hind Siliguri","Rajdhani","Arial","system-ui","Georgia"];
+    theme.typography={bodyFont:fonts.includes(t.bodyFont)?t.bodyFont:"Hind Siliguri",headingFont:fonts.includes(t.headingFont)?t.headingFont:"Rajdhani",scale:clamp(t.scale??1,.85,1.2)};
+    return theme;
+  };
+  const defaultConfig=()=>({version:1,defaultMode:"dark",publishedTheme:clone(DEFAULT_THEME),savedThemes:[],backups:[]});
+  const normalizeConfig=candidate=>{
+    const cfg=defaultConfig();if(!candidate||typeof candidate!=="object")return cfg;
+    cfg.defaultMode=["light","dark","system"].includes(candidate.defaultMode)?candidate.defaultMode:"dark";
+    cfg.publishedTheme=normalizeTheme(candidate.publishedTheme||candidate.theme||DEFAULT_THEME);
+    cfg.savedThemes=Array.isArray(candidate.savedThemes)?candidate.savedThemes.slice(0,24).map((x,i)=>({id:String(x.id||"saved-"+i).slice(0,60),name:String(x.name||"Saved Theme").slice(0,60),theme:normalizeTheme(x.theme||x)})):[];
+    cfg.backups=Array.isArray(candidate.backups)?candidate.backups.slice(0,10).map((x,i)=>({id:String(x.id||"backup-"+i).slice(0,80),name:String(x.name||"Theme Backup").slice(0,60),createdAt:String(x.createdAt||"").slice(0,40),config:normalizeConfig(x.config||{})})):[];
+    return cfg;
+  };
+
+  let config=defaultConfig(),draft=clone(DEFAULT_THEME),history=[],historyIndex=-1,historyTimer=null;
+  let hue=0,saturation=1,value=1,isDrawing=false,lastPreview="";
+  let adminUserId=null;
+  const setStatus=(message,state="")=>{const el=$("themeAdminMessage");el.textContent=message;el.dataset.state=state};
+  const safeText=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const snapshot=()=>JSON.stringify(draft);
+  function recordHistory(){
+    const current=snapshot();if(history[historyIndex]===current)return;
+    history=history.slice(0,historyIndex+1);history.push(current);
+    if(history.length>60)history.shift();
+    historyIndex=history.length-1;updateHistoryButtons();
+  }
+  function queueHistory(){clearTimeout(historyTimer);historyTimer=setTimeout(()=>recordHistory(),220)}
+  function updateHistoryButtons(){$("themeUndo").disabled=historyIndex<=0;$("themeRedo").disabled=historyIndex<0||historyIndex>=history.length-1}
+  function setDraft(next,record=true){
+    if(record)recordHistory();
+    draft=normalizeTheme(next);
+    if(record){history.push(JSON.stringify(draft));if(history.length>60)history.shift();historyIndex=history.length-1}
+    renderControls();renderColorPicker();renderPresets();updatePreview();updateHistoryButtons();
+  }
+  function restoreHistory(index){
+    if(index<0||index>=history.length)return;
+    historyIndex=index;draft=normalizeTheme(JSON.parse(history[index]));renderControls();renderColorPicker();renderPresets();updatePreview();updateHistoryButtons();
+  }
+  function updatePreview(){
+    const frame=$("themePreviewFrame");if(!frame||!frame.contentWindow)return;
+    const payload=JSON.stringify({theme:draft,mode:$("themePreviewMode").value});
+    if(payload===lastPreview)return;lastPreview=payload;
+    frame.contentWindow.postMessage({type:"PM_THEME_PREVIEW",theme:clone(draft),mode:$("themePreviewMode").value},location.origin);
+  }
+  function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
+  function rgbToHex(r,g,b){return"#"+[r,g,b].map(n=>Math.round(n).toString(16).padStart(2,"0")).join("").toUpperCase()}
+  function hsvToHex(h,s,v){
+    const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;
+    if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
+    return rgbToHex((r+m)*255,(g+m)*255,(b+m)*255);
+  }
+  function hexToHsv(hex){
+    const rgb=hexToRgb(hex),r=rgb.r/255,g=rgb.g/255,b=rgb.b/255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+    let h=0;if(d){if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4)}
+    if(h<0)h+=360;return{h,s:max===0?0:d/max,v:max};
+  }
+  function drawWheel(){
+    const canvas=$("themeHueWheel"),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,r=112;
+    const image=ctx.createImageData(w,h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy),i=(y*w+x)*4;
+      if(d<=r&&d>=r-24){const angle=(Math.atan2(dy,dx)*180/Math.PI+360)%360,col=hexToRgb(hsvToHex(angle,1,1));image.data[i]=col.r;image.data[i+1]=col.g;image.data[i+2]=col.b;image.data[i+3]=255}
+      else image.data[i+3]=0;
+    }
+    ctx.putImageData(image,0,0);
+    const angle=hue*Math.PI/180,px=cx+Math.cos(angle)*(r-12),py=cy+Math.sin(angle)*(r-12);
+    ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#171a20";ctx.stroke();
+    ctx.beginPath();ctx.arc(cx,cy,72,0,Math.PI*2);ctx.fillStyle="rgba(20,24,31,.94)";ctx.fill();
+    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 12px sans-serif";ctx.fillText("HUE",cx,cy+4);
+  }
+  function drawSpectrum(){
+    const canvas=$("themeSvSquare"),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle=hsvToHex(hue,1,1);ctx.fillRect(0,0,w,h);
+    const white=ctx.createLinearGradient(0,0,w,0);white.addColorStop(0,"#fff");white.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=white;ctx.fillRect(0,0,w,h);
+    const black=ctx.createLinearGradient(0,0,0,h);black.addColorStop(0,"rgba(0,0,0,0)");black.addColorStop(1,"#000");ctx.fillStyle=black;ctx.fillRect(0,0,w,h);
+    const x=saturation*w,y=(1-value)*h;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.strokeStyle="#111";ctx.lineWidth=1;ctx.stroke();
+  }
+  function activePalette(){return draft.colors[$("themeColorMode").value]}
+  function targetKey(){return $("themeColorTarget").value}
+  function currentHex(){return activePalette()[targetKey()]}
+  function applyPickerHex(hex,record=true){
+    if(!isHex(hex))return;if(record)recordHistory();
+    activePalette()[targetKey()]=hex.toLowerCase();
+    const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v;
+    renderColorPicker();updatePreview();
+  }
+  function renderColorPicker(){
+    const hex=currentHex();if(isHex(hex)){const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v}
+    $("themeHexInput").value=hex.toUpperCase();$("themeNativeColor").value=hex;
+    $("themeHexHint").textContent=hex.toUpperCase()+" · RGB "+Object.values(hexToRgb(hex)).join(", ");
+    drawWheel();drawSpectrum();renderColorFields();
+  }
+  function renderColorFields(){
+    const palette=activePalette();
+    $("themeColorFields").innerHTML=COLOR_KEYS.map(item=>'<label class="theme-color-field"><input type="color" data-color-key="'+item[0]+'" value="'+palette[item[0]]+'" aria-label="'+item[1]+'"><span>'+item[1]+'</span></label>').join("");
+  }
+  function canvasPoint(canvas,event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
+  function pickWheel(event){
+    const canvas=$("themeHueWheel"),p=canvasPoint(canvas,event),dx=p.x-canvas.width/2,dy=p.y-canvas.height/2;
+    if(Math.hypot(dx,dy)>130)return;
+    hue=(Math.atan2(dy,dx)*180/Math.PI+360)%360;
+    activePalette()[targetKey()]=hsvToHex(hue,saturation,value).toLowerCase();renderColorPicker();updatePreview();
+  }
+  function pickSpectrum(event){
+    const canvas=$("themeSvSquare"),p=canvasPoint(canvas,event);
+    saturation=clamp(p.x/canvas.width,0,1);value=1-clamp(p.y/canvas.height,0,1);
+    activePalette()[targetKey()]=hsvToHex(hue,saturation,value).toLowerCase();renderColorPicker();updatePreview();
+  }
+  function renderControls(){
+    $("themeDefaultMode").value=config.defaultMode;
+    $("themeButtonRadius").value=draft.buttons.radius;$("themeButtonRadiusValue").textContent=draft.buttons.radius+" px";
+    $("themeButtonHeight").value=draft.buttons.height;$("themeButtonHeightValue").textContent=draft.buttons.height+" px";
+    $("themeButtonBorder").value=draft.buttons.borderWidth;$("themeButtonBorderValue").textContent=draft.buttons.borderWidth+" px";
+    $("themeButtonShadow").checked=draft.buttons.shadow;
+    $("themeCardRadius").value=draft.cards.radius;$("themeCardRadiusValue").textContent=draft.cards.radius+" px";
+    $("themeCardImageRadius").value=draft.cards.imageRadius;$("themeCardImageRadiusValue").textContent=draft.cards.imageRadius+" px";
+    $("themeCardShadow").checked=draft.cards.shadow;$("themeCardBorder").checked=draft.cards.border;
+    $("themeBodyFont").value=draft.typography.bodyFont;$("themeHeadingFont").value=draft.typography.headingFont;
+    $("themeFontScale").value=Math.round(draft.typography.scale*100);$("themeFontScaleValue").textContent=Math.round(draft.typography.scale*100)+"%";
+    $("themeMotionEnabled").checked=draft.motion.enabled;
+    $("themeMotionSpeed").value=Math.round(draft.motion.speed*100);$("themeMotionSpeedValue").textContent=draft.motion.speed.toFixed(2)+" s";
+    renderSavedThemes();renderBackups();
+  }
+  function renderPresets(){
+    $("themePresetGrid").innerHTML=PRESETS.map(p=>'<button type="button" class="theme-preset" data-preset="'+p.id+'" aria-pressed="'+(draft.id===p.id)+'"><span class="theme-preset-swatch" style="background:'+p.primary+'"></span><span>'+p.name+'</span></button>').join("");
+  }
+  function renderSavedThemes(){
+    const select=$("themeSavedSelect"),old=select.value;
+    select.innerHTML='<option value="">Saved Theme নির্বাচন করুন</option>'+config.savedThemes.map(x=>'<option value="'+safeText(x.id)+'">'+safeText(x.name)+'</option>').join("");
+    if(config.savedThemes.some(x=>x.id===old))select.value=old;
+  }
+  function renderBackups(){
+    const select=$("themeBackupSelect"),old=select.value;
+    select.innerHTML='<option value="">Backup নির্বাচন করুন</option>'+config.backups.map(x=>'<option value="'+safeText(x.id)+'">'+safeText(x.name)+' · '+safeText(x.createdAt)+'</option>').join("");
+    if(config.backups.some(x=>x.id===old))select.value=old;
+  }
+  function makePreset(preset){
+    const next=clone(draft),base=hexToHsv(preset.primary);
+    next.id=preset.id;next.name=preset.name;
+    ["dark","light"].forEach(mode=>{
+      const pal=next.colors[mode],primary=preset.primary;
+      pal.primary=primary;pal.primaryHover=hsvToHex(base.h,Math.min(1,base.s*1.05),Math.max(.1,base.v*.82)).toLowerCase();
+      pal.primaryPressed=hsvToHex(base.h,Math.min(1,base.s*1.1),Math.max(.08,base.v*.62)).toLowerCase();
+      pal.primaryText="#ffffff";pal.accent=primary;
+      pal.background=mode==="dark"?preset.darkBg:preset.lightBg;
+      pal.surface=mode==="dark"?preset.darkSurface:preset.lightSurface;
+      pal.surface2=mode==="dark"?"#20252d":preset.lightBg;
+    });
+    setDraft(next);
+  }
+  async function persistConfig(successText){
+    if(!db)throw new Error("Supabase সংযোগ পাওয়া যায়নি।");
+    const auth=await db.auth.getUser();
+    if(auth.error||!auth.data.user)throw new Error("Admin session পাওয়া যায়নি। আবার লগইন করুন।");
+    adminUserId=auth.data.user.id;
+    const result=await db.from("store_theme_settings").upsert({id:1,config,updated_by:adminUserId,updated_at:new Date().toISOString()},{onConflict:"id"});
+    if(result.error)throw result.error;
+    try{localStorage.setItem("pm_published_theme_config_v1",JSON.stringify({version:1,defaultMode:config.defaultMode,publishedTheme:config.publishedTheme,savedThemes:config.savedThemes,backups:config.backups}))}catch(_){}
+    setStatus(successText,"success");
+  }
+  async function loadConfig(){
+    if(!db){setStatus("Supabase সংযোগ পাওয়া যায়নি।","error");return}
+    setStatus("Theme Settings লোড হচ্ছে...");
+    try{
+      const {data,error}=await db.from("store_theme_settings").select("config").eq("id",1).maybeSingle();
+      if(error)throw error;
+      config=normalizeConfig(data&&data.config?data.config:null);draft=clone(config.publishedTheme);
+      history=[JSON.stringify(draft)];historyIndex=0;
+      renderControls();renderPresets();renderColorPicker();updatePreview();
+      setStatus("Theme Settings প্রস্তুত। পরিবর্তনগুলো Preview-তে দেখে Publish করুন।","success");
+    }catch(error){setStatus("Theme Settings লোড হয়নি: "+(error.message||String(error)),"error")}
+  }
+
+  $("themeHueWheel").addEventListener("pointerdown",event=>{recordHistory();isDrawing=true;$("themeHueWheel").setPointerCapture(event.pointerId);pickWheel(event)});
+  $("themeHueWheel").addEventListener("pointermove",event=>{if(isDrawing)pickWheel(event)});
+  $("themeHueWheel").addEventListener("pointerup",()=>{isDrawing=false});
+  $("themeHueWheel").addEventListener("pointercancel",()=>{isDrawing=false});
+  $("themeSvSquare").addEventListener("pointerdown",event=>{recordHistory();isDrawing=true;$("themeSvSquare").setPointerCapture(event.pointerId);pickSpectrum(event)});
+  $("themeSvSquare").addEventListener("pointermove",event=>{if(isDrawing)pickSpectrum(event)});
+  $("themeSvSquare").addEventListener("pointerup",()=>{isDrawing=false});
+  $("themeSvSquare").addEventListener("pointercancel",()=>{isDrawing=false});
+  $("themeColorMode").addEventListener("change",renderColorPicker);
+  $("themeColorTarget").addEventListener("change",renderColorPicker);
+  $("themeHexInput").addEventListener("change",event=>{
+    const hex=event.target.value.trim();if(!isHex(hex)){setStatus("সঠিক HEX রং লিখুন, যেমন #ED394B।","error");event.target.value=currentHex().toUpperCase();return}
+    applyPickerHex(hex);
+  });
+  $("themeNativeColor").addEventListener("input",event=>applyPickerHex(event.target.value));
+  $("themeColorFields").addEventListener("input",event=>{
+    const key=event.target.dataset.colorKey;if(!key)return;
+    $("themeColorTarget").value=key;applyPickerHex(event.target.value);
+  });
+  $("themePresetGrid").addEventListener("click",event=>{
+    const button=event.target.closest("[data-preset]");if(!button)return;
+    recordHistory();const preset=PRESETS.find(x=>x.id===button.dataset.preset);if(preset){makePreset(preset);renderPresets()}
+  });
+  document.querySelectorAll("[data-theme-tab]").forEach(button=>button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-theme-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===button)));
+    document.querySelectorAll("[data-theme-panel]").forEach(x=>x.hidden=x.dataset.themePanel!==button.dataset.themeTab);
+  }));
+  const bindRange=(id,update)=>$(id).addEventListener("input",event=>{update(Number(event.target.value));renderControls();updatePreview();queueHistory()});
+  bindRange("themeButtonRadius",v=>draft.buttons.radius=v);
+  bindRange("themeButtonHeight",v=>draft.buttons.height=v);
+  bindRange("themeButtonBorder",v=>draft.buttons.borderWidth=v);
+  bindRange("themeCardRadius",v=>draft.cards.radius=v);
+  bindRange("themeCardImageRadius",v=>draft.cards.imageRadius=v);
+  bindRange("themeFontScale",v=>draft.typography.scale=v/100);
+  bindRange("themeMotionSpeed",v=>draft.motion.speed=v/100);
+  const bindCheck=(id,update)=>$(id).addEventListener("change",event=>{recordHistory();update(event.target.checked);renderControls();updatePreview()});
+  bindCheck("themeButtonShadow",v=>draft.buttons.shadow=v);
+  bindCheck("themeCardShadow",v=>draft.cards.shadow=v);
+  bindCheck("themeCardBorder",v=>draft.cards.border=v);
+  bindCheck("themeMotionEnabled",v=>draft.motion.enabled=v);
+  $("themeBodyFont").addEventListener("change",e=>{recordHistory();draft.typography.bodyFont=e.target.value;updatePreview()});
+  $("themeHeadingFont").addEventListener("change",e=>{recordHistory();draft.typography.headingFont=e.target.value;updatePreview()});
+  $("themeDefaultMode").addEventListener("change",e=>{config.defaultMode=e.target.value;updatePreview()});
+  $("themePreviewMode").addEventListener("change",updatePreview);
+  $("themePreviewFrame").addEventListener("load",()=>{lastPreview="";updatePreview()});
+  $("themeUndo").addEventListener("click",()=>restoreHistory(historyIndex-1));
+  $("themeRedo").addEventListener("click",()=>restoreHistory(historyIndex+1));
+  $("themeReset").addEventListener("click",()=>{if(!confirm("প্রকাশিত Theme অনুযায়ী Draft Reset করবেন?"))return;setDraft(config.publishedTheme)});
+  $("themeSaveNamed").addEventListener("click",async()=>{
+    const name=$("themeSaveName").value.trim();if(!name){setStatus("Saved Theme-এর নাম লিখুন।","error");return}
+    const id="theme-"+Date.now().toString(36);
+    config.savedThemes=config.savedThemes.filter(x=>x.name.toLowerCase()!==name.toLowerCase());
+    config.savedThemes.unshift({id,name,theme:clone(draft)});config.savedThemes=config.savedThemes.slice(0,24);
+    try{await persistConfig("Saved Theme সংরক্ষিত হয়েছে। এটি এখনো Publish হয়নি।");renderSavedThemes();$("themeSavedSelect").value=id}
+    catch(error){setStatus("Saved Theme সেভ হয়নি: "+(error.message||String(error)),"error")}
+  });
+  $("themeLoadSaved").addEventListener("click",()=>{
+    const saved=config.savedThemes.find(x=>x.id===$("themeSavedSelect").value);if(!saved){setStatus("একটি Saved Theme নির্বাচন করুন।","error");return}
+    setDraft(saved.theme);setStatus("Saved Theme Draft-এ লোড হয়েছে।","success");
+  });
+  $("themeDeleteSaved").addEventListener("click",async()=>{
+    const id=$("themeSavedSelect").value;if(!id)return;
+    config.savedThemes=config.savedThemes.filter(x=>x.id!==id);
+    try{await persistConfig("Saved Theme মুছে ফেলা হয়েছে।");renderSavedThemes()}
+    catch(error){setStatus("Theme মুছতে সমস্যা: "+(error.message||String(error)),"error")}
+  });
+  $("themeCreateBackup").addEventListener("click",async()=>{
+    const createdAt=new Date().toISOString(),backup={id:"backup-"+Date.now().toString(36),name:"Backup "+new Date().toLocaleString(),createdAt,config:clone(config)};
+    config.backups.unshift(backup);config.backups=config.backups.slice(0,10);
+    try{await persistConfig("Theme Backup তৈরি হয়েছে।");renderBackups();$("themeBackupSelect").value=backup.id}
+    catch(error){setStatus("Backup তৈরি হয়নি: "+(error.message||String(error)),"error")}
+  });
+  $("themeRestoreBackup").addEventListener("click",()=>{
+    const backup=config.backups.find(x=>x.id===$("themeBackupSelect").value);if(!backup){setStatus("একটি Backup নির্বাচন করুন।","error");return}
+    if(!confirm("এই Backup থেকে Theme Settings পুনরুদ্ধার করবেন?"))return;
+    const restored=normalizeConfig(backup.config);config.defaultMode=restored.defaultMode;config.savedThemes=restored.savedThemes;setDraft(restored.publishedTheme);renderControls();setStatus("Backup Draft-এ Restore হয়েছে। পরিবর্তনগুলো Publish করতে হবে।","success");
+  });
+  $("themeExport").addEventListener("click",()=>{
+    const payload=JSON.stringify({...config,publishedTheme:draft},null,2),blob=new Blob([payload],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="parts-market-theme-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
+    setStatus("বর্তমান Draft Theme JSON হিসেবে Export হয়েছে।","success");
+  });
+  $("themeImportTrigger").addEventListener("click",()=>$("themeImportFile").click());
+  $("themeImportFile").addEventListener("change",async event=>{
+    const file=event.target.files&&event.target.files[0];if(!file)return;
+    try{
+      if(file.size>1024*1024)throw new Error("JSON ফাইল ১ MB-এর মধ্যে হতে হবে।");
+      const imported=normalizeConfig(JSON.parse(await file.text()));
+      config.defaultMode=imported.defaultMode;config.savedThemes=imported.savedThemes;config.backups=imported.backups;
+      setDraft(imported.publishedTheme);renderControls();setStatus("JSON Import হয়েছে। Publish না করা পর্যন্ত Storefront বদলাবে না।","success");
+    }catch(error){setStatus("JSON Import হয়নি: "+(error.message||String(error)),"error")}
+    event.target.value="";
+  });
+  $("themePublish").addEventListener("click",async()=>{
+    if(!confirm("এই Theme কি Parts Market-এর সব Customer Page-এ Publish করবেন?"))return;
+    config.publishedTheme=clone(draft);
+    try{await persistConfig("Theme সফলভাবে Publish হয়েছে। Customer Page রিফ্রেশ করলে নতুন Theme দেখা যাবে।")}
+    catch(error){setStatus("Publish হয়নি: "+(error.message||String(error)),"error")}
+  });
+  loadConfig();
+})();
