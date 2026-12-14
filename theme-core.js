@@ -36,9 +36,9 @@
       mode:["light","dark","system"].includes(source.mode)?source.mode:DEFAULT_THEME.mode,
       colors,
       buttons:{
-        radius:clamp(buttons.radius,0,24),
+        radius:clamp(buttons.radius==null?DEFAULT_THEME.buttons.radius:buttons.radius,0,24),
         size:["small","medium","large"].includes(buttons.size)?buttons.size:"medium",
-        borderWidth:clamp(buttons.borderWidth,0,4),
+        borderWidth:clamp(buttons.borderWidth==null?DEFAULT_THEME.buttons.borderWidth:buttons.borderWidth,0,4),
         shadow:buttons.shadow!==false
       },
       motion:{
