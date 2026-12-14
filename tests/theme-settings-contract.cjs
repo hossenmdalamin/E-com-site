@@ -49,7 +49,7 @@ assert.match(sw, /theme-engine\.js/);
 assert.match(sw, /theme-customization\.css/);
 
 assert.match(publicMigration, /store_theme_public/);
-assert.match(publicMigration, /revoke select on public\\.store_theme_settings from anon/i);
+assert.match(publicMigration, /revoke select on public\.store_theme_settings from anon/i);
 assert.match(publicMigration, /has_admin_permission/);
 
 console.log("Theme settings contract checks passed.");
