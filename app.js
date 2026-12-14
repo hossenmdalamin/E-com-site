@@ -887,14 +887,27 @@ if(initialParams.get("cart")==="1"){openCart();history.replaceState({}, "", loca
 
 
 /* Customer-selectable storefront themes and mobile navigation */
-function applyStoreTheme(theme){
- const selected=theme==="light"?"light":"dark";
- document.body.dataset.storeTheme=selected;
- try{localStorage.setItem("pm_store_theme",selected)}catch{}
- document.querySelectorAll("[data-store-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeTheme===selected)));
+function applyStoreTheme(theme,persist=true){
+ const selected=["light","dark","system"].includes(theme)?theme:"system";
+ let effective=selected;
+ if(window.PMTheme?.applyMode)effective=window.PMTheme.applyMode(selected);
+ else{
+  effective=selected==="system"?(window.matchMedia?.("(prefers-color-scheme: dark)").matches?"dark":"light"):selected;
+  document.body.dataset.storeTheme=effective;
+ }
+ if(persist){
+  try{if(selected==="system")localStorage.removeItem("pm_store_theme");else localStorage.setItem("pm_store_theme",selected)}catch{}
+ }
+ document.querySelectorAll("[data-store-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeTheme===effective)));
 }
-document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme)));
-try{applyStoreTheme(localStorage.getItem("pm_store_theme")||"dark")}catch{applyStoreTheme("dark")}
+document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme,true)));
+if(!window.PMTheme?.isPreview){
+ const savedPreference=(()=>{try{return localStorage.getItem("pm_store_theme")}catch{return ""}})();
+ const initialMode=savedPreference==="light"||savedPreference==="dark"?savedPreference:null;
+ if(initialMode)applyStoreTheme(initialMode,false);
+ else if(window.PMTheme?.ready)window.PMTheme.ready.then(()=>applyStoreTheme(window.PMTheme.getPublished().mode,false));
+ else applyStoreTheme("dark",false);
+}
 const mobileNavItems=[...document.querySelectorAll(".pm-mobile-bottom-nav [data-mobile-nav]")];
 function setMobileNavActive(active){mobileNavItems.forEach(item=>{const selected=item===active;item.classList.toggle("active",selected);if(selected)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current")})}
 $("mobileHomeOpen")?.addEventListener("click",()=>{setMobileNavActive($("mobileHomeOpen"));$("products")?.scrollIntoView({behavior:"smooth",block:"start"})});
