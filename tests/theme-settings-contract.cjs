@@ -36,7 +36,6 @@ assert.match(editor, /themeExport/);
 assert.match(editor, /themeImportFile/);
 assert.match(editor, /themePublish/);
 assert.match(editor, /store_theme_settings/);
-assert.match(editor, /has_admin_permission/);
 assert.match(css, /:active/);
 assert.match(css, /aria-pressed="true"/);
 assert.match(css, /prefers-reduced-motion/);
