@@ -249,7 +249,7 @@
 .pm-theme-saved-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .pm-theme-saved-item span,.pm-theme-saved-item small{display:block}
 .pm-theme-saved-item small{color:var(--muted);font-size:11px;margin-top:3px}
-.pm-theme-saved-item>div{display:flex;gap:6px}
+.pm-theme-saved-item>div{display:flex;gap:6px;flex-wrap:wrap}
 .pm-theme-saved-item button{padding:6px 9px;font-size:11px}
 .pm-theme-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .pm-theme-preview-head h4{margin-bottom:4px}
