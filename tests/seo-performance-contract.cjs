@@ -11,7 +11,7 @@ assert.match(home, /cdn\.jsdelivr\.net/);
 
 const productHtml = fs.readFileSync("product.html", "utf8");
 assert.match(productHtml, /product-share\.css/);
-assert.match(productHtml, /product\.js\?v=free-growth-v1/);
+assert.match(productHtml, /product\.js\?v=theme-center-v1/);
 
 const productJs = fs.readFileSync("product.js", "utf8");
 assert.match(productJs, /navigator\.share/);

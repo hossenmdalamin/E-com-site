@@ -1,7 +1,7 @@
 // PARTS MARKET storefront. Configure Supabase in config.js before publishing.
 const CFG = window.PM_CONFIG || {};
 const supabaseReady = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
-const db = supabaseReady ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
+const db = supabaseReady ? (window.PMThemeDB || window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)) : null;
 
 // Browser storage can contain malformed JSON or be unavailable in private/restricted
 // browsing contexts. Treat saved customer preferences as optional, never as a
@@ -887,14 +887,20 @@ if(initialParams.get("cart")==="1"){openCart();history.replaceState({}, "", loca
 
 
 /* Customer-selectable storefront themes and mobile navigation */
-function applyStoreTheme(theme){
- const selected=theme==="light"?"light":"dark";
- document.body.dataset.storeTheme=selected;
- try{localStorage.setItem("pm_store_theme",selected)}catch{}
- document.querySelectorAll("[data-store-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeTheme===selected)));
+function applyStoreTheme(theme,persist=true){
+ const selected=["light","dark","system"].includes(theme)?theme:"system";
+ if(window.PMThemeStore){window.PMThemeStore.setCustomerMode(selected,{persist});return}
+ const fallback=selected==="system"?(window.matchMedia?.("(prefers-color-scheme: dark)").matches?"dark":"light"):selected;
+ document.body.dataset.storeTheme=fallback;
+ if(persist){try{if(selected==="system")localStorage.removeItem("pm_store_theme_override");else localStorage.setItem("pm_store_theme_override",selected)}catch{}}
+ document.querySelectorAll("[data-store-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeTheme===fallback)));
 }
-document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme)));
-try{applyStoreTheme(localStorage.getItem("pm_store_theme")||"dark")}catch{applyStoreTheme("dark")}
+document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme,true)));
+try{
+ const saved=localStorage.getItem("pm_store_theme_override");
+ const defaultMode=window.PMThemeStore?.getPublishedConfig()?.defaultMode||"dark";
+ applyStoreTheme(saved||defaultMode,false);
+}catch{applyStoreTheme(window.PMThemeStore?.getPublishedConfig()?.defaultMode||"dark",false)}
 const mobileNavItems=[...document.querySelectorAll(".pm-mobile-bottom-nav [data-mobile-nav]")];
 function setMobileNavActive(active){mobileNavItems.forEach(item=>{const selected=item===active;item.classList.toggle("active",selected);if(selected)item.setAttribute("aria-current","page");else item.removeAttribute("aria-current")})}
 $("mobileHomeOpen")?.addEventListener("click",()=>{setMobileNavActive($("mobileHomeOpen"));$("products")?.scrollIntoView({behavior:"smooth",block:"start"})});
