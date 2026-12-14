@@ -212,7 +212,7 @@
       : null;
     if (!client) return publishedConfig;
     try {
-      const { data, error } = await client.from("store_theme_settings").select("config").eq("id", 1).maybeSingle();
+      const { data, error } = await client.from("store_theme_public").select("config").eq("id", 1).maybeSingle();
       if (!error && data && data.config) installPublishedConfig(data.config);
     } catch (error) {
       console.warn("Published theme could not be refreshed; cached/default theme remains active.", error);
