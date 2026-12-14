@@ -203,7 +203,7 @@
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) publishedConfig = normalizeConfig(JSON.parse(cached));
     } catch (_) {}
-    if (!isPreview) applyPublished();
+    applyPublished();
 
     const cfg = window.PM_CONFIG || {};
     const client = window.PMThemeDB || (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY
