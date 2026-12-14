@@ -1948,3 +1948,5 @@ h1,h2,h3,h4{font-weight:var(--pm-heading-weight,700)!important}
 .wishlist-toggle.active{background:var(--pm-primary)!important;border-color:var(--pm-primary)!important;color:var(--pm-button-text)!important}
 .benefits>div,.category-sidebar,.category-content,.pm-mobile-bottom-nav{background:var(--surface)!important;color:var(--white)!important;border-color:var(--line)!important}
 .category-tile,.product-card{background:var(--surface)!important;color:var(--white)!important}
+
+html[data-pm-preview=true] :where(a,button,input,select,textarea,[role=button]){pointer-events:none!important}
