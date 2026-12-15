@@ -87,7 +87,7 @@ function categoryVisual(name){
  if(/light|lighting|elect|লাইট/.test(n))return "💡";
  if(/body|fairing|বডি/.test(n))return "🏍️";
  if(/handle|mirror|হ্যান্ডেল/.test(n))return "🪞";
- if(/suspension|shock|ব্রেক/.test(n))return "🔧";
+ if(/suspension|shock|সাসপেনশন/.test(n))return "🔧";
  if(/engine|performance|ইঞ্জিন/.test(n))return "🔩";
  if(/exhaust|sound|সাইলেন্সার/.test(n))return "💨";
  if(/wheel|tyre|tire|চাকা/.test(n))return "🛞";
