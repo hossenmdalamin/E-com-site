@@ -75,6 +75,7 @@
       try {
         const match = node.closest(target.selector);
         if (!match || match.closest("#pmLiveEditorPanel") || match.closest("#pmLivePreviewGate")) continue;
+        if (target.id === "page-background" && node !== document.body && node !== document.documentElement) continue;
         let distance = 0;
         for (let current = node; current && current !== match; current = current.parentElement) distance++;
         if (distance < bestDistance) {
@@ -213,7 +214,9 @@
         mobilePreviewFrame=document.createElement("iframe");
         mobilePreviewFrame.title="Parts Market mobile Live Preview";
         mobilePreviewFrame.loading="lazy";
-        mobilePreviewFrame.src=PREVIEW_PATH+"?pm_embed=1";
+        const mobileUrl=new URL(location.href);
+        mobileUrl.searchParams.set("pm_embed","1");
+        mobilePreviewFrame.src=mobileUrl.pathname+mobileUrl.search+mobileUrl.hash;
         frame.appendChild(mobilePreviewFrame);
       }
       document.body.classList.add("pm-live-mobile-preview-active");
@@ -280,7 +283,8 @@
         id:1,config,updated_by:user.id,updated_at:new Date().toISOString()
       },{onConflict:"id"});
       if(result.error)throw result.error;
-      writeLivePreviewDraft("Draft Theme Supabase-এ সেভ হয়েছে। Publish না করা পর্যন্ত Customer Website বদলাবে না।");
+      const synced=writeLivePreviewDraft("Draft Theme Supabase-এ সেভ হয়েছে। Publish না করা পর্যন্ত Customer Website বদলাবে না।");
+      if(!synced)setEditorStatus("Draft Theme Supabase-এ সেভ হয়েছে; তবে অন্য Tab-এ Sync হয়নি।","success");
     } catch(error) {
       setEditorStatus("Draft সেভ হয়নি: "+(error?.message||String(error)),"error");
     } finally {
