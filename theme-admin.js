@@ -51,7 +51,8 @@
     { id:"mobile-cart", name:"Mobile Navigation · Cart", category:"Mobile Navigation", description:"মোবাইলের নিচের Cart নেভিগেশন", selector:"#mobileCartOpen", colorRole:"secondary", previewLabel:"Cart" },
     { id:"mobile-account", name:"Mobile Navigation · Account", category:"Mobile Navigation", description:"মোবাইলের নিচের Account নেভিগেশন", selector:"#mobileAccountOpen", colorRole:"secondary", previewLabel:"Account" },
     { id:"whatsapp-order", name:"Order · WhatsApp", category:"Cart & Checkout", description:"অর্ডার পরবর্তী WhatsApp যোগাযোগ", selector:"#whatsappOrderButton", colorRole:"success", previewLabel:"WhatsApp Order" },
-    { id:"restock-submit", name:"Restock · Notify Me", category:"Cart & Checkout", description:"স্টক ফিরে এলে জানানোর বাটন", selector:".pm-restock-form button[type='submit']", colorRole:"success", previewLabel:"Notify Me" }
+    { id:"restock-submit", name:"Restock · Notify Me", category:"Cart & Checkout", description:"স্টক ফিরে এলে জানানোর বাটন", selector:".pm-restock-form button[type='submit']", colorRole:"success", previewLabel:"Notify Me" },
+    { id:"track-order-submit", name:"Order Tracking · Track Order", category:"Navigation", description:"অর্ডার ট্র্যাক করার ফর্মের Submit বাটন", selector:"#trackForm button[type=submit]", colorRole:"primary" }
   ];
   const BUTTON_STYLE_STATES = ["normal","hover","active","disabled"];
   const BUTTON_COLOR_FIELDS = ["background","text","border"];
