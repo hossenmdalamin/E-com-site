@@ -316,7 +316,7 @@
   }
   function selectedButtonStyle(){
     const target=selectedButtonTarget();
-    return draft.buttonStyles[target.id]||createDefaultIndividualButtonStyle(target);
+    return draft.buttonStyles[target.id]&&draft.buttonStyles[target.id].enabled?draft.buttonStyles[target.id]:createDefaultIndividualButtonStyle(target);
   }
   function updateButtonStyle(mutator){
     const target=selectedButtonTarget();
@@ -612,6 +612,7 @@
     buttonPreviewState=button.dataset.themeButtonPreviewState;
     buttonEditorState=buttonPreviewState;
     $("themeButtonState").value=buttonEditorState;
+    renderButtonStyleFields();
     updateIndividualButtonPreview();
     document.querySelectorAll("[data-theme-button-preview-state]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
   }));
