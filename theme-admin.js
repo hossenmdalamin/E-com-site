@@ -254,6 +254,9 @@
     const acol=(draft.colors[pmode]&&(draft.colors[pmode].actionButton||draft.colors[pmode].primary))||draft.colors.dark.primary;
     if(qp) qp.value=pcol; if(qh) qh.textContent=pcol.toUpperCase();
     if(qa) qa.value=acol; if(qah) qah.textContent=acol.toUpperCase();
+    const qs=$("themeQuickSuccessColor"); const qsh=$("themeQuickSuccessHex");
+    const scol=(draft.colors[pmode]&&(draft.colors[pmode].success||"#168a5a"))||"#168a5a";
+    if(qs) qs.value=scol; if(qsh) qsh.textContent=scol.toUpperCase();
     // sync layout/align buttons
     document.querySelectorAll('[data-preview-layout]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewLayout===draft.buttons.layout)));
     document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewAlign===draft.buttons.align)));
@@ -389,9 +392,19 @@
   document.querySelectorAll('[data-preview-layout]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.layout=btn.dataset.previewLayout;renderControls();updatePreview();}));
   document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.align=btn.dataset.previewAlign;renderControls();updatePreview();}));
   const qp=$("themeQuickPrimaryColor"); if(qp) qp.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].primary=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
-  const qpick=$("themeQuickPrimaryPick"); if(qpick) qpick.addEventListener('click',()=>{const t=$("themeColorTarget"); if(t) t.value='primary'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  function setThemeMode(mode){
+    const adv=mode==="advanced";
+    const wrap=$("themeAdvancedWrap"); if(wrap) wrap.hidden=!adv;
+    document.querySelectorAll("[data-theme-mode]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.themeMode==="advanced")===adv)));
+    try{localStorage.setItem("pm_theme_center_mode",adv?"advanced":"easy")}catch(_){}
+  }
+  document.querySelectorAll("[data-theme-mode]").forEach(b=>b.addEventListener("click",()=>setThemeMode(b.dataset.themeMode)));
+  try{setThemeMode(localStorage.getItem("pm_theme_center_mode")==="advanced"?"advanced":"easy")}catch(_){setThemeMode("easy")}
+  const qpick=$("themeQuickPrimaryPick"); if(qpick) qpick.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='primary'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
   const qa=$("themeQuickActionColor"); if(qa) qa.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].actionButton=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
-  const qap=$("themeQuickActionPick"); if(qap) qap.addEventListener('click',()=>{const t=$("themeColorTarget"); if(t) t.value='actionButton'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const qap=$("themeQuickActionPick"); if(qap) qap.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='actionButton'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const qs2=$("themeQuickSuccessColor"); if(qs2) qs2.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].success=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
+  const qsp=$("themeQuickSuccessPick"); if(qsp) qsp.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='success'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
   const bindCheck=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("change",event=>{recordHistory();markCustom();update(event.target.checked);renderControls();updatePreview()});};
   bindCheck("themeButtonShadow",v=>draft.buttons.shadow=v);
   bindCheck("themeCardShadow",v=>draft.cards.shadow=v);
