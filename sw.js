@@ -1,4 +1,4 @@
-const CACHE_NAME = "parts-market-pwa-theme-center-v14";
+const CACHE_NAME = "parts-market-pwa-theme-center-v13";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
