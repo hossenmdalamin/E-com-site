@@ -11,8 +11,8 @@
   const DEFAULT_THEME = {
     id: "racing-red", name: "Racing Red",
     colors: {
-      dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",success:"#168a5a",successText:"#ffffff",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
-      light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",success:"#148455",successText:"#ffffff",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
+      dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",success:"#168a5a",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
+      light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",success:"#148455",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
     },
     buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch"},
     cards:{radius:14,imageRadius:10,shadow:true,border:true},
@@ -28,6 +28,7 @@
   ];
   const COLOR_KEYS = [
     ["primary","Primary Button (মূল বাটন)"],["primaryHover","Button Hover"],["primaryPressed","Button Pressed"],["primaryText","Button Text (বাটনের লেখা)"],
+    ["actionButton","Header/Search/Cart/Catalogue বাটন রং"],["actionButtonText","Header/Search/Cart বাটনের লেখা"],
     ["secondary","Secondary Button (দ্বিতীয় বাটন)"],["secondaryText","Secondary Text"],["success","Order/Success Button (সবুজ বাটন)"],["successText","Success Button Text"],["accent","Accent"],["background","Page Background"],
     ["surface","Card / Surface"],["surface2","Secondary Surface"],["text","Main Text (সব লেখা)"],["muted","Muted/Small Text"],["border","Border"],["disabled","Disabled"]
   ];
@@ -101,6 +102,7 @@
       "--preview-primary-text":colors.primaryText,"--preview-secondary":colors.secondary,
       "--preview-secondary-text":colors.secondaryText,"--preview-accent":colors.accent,
       "--preview-success":colors.success||"#168a5a","--preview-success-text":colors.successText||"#ffffff",
+      "--preview-action":colors.actionButton||colors.primary,"--preview-action-text":colors.actionButtonText||"#ffffff",
       "--preview-button-radius":draft.buttons.radius+"px","--preview-button-height":draft.buttons.height+"px","--preview-button-border-width":draft.buttons.borderWidth+"px",
       "--preview-button-padding-x":(draft.buttons.paddingX||18)+"px","--preview-button-padding-y":(draft.buttons.paddingY||10)+"px",
       "--preview-button-font-scale":String(draft.buttons.textScale||1),"--preview-button-gap":(draft.buttons.gap||10)+"px",
@@ -246,9 +248,12 @@
     setChk("themeMotionEnabled",draft.motion.enabled);
     setVal("themeMotionSpeed",Math.round(draft.motion.speed*100)); setTxt("themeMotionSpeedValue",(draft.motion.speed).toFixed(2)+"×");
     const qp=$("themeQuickPrimaryColor"); const qh=$("themeQuickPrimaryHex");
+    const qa=$("themeQuickActionColor"); const qah=$("themeQuickActionHex");
     const pmode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";
     const pcol=(draft.colors[pmode]&&draft.colors[pmode].primary)||draft.colors.dark.primary;
+    const acol=(draft.colors[pmode]&&(draft.colors[pmode].actionButton||draft.colors[pmode].primary))||draft.colors.dark.primary;
     if(qp) qp.value=pcol; if(qh) qh.textContent=pcol.toUpperCase();
+    if(qa) qa.value=acol; if(qah) qah.textContent=acol.toUpperCase();
     // sync layout/align buttons
     document.querySelectorAll('[data-preview-layout]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewLayout===draft.buttons.layout)));
     document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewAlign===draft.buttons.align)));
@@ -385,6 +390,8 @@
   document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.align=btn.dataset.previewAlign;renderControls();updatePreview();}));
   const qp=$("themeQuickPrimaryColor"); if(qp) qp.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].primary=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
   const qpick=$("themeQuickPrimaryPick"); if(qpick) qpick.addEventListener('click',()=>{const t=$("themeColorTarget"); if(t) t.value='primary'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const qa=$("themeQuickActionColor"); if(qa) qa.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].actionButton=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
+  const qap=$("themeQuickActionPick"); if(qap) qap.addEventListener('click',()=>{const t=$("themeColorTarget"); if(t) t.value='actionButton'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
   const bindCheck=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("change",event=>{recordHistory();markCustom();update(event.target.checked);renderControls();updatePreview()});};
   bindCheck("themeButtonShadow",v=>draft.buttons.shadow=v);
   bindCheck("themeCardShadow",v=>draft.cards.shadow=v);

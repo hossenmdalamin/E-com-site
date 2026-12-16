@@ -893,33 +893,29 @@ body[data-store-theme="dark"] .pm-mobile-bottom-nav{background:#10141b;border-co
 @media(max-width:760px){.detail-main-image{height:auto;min-height:220px;max-height:68vh}.detail-main-image img{max-height:66vh}}
 
 
-/* Parts Market — unified neon embossed button system */
+/* Parts Market — unified neon embossed button system (theme-variable aware) */
 :where(button, input[type="button"], input[type="submit"], input[type="reset"], .btn, [role="button"]){
-  appearance:none;border:1px solid rgba(48,220,255,.72) !important;border-radius:9px;
-  background:linear-gradient(145deg,#172536,#0a1522) !important;color:#eafcff !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -2px 0 rgba(0,0,0,.32),0 0 0 1px rgba(35,205,255,.10),0 0 13px rgba(20,190,255,.17) !important;
-  text-shadow:0 0 8px rgba(67,220,255,.28);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease;
+  appearance:none;border:1px solid color-mix(in srgb, var(--pm-action, #2b8cff) 72%, #ffffff) !important;border-radius:9px;
+  background:linear-gradient(145deg, color-mix(in srgb, var(--pm-action, #123c70) 82%, #ffffff), color-mix(in srgb, var(--pm-action, #071b36) 88%, #000000)) !important;
+  color:var(--pm-action-text, #f2faff) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,12,35,.42),0 0 0 1px color-mix(in srgb, var(--pm-action, #2696ff) 18%, transparent),0 0 15px color-mix(in srgb, var(--pm-action, #147dff) 28%, transparent) !important;
+  text-shadow:0 0 8px color-mix(in srgb, var(--pm-action, #64beff) 42%, transparent);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease;
 }
-:where(.btn-red,.primary,.add-btn,.search-wrap button,.cart-open){border-color:rgba(255,91,220,.82) !important;background:linear-gradient(120deg,#8c2be8 0%,#d414a5 100%) !important;color:#fff !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -2px 0 rgba(65,0,80,.28),0 7px 22px rgba(186,35,222,.28),0 0 16px rgba(217,35,198,.22) !important;text-shadow:0 1px 5px rgba(35,0,45,.35)}
-@media(hover:hover){:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]):not(:disabled):not([aria-disabled="true"]):hover{transform:translateY(-2px);border-color:#64efff !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 9px rgba(30,220,255,.52),0 0 25px rgba(30,220,255,.32) !important;filter:brightness(1.08)}:where(.btn-red,.primary,.add-btn,.search-wrap button,.cart-open):not(:disabled):hover{border-color:#ff9bea !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 10px rgba(255,75,218,.55),0 0 27px rgba(207,35,205,.4) !important}}
+:where(.btn-red,.primary,.add-btn,.search-wrap button,.cart-open,.wishlist-toggle,.bike-selector-open,.pm-category-open,.category-accordion-trigger,#mobileAccountOpen){
+  border-color:color-mix(in srgb, var(--pm-action, #d414a5) 78%, #ffffff) !important;
+  background:linear-gradient(120deg, color-mix(in srgb, var(--pm-action, #8c2be8) 92%, #ffffff), var(--pm-action, #d414a5)) !important;
+  color:var(--pm-action-text, #fff) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -2px 0 rgba(65,0,80,.28),0 7px 22px color-mix(in srgb, var(--pm-action, #ba23de) 28%, transparent),0 0 16px color-mix(in srgb, var(--pm-action, #d923c6) 22%, transparent) !important;
+  text-shadow:0 1px 5px rgba(35,0,45,.35)
+}
+@media(hover:hover){
+  :where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]):not(:disabled):not([aria-disabled="true"]):hover{transform:translateY(-2px);border-color:color-mix(in srgb, var(--pm-action, #64efff) 70%, #ffffff) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 10px color-mix(in srgb, var(--pm-action, #2da0ff) 60%, transparent),0 0 28px color-mix(in srgb, var(--pm-action, #197dff) 42%, transparent) !important;filter:brightness(1.08)}
+  :where(.btn-red,.primary,.add-btn,.search-wrap button,.cart-open,.wishlist-toggle,.bike-selector-open,.pm-category-open,.category-accordion-trigger,#mobileAccountOpen):not(:disabled):hover{border-color:color-mix(in srgb, var(--pm-action, #ff9bea) 75%, #ffffff) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 10px color-mix(in srgb, var(--pm-action, #ff4bda) 55%, transparent),0 0 27px color-mix(in srgb, var(--pm-action, #cf23cd) 40%, transparent) !important}
+}
 :where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]):not(:disabled):not([aria-disabled="true"]):active{transform:translateY(0) scale(.985);filter:brightness(1.12)}
-:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]):focus-visible{outline:2px solid #8af5ff !important;outline-offset:3px}
+:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]):focus-visible{outline:2px solid color-mix(in srgb, var(--pm-action, #8af5ff) 70%, white) !important;outline-offset:3px}
 :where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]):disabled,:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"])[aria-disabled="true"]{cursor:not-allowed;opacity:.48;filter:saturate(.55);transform:none}
 /* reduced-motion consolidated at end of file */
-
-
-/* Parts Market — blue neon embossed theme override */
-:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]){
- border-color:rgba(65,170,255,.82) !important;
- background:linear-gradient(145deg,#123c70 0%,#071b36 100%) !important;
- color:#f2faff !important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,12,35,.42),0 0 0 1px rgba(38,150,255,.18),0 0 15px rgba(20,125,255,.28) !important;
- text-shadow:0 0 8px rgba(100,190,255,.42);
-}
-@media(hover:hover){:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]):not(:disabled):not([aria-disabled="true"]):hover{
- border-color:#9ad9ff !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 10px rgba(45,160,255,.68),0 0 28px rgba(25,125,255,.48) !important;filter:brightness(1.12)
-}}
-:where(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,[role="button"]):focus-visible{outline-color:#8fd5ff !important}
 
 
 /* Product cards: keep all product actions below the unobstructed image */
