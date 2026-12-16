@@ -49,7 +49,7 @@ for (const marker of [
   "auth.getUser()", 'from("profiles").select("role")', '["admin","main_admin"]',
   "pm_email_mfa", "getAuthenticatorAssuranceLevel()",
   'from("store_theme_settings").select("config,updated_at")',
-  "applyPreviewTheme(theme,defaultMode)", 'addEventListener("storage"',
+  "applyPreviewTheme(activeDraftTheme,activeDefaultMode)", 'addEventListener("storage"',
   'event==="SIGNED_OUT"', 'PREVIEW_PATH="/live-preview"',
   'searchParams.set("pm_preview","1")'
 ]) assert.ok(previewJs.includes(marker), "Missing Live Preview access/navigation contract: " + marker);
@@ -102,4 +102,35 @@ assert.ok(trackHtml.includes("live-preview.js"));
 assert.ok(growth.includes("if(window.PM_LIVE_PREVIEW)return"));
 assert.ok(serviceWorker.includes('url.searchParams.get("pm_preview") === "1"'));
 
-console.log("Theme Studio page scopes, private Draft Live Preview, MFA and preview-side-effect contract checks passed.");
+// Visual editing and Settings Editing share a validated, persisted Draft Theme model.
+for (const marker of [
+  "const VISUAL_TARGETS =",
+  "Visual Editing",
+  "Settings Editing",
+  "function mountVisualEditor()",
+  "function persistLivePreviewDraft()",
+  "pm_embed=1",
+  "Reset All Visual Styles",
+  'from("store_theme_settings").upsert',
+  '["admin","main_admin"]'
+]) assert.ok(previewJs.includes(marker), "Missing Live Preview editor capability: " + marker);
+for (const marker of [
+  "const VISUAL_STYLE_TARGETS = [",
+  "function normalizeVisualStyles(candidate)",
+  "function applyVisualStyles(theme)",
+  "safe.visualStyles = normalizeVisualStyles(candidate.visualStyles)",
+  "applyVisualStyles(theme)"
+]) assert.ok(themeEngine.includes(marker), "Missing safe visual style engine contract: " + marker);
+for (const marker of [
+  "function normalizeVisualStyles(candidate)",
+  "theme.visualStyles=normalizeVisualStyles(candidate.visualStyles)",
+  'window.addEventListener("storage"',
+  "updatePreview(true)",
+  "Live Preview Editor থেকে Draft পরিবর্তন Sync হয়েছে"
+]) assert.ok(themeAdmin.includes(marker), "Missing Theme Studio Draft sync contract: " + marker);
+assert.ok(previewCss.includes("#pmLiveEditorPanel"), "Visual editor controls are missing styles");
+assert.ok(previewCss.includes("#pmLiveMobilePreview iframe"), "Isolated mobile viewport is missing");
+assert.ok(previewJs.includes("activeDraftTheme.visualStyles[target.id]"), "Visual property changes must be stored in the Draft Theme");
+assert.ok(themeEngine.includes('styleId = "pm-visual-theme-overrides"'), "Published themes must apply the saved visual overrides");
+
+console.log("Theme Studio scopes, private Live Preview, Visual + Settings Editing, Draft sync, MFA and preview-side-effect contract checks passed.");
