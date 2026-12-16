@@ -64,6 +64,28 @@
     { id:"track-order-submit", name:"Order Tracking · Track Order", category:"Tracking", description:"অর্ডার ট্র্যাক করার ফর্মের Submit বাটন", selector:"#trackForm button[type=submit]", colorRole:"primary" }
   ];
 
+  const VISUAL_STYLE_TARGETS = [
+    { id:"topline", label:"Announcement Bar", group:"Header", selector:".topline" },
+    { id:"site-header", label:"Website Header", group:"Header", selector:".site-header" },
+    { id:"search-area", label:"Search Area", group:"Header", selector:".search-wrap" },
+    { id:"hero-section", label:"Hero Section", group:"Home Page", selector:".hero" },
+    { id:"hero-heading", label:"Hero Heading", group:"Home Page", selector:".hero h1" },
+    { id:"hero-description", label:"Hero Description", group:"Home Page", selector:".hero-description" },
+    { id:"section-heading", label:"Section Headings", group:"Home Page", selector:"main h2" },
+    { id:"category-card", label:"Category Cards", group:"Category", selector:".category-card, .category-item, .category-tile" },
+    { id:"product-card", label:"Product Cards", group:"Products", selector:".product-card" },
+    { id:"product-title", label:"Product Titles", group:"Products", selector:".product-card h3" },
+    { id:"product-price", label:"Product Prices", group:"Products", selector:".product-card .price, .product-card .product-price" },
+    { id:"primary-button", label:"Primary Buttons", group:"Buttons", selector:".btn-red" },
+    { id:"secondary-button", label:"Secondary Buttons", group:"Buttons", selector:".btn-outline" },
+    { id:"product-detail-title", label:"Product Detail Title", group:"Product Details", selector:".detail-info h1, .product-detail h1" },
+    { id:"product-detail-actions", label:"Product Detail Actions", group:"Product Details", selector:".detail-actions" },
+    { id:"tracking-form", label:"Tracking Form", group:"Order Tracking", selector:"#trackForm" },
+    { id:"cart-drawer", label:"Cart Drawer", group:"Cart", selector:"#cartDrawer" },
+    { id:"footer", label:"Footer", group:"Global", selector:"footer" },
+    { id:"page-background", label:"Page Background", group:"Global", selector:"body" }
+  ];
+
   const BUTTON_STYLE_STATES = ["normal","hover","active","loading","disabled"];
   const BUTTON_COLOR_FIELDS = ["background","text","border"];
   const clone = value => JSON.parse(JSON.stringify(value));
@@ -180,7 +202,56 @@
     safe.typography.smallScale = clamp(typography.smallScale ?? safe.typography.smallScale, 0.8, 1.5);
     safe.typography.headingTracking = clamp(typography.headingTracking ?? safe.typography.headingTracking, -0.04, 0.08);
     safe.typography.lineHeight = clamp(typography.lineHeight ?? safe.typography.lineHeight, 1.2, 1.9);
+    safe.visualStyles = normalizeVisualStyles(candidate.visualStyles);
     return safe;
+  }
+
+  function normalizeVisualStyles(candidate) {
+    const source = candidate && typeof candidate === "object" ? candidate : {};
+    const result = {};
+    const hexFields = ["backgroundColor", "color", "borderColor"];
+    const numericFields = { borderRadius:[0,40], fontSize:[10,48], padding:[0,40] };
+    const alignments = ["left","center","right"];
+    const weights = [400,500,600,700,800];
+    for (const target of VISUAL_STYLE_TARGETS) {
+      const raw = source[target.id];
+      if (!raw || typeof raw !== "object") continue;
+      const style = {};
+      hexFields.forEach(key => { if (isHex(raw[key])) style[key] = raw[key].toLowerCase(); });
+      Object.entries(numericFields).forEach(([key, range]) => {
+        if (raw[key] !== undefined && raw[key] !== null && raw[key] !== "") style[key] = clamp(raw[key], range[0], range[1]);
+      });
+      if (weights.includes(Number(raw.fontWeight))) style.fontWeight = Number(raw.fontWeight);
+      if (alignments.includes(raw.textAlign)) style.textAlign = raw.textAlign;
+      if (Object.keys(style).length) result[target.id] = style;
+    }
+    return result;
+  }
+
+  function applyVisualStyles(theme) {
+    const styleId = "pm-visual-theme-overrides";
+    let style = document.getElementById(styleId);
+    if (!style) {
+      style = document.createElement("style");
+      style.id = styleId;
+      document.head.appendChild(style);
+    }
+    const rules = [];
+    for (const target of VISUAL_STYLE_TARGETS) {
+      const values = theme.visualStyles && theme.visualStyles[target.id];
+      if (!values) continue;
+      const declarations = [];
+      if (isHex(values.backgroundColor)) declarations.push("background-color:" + values.backgroundColor + " !important");
+      if (isHex(values.color)) declarations.push("color:" + values.color + " !important");
+      if (isHex(values.borderColor)) declarations.push("border-color:" + values.borderColor + " !important");
+      if (Number.isFinite(values.borderRadius)) declarations.push("border-radius:" + values.borderRadius + "px !important");
+      if (Number.isFinite(values.fontSize)) declarations.push("font-size:" + values.fontSize + "px !important");
+      if ([400,500,600,700,800].includes(Number(values.fontWeight))) declarations.push("font-weight:" + Number(values.fontWeight) + " !important");
+      if (Number.isFinite(values.padding)) declarations.push("padding:" + values.padding + "px !important");
+      if (["left","center","right"].includes(values.textAlign)) declarations.push("text-align:" + values.textAlign + " !important");
+      if (declarations.length) rules.push(target.selector + "{" + declarations.join(";") + "}");
+    }
+    style.textContent = rules.join("\n");
   }
 
   function defaultConfig() {
@@ -372,6 +443,7 @@
     };
     for (const [name, value] of Object.entries(properties)) body.style.setProperty(name, value);
     applyIndividualButtonStyles(theme, effectiveMode);
+    applyVisualStyles(theme);
     body.style.colorScheme = effectiveMode;
     document.querySelectorAll("[data-store-theme]").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.storeTheme === effectiveMode));
