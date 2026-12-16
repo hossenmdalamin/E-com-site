@@ -99,7 +99,7 @@
   function renderControls(){
     if(!panel)return;
     panel.querySelectorAll("[data-pm-editor-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pmEditorMode===activeMode)));
-    const title=$("pmEditorSelectionTitle"),desc=$("pmEditorSelectionDesc"),picker=$("pmEditorColor"),radius=$("pmEditorRadius"),radiusWrap=$("pmEditorRadiusWrap"),empty=$("pmEditorEmpty"),controls=$("pmEditorControls");
+    const title=$("pmEditorSelectionTitle"),desc=$("pmEditorSelectionDesc"),picker=$("pmEditorColor"),radius=$("pmEditorRadius"),radiusWrap=$("pmEditorRadiusWrap"),empty=$("pmEditorEmpty"),controls=$("pmEditorControls"),fontWrap=$("pmEditorFontWrap");
     if(!selected){title.textContent="কোনো Element নির্বাচন করা হয়নি";desc.textContent="Visual Mode-এ ওয়েবসাইটের কোনো অংশে ক্লিক করুন, অথবা Settings Mode থেকে Section নির্বাচন করুন।";empty.hidden=false;controls.hidden=true;return}
     empty.hidden=true;controls.hidden=false;title.textContent=selected.label;desc.textContent=selected.group+" • "+(selected.kind==="button"?"শুধু নির্বাচিত বাটনের Style":"নির্বাচিত Section-এর Color");
     picker.value=currentColor();
