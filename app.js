@@ -1,6 +1,5 @@
 // PARTS MARKET storefront. Configure Supabase in config.js before publishing.
 const IS_LIVE_PREVIEW = window.PM_LIVE_PREVIEW === true;
-const previewStorageKey = key => IS_LIVE_PREVIEW ? "pm_live_preview_" + String(key).replace(/^pm_/, "") : key;
 const CFG = window.PM_CONFIG || {};
 const supabaseReady = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
 const db = supabaseReady ? (window.PMThemeDB || window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)) : null;
@@ -8,6 +7,11 @@ const db = supabaseReady ? (window.PMThemeDB || window.supabase.createClient(CFG
 // Browser storage can contain malformed JSON or be unavailable in private/restricted
 // browsing contexts. Treat saved customer preferences as optional, never as a
 // prerequisite for loading the storefront.
+function previewStorageKey(key) {
+  return typeof window !== "undefined" && window.PM_LIVE_PREVIEW === true
+    ? "pm_live_preview_" + String(key).replace(/^pm_/, "")
+    : key;
+}
 function readStoredArray(key, area = "local") {
   try {
     const storage = area === "session" ? sessionStorage : localStorage;
