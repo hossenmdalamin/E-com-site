@@ -129,8 +129,8 @@ assert.match(css, /--pm-i-loading-bg/);
 assert.match(css, /--pm-i-shadow/);
 for (const page of ["index.html", "product.html", "track.html"]) {
   const html = read(page);
-  assert.match(html, /theme-engine\\.js\\?v=individual-button-studio-v1/);
-  assert.match(html, /theme-customization\\.css\\?v=individual-button-studio-v1/);
+  assert.match(html, /theme-engine\.js\?v=individual-button-studio-v1/);
+  assert.match(html, /theme-customization\.css\?v=individual-button-studio-v1/);
 }
 
 console.log("Theme settings and individual button designer contract checks passed.");
