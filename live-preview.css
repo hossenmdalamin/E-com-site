@@ -1,0 +1,18 @@
+/* Full storefront Live Preview: private draft-only screen. */
+html.pm-live-preview-pending body>*:not(#pmLivePreviewGate){visibility:hidden!important}
+#pmLivePreviewGate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:#080b10;color:#f5f6f8;visibility:visible;font-family:"Hind Siliguri",sans-serif}
+.pm-live-preview-gate-card{width:min(100%,480px);padding:30px;border:1px solid #303a48;border-radius:20px;background:#121821;box-shadow:0 24px 80px #0008;text-align:center}
+.pm-live-preview-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 18px;border-radius:13px;background:linear-gradient(135deg,#f34b58,#a70f23);font:700 26px Rajdhani}
+.pm-live-preview-kicker{margin:0 0 7px;color:#ff7c89;font:700 11px Rajdhani;letter-spacing:1.4px}
+.pm-live-preview-gate-card h1{margin:0 0 8px;font-size:24px}
+.pm-live-preview-gate-card p:not(.pm-live-preview-kicker){color:#b7c1ce;line-height:1.7}
+.pm-live-preview-gate-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.pm-live-preview-gate-actions a,.pm-live-preview-gate-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 14px;border:1px solid #3b4858;border-radius:9px;background:#1e2936;color:#fff;font:600 13px "Hind Siliguri",sans-serif;text-decoration:none}
+#pmLivePreviewBanner{position:relative;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px clamp(12px,3vw,30px);background:#24132b;color:#fff;border-bottom:1px solid #9c57a8;font:13px "Hind Siliguri",sans-serif}
+#pmLivePreviewBanner>span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#pmLivePreviewBanner b{display:inline-flex;align-items:center;padding:4px 8px;border-radius:6px;background:#813c91;color:#fff;font:800 10px Rajdhani;letter-spacing:1px}
+#pmLivePreviewBanner small{color:#ead7ef;font-size:11px}
+#pmLivePreviewBanner a{flex:0 0 auto;color:#fff;text-decoration:underline;text-underline-offset:3px;font-size:12px;font-weight:700}
+body[data-pm-theme="true"] #pmLivePreviewBanner{background:#24132b;color:#fff}
+@media(max-width:560px){#pmLivePreviewBanner{align-items:flex-start;flex-direction:column;gap:4px}#pmLivePreviewBanner>span{gap:7px}}
+@media(prefers-reduced-motion:reduce){#pmLivePreviewBanner *{transition:none!important;animation:none!important}}
