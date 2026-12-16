@@ -37,6 +37,7 @@ assert.match(engine, /window\.PMThemeDB/);
 assert.match(app, /window\.PMThemeDB/);
 assert.match(product, /window\.PMThemeDB/);
 assert.match(track, /window\.PMThemeDB/);
+assert.match(read("track.html"), /<button type="submit" class="btn btn-red full">ট্র্যাক করুন<\/button>/);
 assert.doesNotMatch(admin, /theme-engine\.js/);
 assert.match(engine, /select\("config"\)/);
 assert.match(engine, /prefers-color-scheme: dark/);
@@ -83,4 +84,53 @@ assert.match(publicMigration, /store_theme_public/);
 assert.match(publicMigration, /revoke select on public\.store_theme_settings from anon/i);
 assert.match(publicMigration, /has_admin_permission/);
 
-console.log("Theme settings contract checks passed.");
+// Individual Button Designer: backwards-compatible per-target styles and states.
+assert.match(admin, /data-theme-tab="individual-buttons"/);
+assert.match(admin, /data-theme-panel="individual-buttons"/);
+for (const id of [
+  "themeButtonCategory", "themeButtonSearch", "themeButtonTargetList",
+  "themeButtonOverride", "themeButtonMode", "themeButtonState",
+  "themeButtonAppearance", "themeButtonStyleFields", "themeButtonReset",
+  "themeButtonPreviewButton", "themePreviewDevice",
+  "themeButtonIndividualBorderWidth", "themeButtonIndividualShadow"
+]) assert.match(admin, new RegExp('id="' + id + '"'));
+
+const readButtonTargets = source => {
+  const start = source.indexOf("const BUTTON_TARGETS = [");
+  assert.notEqual(start, -1, "button target registry must exist");
+  const end = source.indexOf("const BUTTON_STYLE_STATES", start);
+  assert.notEqual(end, -1, "button target registry must close before its state definitions");
+  const block = source.slice(start, end);
+  return [...block.matchAll(/id:"([^"]+)"[\s\S]*?selector:"([^"]+)"[\s\S]*?colorRole:"([^"]+)"/g)]
+    .map(match => ({ id: match[1], selector: match[2], colorRole: match[3] }));
+};
+const engineTargets = readButtonTargets(engine);
+const editorTargets = readButtonTargets(editor);
+assert.equal(engineTargets.length, 20, "expected 20 explicit storefront button targets");
+assert.deepEqual(editorTargets, engineTargets, "admin registry and storefront engine selectors must stay aligned");
+assert.match(engine, /buttonStyles:\s*\{\}/, "legacy theme defaults must remain valid without individual styles");
+assert.match(engine, /normalizeIndividualButtonStyle/);
+assert.match(engine, /applyIndividualButtonStyles/);
+assert.match(engine, /data-pm-button-theme/);
+assert.match(editor, /function renderButtonDesigner/);
+assert.match(editor, /function updateIndividualButtonPreview/);
+assert.match(admin, /data-theme-button-preview-state="loading"/);
+assert.match(editor, /themeButtonOverride/);
+for (const state of ["normal", "hover", "active", "loading", "disabled"]) {
+  assert.ok(engine.includes('"' + state + '"'), "engine must normalize the " + state + " state");
+  assert.ok(editor.includes('"' + state + '"'), "designer must expose the " + state + " state");
+}
+assert.match(engine, /focus:\s*\{\s*ring:/, "engine must preserve a separate keyboard focus color");
+assert.ok(editor.includes('buttonEditorState==="focus"'), "designer must expose a dedicated keyboard focus editor");
+for (const selector of [":hover", ":active", ":focus-visible", ":disabled", "[aria-busy=\"true\"]"]) {
+  assert.ok(css.includes(selector), "individual buttons must style " + selector);
+}
+assert.match(css, /--pm-i-loading-bg/);
+assert.match(css, /--pm-i-shadow/);
+for (const page of ["index.html", "product.html", "track.html"]) {
+  const html = read(page);
+  assert.match(html, /theme-engine\.js\?v=individual-button-studio-v1/);
+  assert.match(html, /theme-customization\.css\?v=individual-button-studio-v1/);
+}
+
+console.log("Theme settings and individual button designer contract checks passed.");
