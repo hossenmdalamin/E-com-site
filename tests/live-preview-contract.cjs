@@ -27,7 +27,7 @@ for (const scope of ["home-page", "cart", "product-details", "category-search", 
 assert.ok(admin.includes('id="themeProductLayoutHost"'), "Product Details action layout must have a dedicated panel");
 assert.ok(themeAdmin.includes('setThemePageScope("home-page")'), "Home Page settings must be initially selected");
 assert.ok(themeAdmin.includes("function syncLivePreviewDraft()"), "Draft sync function is missing");
-const updatePreviewAt = themeAdmin.indexOf("function updatePreview()");
+const updatePreviewAt = themeAdmin.indexOf("function updatePreview(");
 assert.ok(updatePreviewAt >= 0);
 assert.ok(themeAdmin.indexOf("syncLivePreviewDraft();", updatePreviewAt) < themeAdmin.indexOf("if(payload===lastPreview)return", updatePreviewAt),
   "Draft sync must run before preview de-duplication");
