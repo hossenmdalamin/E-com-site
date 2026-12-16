@@ -39,6 +39,7 @@ assert.ok(previewHtml.includes('id="productGrid"'));
 assert.ok(previewHtml.includes('id="cartDrawer"'));
 assert.ok(previewHtml.includes("window.PM_LIVE_PREVIEW=true"));
 assert.ok(previewHtml.includes("live-preview.js"));
+assert.ok(previewHtml.includes("live-preview-editor.js"));
 assert.ok(previewHtml.includes("app.js?v=theme-live-preview-v1"));
 assert.ok(!previewHtml.includes("serviceWorker.register"));
 assert.ok(!previewHtml.includes("growth-storefront.js"));
@@ -54,6 +55,16 @@ for (const marker of [
   'searchParams.set("pm_preview","1")'
 ]) assert.ok(previewJs.includes(marker), "Missing Live Preview access/navigation contract: " + marker);
 assert.ok(previewCss.includes("pm-live-preview-pending"));
+assert.ok(previewJs.includes("window.PMLivePreview="), "Live Preview editing API must be exposed only after admin authorization");
+assert.ok(previewJs.includes("saveDraft:async"), "Live Preview Editor must save into private Draft Theme only");
+assert.ok(previewJs.includes("applyPreviewTheme(theme,defaultMode)"));
+const previewEditor = read("live-preview-editor.js");
+for (const marker of ["Visual Editing","Settings Editing","pmEditorUndo","pmEditorRedo","pmEditorSave","data-pm-device","buttonStyles","pm:live-preview-ready"]) {
+  assert.ok(previewEditor.includes(marker), "Missing Visual/Settings Editor feature: " + marker);
+}
+assert.ok(previewEditor.includes("api.saveDraft()"), "Editor Save Draft action must persist to private Theme Settings");
+assert.ok(previewEditor.includes("event.preventDefault()"), "Visual selection must not trigger storefront actions");
+assert.ok(previewCss.includes("pm-editor-selected"));
 assert.ok(headers.includes("/live-preview\n  Cache-Control: no-store"));
 
 // Theme engine must not replace the Draft with Published Theme during its async refresh.

@@ -72,6 +72,32 @@
       }catch(_){}
       if(!theme){showGate("Draft Theme পাওয়া যায়নি","Theme Studio-তে একটি Draft Theme তৈরি বা সেভ করে আবার চেষ্টা করুন।");return}
       window.PMThemeStore.applyPreviewTheme(theme,defaultMode);
+      window.PMLivePreview={
+        userId:user.id,
+        getTheme:()=>JSON.parse(JSON.stringify(theme)),
+        getMode:()=>defaultMode,
+        setTheme:(nextTheme,nextMode)=>{
+          theme=window.PMThemeStore.normalizeTheme(nextTheme);
+          defaultMode=["light","dark","system"].includes(nextMode)?nextMode:defaultMode;
+          window.PMThemeStore.applyPreviewTheme(theme,defaultMode);
+          const payload={version:1,userId:user.id,theme,defaultMode,updatedAt:Date.now()};
+          try{localStorage.setItem(DRAFT_KEY,JSON.stringify(payload))}catch(error){console.warn("Live Preview draft sync skipped:",error)}
+          window.dispatchEvent(new CustomEvent("pm:live-preview-theme-change",{detail:{theme,defaultMode}}));
+          return payload;
+        },
+        saveDraft:async()=>{
+          const latest=await db.from("store_theme_settings").select("config").eq("id",1).maybeSingle();
+          if(latest.error)throw latest.error;
+          const config=latest.data?.config&&typeof latest.data.config==="object"?latest.data.config:{};
+          config.draftTheme=JSON.parse(JSON.stringify(theme));
+          config.defaultMode=defaultMode;
+          const saved=await db.from("store_theme_settings").update({config,updated_by:user.id,updated_at:new Date().toISOString()}).eq("id",1).select("updated_at").maybeSingle();
+          if(saved.error)throw saved.error;
+          if(!saved.data)throw new Error("Draft সংরক্ষণ হয়নি: Theme Settings row পাওয়া যায়নি।");
+          return saved.data;
+        }
+      };
+      window.dispatchEvent(new CustomEvent("pm:live-preview-ready",{detail:{userId:user.id,theme,defaultMode}}));
       mountBanner();setupNavigation();
       if(gate){gate.remove();gate=null}
       document.documentElement.classList.remove("pm-live-preview-pending");
@@ -80,7 +106,9 @@
         try{
           const latest=JSON.parse(event.newValue||"null");
           if(latest?.userId!==user.id||!latest.theme)return;
-          window.PMThemeStore.applyPreviewTheme(latest.theme,latest.defaultMode||defaultMode);
+          theme=window.PMThemeStore.normalizeTheme(latest.theme);defaultMode=latest.defaultMode||defaultMode;
+          window.PMThemeStore.applyPreviewTheme(theme,defaultMode);
+          window.dispatchEvent(new CustomEvent("pm:live-preview-theme-change",{detail:{theme,defaultMode}}));
           const note=document.querySelector("#pmLivePreviewBanner small");
           if(note)note.textContent="Draft Theme • "+new Date(latest.updatedAt||Date.now()).toLocaleTimeString();
         }catch(_){}

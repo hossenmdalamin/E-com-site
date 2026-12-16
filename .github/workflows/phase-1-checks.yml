@@ -34,6 +34,7 @@ on:
       - "track.js"
       - "live-preview.html"
       - "live-preview.js"
+      - "live-preview-editor.js"
       - "live-preview.css"
       - "tests/live-preview-contract.cjs"
       - "tests/i18n-contract.cjs"
@@ -79,6 +80,11 @@ on:
       - "sw.js"
       - "track.html"
       - "track.js"
+      - "live-preview.html"
+      - "live-preview.js"
+      - "live-preview-editor.js"
+      - "live-preview.css"
+      - "tests/live-preview-contract.cjs"
       - "tests/i18n-contract.cjs"
       - "functions/**"
       - "worker.js"
@@ -110,6 +116,7 @@ jobs:
         run: |
           node --check app.js
           node --check live-preview.js
+          node --check live-preview-editor.js
           node --check product.js
           node --check product-seo.js
           node --check admin.js
