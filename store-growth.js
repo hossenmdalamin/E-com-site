@@ -1,6 +1,7 @@
 /* Parts Market: lightweight product analytics and back-in-stock requests. */
 (function(){
   "use strict";
+  if(window.PM_LIVE_PREVIEW)return;
   const detailRoot=document.getElementById("productDetail");
   function initDeliveryEstimator(){
     const form=document.getElementById("checkoutForm");
