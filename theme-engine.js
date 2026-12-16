@@ -289,7 +289,7 @@
         "--pm-i-padding-y": current.paddingY + "px",
         "--pm-i-font-size": current.fontSize + "px",
         "--pm-i-font-weight": String(current.fontWeight),
-        "--pm-i-border-width": (appearance === "ghost" ? 0 : (theme.buttons.borderWidth || 1)) + "px"
+        "--pm-i-border-width": (appearance === "ghost" ? 0 : (theme.buttons.borderWidth ?? 1)) + "px"
       };
       elements.forEach(element => {
         element.setAttribute("data-pm-button-theme", target.id);
