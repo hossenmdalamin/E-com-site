@@ -7,11 +7,6 @@ const db = supabaseReady ? (window.PMThemeDB || window.supabase.createClient(CFG
 // Browser storage can contain malformed JSON or be unavailable in private/restricted
 // browsing contexts. Treat saved customer preferences as optional, never as a
 // prerequisite for loading the storefront.
-function previewStorageKey(key) {
-  return typeof window !== "undefined" && window.PM_LIVE_PREVIEW === true
-    ? "pm_live_preview_" + String(key).replace(/^pm_/, "")
-    : key;
-}
 function readStoredArray(key, area = "local") {
   try {
     const storage = area === "session" ? sessionStorage : localStorage;
@@ -25,6 +20,11 @@ function readStoredArray(key, area = "local") {
     console.warn("Parts Market storage read skipped:", key, error);
   }
   return [];
+}
+function previewStorageKey(key) {
+  return typeof window !== "undefined" && window.PM_LIVE_PREVIEW === true
+    ? "pm_live_preview_" + String(key).replace(/^pm_/, "")
+    : key;
 }
 function writeStoredValue(key, value, area = "local") {
   try {
