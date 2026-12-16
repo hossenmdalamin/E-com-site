@@ -164,7 +164,7 @@
             <div id="themeButtonEditorControls" class="theme-button-controls" hidden>
               <div class="theme-button-control-row">
                 <label>Color Mode<select id="themeButtonMode"><option value="dark">Dark Palette</option><option value="light">Light Palette</option></select></label>
-                <label>Interaction State<select id="themeButtonState"><option value="normal">Normal</option><option value="hover">Hover</option><option value="active">Active / Pressed</option><option value="focus">Keyboard Focus</option><option value="disabled">Disabled</option></select></label>
+                <label>Interaction State<select id="themeButtonState"><option value="normal">Normal</option><option value="hover">Hover</option><option value="active">Active / Pressed</option><option value="loading">Loading</option><option value="focus">Keyboard Focus</option><option value="disabled">Disabled</option></select></label>
               </div>
               <div class="theme-button-control-row">
                 <label>Button Appearance<select id="themeButtonAppearance"><option value="solid">Solid</option><option value="outline">Outline</option><option value="ghost">Ghost</option><option value="gradient">Gradient</option></select></label>
@@ -177,7 +177,9 @@
                 <label>Horizontal Padding <span class="theme-value" id="themeButtonIndividualPaddingXValue"></span><input id="themeButtonIndividualPaddingX" type="range" min="0" max="40" value="18"></label>
                 <label>Vertical Padding <span class="theme-value" id="themeButtonIndividualPaddingYValue"></span><input id="themeButtonIndividualPaddingY" type="range" min="4" max="32" value="10"></label>
                 <label>Font Size <span class="theme-value" id="themeButtonIndividualFontSizeValue"></span><input id="themeButtonIndividualFontSize" type="range" min="10" max="24" value="14"></label>
+                <label>Border Width <span class="theme-value" id="themeButtonIndividualBorderWidthValue"></span><input id="themeButtonIndividualBorderWidth" type="range" min="0" max="4" value="1"></label>
               </div>
+              <label class="theme-check-row"><input id="themeButtonIndividualShadow" type="checkbox" checked> এই বাটনে Shadow ব্যবহার করুন</label>
               <div class="theme-button-editor-actions">
                 <button type="button" class="ghost" id="themeButtonReset">Use Global Style</button>
               </div>
