@@ -98,8 +98,8 @@ for (const id of [
 const readButtonTargets = source => {
   const start = source.indexOf("const BUTTON_TARGETS = [");
   assert.notEqual(start, -1, "button target registry must exist");
-  const end = source.indexOf("\\n  ];", start);
-  assert.notEqual(end, -1, "button target registry must close");
+  const end = source.indexOf("const BUTTON_STYLE_STATES", start);
+  assert.notEqual(end, -1, "button target registry must close before its state definitions");
   const block = source.slice(start, end);
   return [...block.matchAll(/id:"([^"]+)"[\\s\\S]*?selector:"([^"]+)"[\\s\\S]*?colorRole:"([^"]+)"/g)]
     .map(match => ({ id: match[1], selector: match[2], colorRole: match[3] }));
