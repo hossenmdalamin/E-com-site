@@ -69,13 +69,21 @@
   }
   function findVisualTarget(node) {
     if (!(node instanceof Element)) return null;
+    let best = null;
+    let bestDistance = Infinity;
     for (const target of VISUAL_TARGETS) {
       try {
         const match = node.closest(target.selector);
-        if (match && !match.closest("#pmLiveEditorPanel") && !match.closest("#pmLivePreviewGate")) return target;
+        if (!match || match.closest("#pmLiveEditorPanel") || match.closest("#pmLivePreviewGate")) continue;
+        let distance = 0;
+        for (let current = node; current && current !== match; current = current.parentElement) distance++;
+        if (distance < bestDistance) {
+          best = target;
+          bestDistance = distance;
+        }
       } catch (_) {}
     }
-    return null;
+    return best;
   }
   function rgbToHex(value, fallback="#ffffff") {
     const source=String(value||"");
