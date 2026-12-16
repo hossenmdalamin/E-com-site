@@ -101,7 +101,7 @@ const readButtonTargets = source => {
   const end = source.indexOf("const BUTTON_STYLE_STATES", start);
   assert.notEqual(end, -1, "button target registry must close before its state definitions");
   const block = source.slice(start, end);
-  return [...block.matchAll(/id:"([^"]+)"[\\s\\S]*?selector:"([^"]+)"[\\s\\S]*?colorRole:"([^"]+)"/g)]
+  return [...block.matchAll(/id:"([^"]+)"[\s\S]*?selector:"([^"]+)"[\s\S]*?colorRole:"([^"]+)"/g)]
     .map(match => ({ id: match[1], selector: match[2], colorRole: match[3] }));
 };
 const engineTargets = readButtonTargets(engine);
