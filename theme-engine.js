@@ -27,6 +27,7 @@
       }
     },
     buttons: { radius: 10, height: 44, shadow: true, borderWidth: 1, paddingX: 18, paddingY: 10, textScale: 1, gap: 10, layout: "row", align: "stretch", gradient: true, glow: 18 },
+    buttonStyles: {},
     cards: { radius: 14, imageRadius: 10, shadow: true, border: true, borderWidth: 1, sectionGap: 66 },
     motion: { enabled: true, speed: 1, heroGlow: 18 },
     typography: { bodyFont: "Hind Siliguri", headingFont: "Rajdhani", scale: 1, headingScale: 1, bodyScale: 1, buttonScale: 1, smallScale: 1, headingTracking: 0, lineHeight: 1.5 }
@@ -40,9 +41,79 @@
     { id: "graphite-green", name: "Graphite Green", primary: "#16846a", darkBg: "#09110f", darkSurface: "#12211d", lightBg: "#f0f7f4", lightSurface: "#ffffff" }
   ];
 
+  const BUTTON_TARGETS = [
+    { id:"product-card-details", name:"Product Card · View Details", category:"Product Card", description:"প্রোডাক্ট কার্ডে বিস্তারিত দেখার লিংক", selector:".product-card .product-details-link", colorRole:"primary" },
+    { id:"product-card-compare", name:"Product Card · Compare", category:"Product Card", description:"পণ্য তুলনা করার বাটন", selector:".product-card .compare-toggle", colorRole:"secondary" },
+    { id:"product-card-wishlist", name:"Product Card · Wishlist", category:"Product Card", description:"পছন্দের তালিকায় যোগ করার বাটন", selector:".product-card .wishlist-heart", colorRole:"secondary" },
+    { id:"product-detail-add", name:"Product Details · Add to Cart", category:"Product Details", description:"প্রোডাক্ট ডিটেইলস থেকে কার্টে যোগ", selector:".detail-actions .detail-add", colorRole:"primary" },
+    { id:"product-detail-order", name:"Product Details · Order Now", category:"Product Details", description:"সরাসরি অর্ডার করার বাটন", selector:".detail-actions .detail-order", colorRole:"success" },
+    { id:"product-detail-cart", name:"Product Details · View Cart", category:"Product Details", description:"কার্টে যাওয়ার বাটন", selector:".detail-actions .detail-cart", colorRole:"secondary" },
+    { id:"header-search", name:"Header · Search", category:"Header", description:"হেডারের সার্চ বাটন", selector:"#searchBtn", colorRole:"actionButton" },
+    { id:"header-bike-selector", name:"Header · Bike Selector", category:"Header", description:"বাইক মডেল নির্বাচন", selector:"#bikeSelectorOpen", colorRole:"actionButton" },
+    { id:"header-wishlist", name:"Header · Wishlist", category:"Header", description:"হেডারের Wishlist বাটন", selector:"#wishlistToggle", colorRole:"actionButton" },
+    { id:"header-cart", name:"Header · Cart", category:"Header", description:"হেডারের Cart বাটন", selector:"#cartOpen", colorRole:"actionButton" },
+    { id:"category-open", name:"Category · Open", category:"Navigation", description:"ক্যাটাগরি প্যানেল খোলার বাটন", selector:".pm-category-open", colorRole:"actionButton" },
+    { id:"cart-checkout", name:"Cart · Checkout", category:"Cart & Checkout", description:"কার্ট থেকে Checkout শুরু", selector:"#checkoutOpen", colorRole:"primary" },
+    { id:"mobile-home", name:"Mobile Navigation · Home", category:"Mobile Navigation", description:"মোবাইলের নিচের Home নেভিগেশন", selector:"#mobileHomeOpen", colorRole:"secondary" },
+    { id:"mobile-categories", name:"Mobile Navigation · Categories", category:"Mobile Navigation", description:"মোবাইলের নিচের Categories নেভিগেশন", selector:"#mobileCatalogueOpen", colorRole:"secondary" },
+    { id:"mobile-search", name:"Mobile Navigation · Products", category:"Mobile Navigation", description:"মোবাইলের নিচের Products নেভিগেশন", selector:"#mobileSearchOpen", colorRole:"secondary" },
+    { id:"mobile-cart", name:"Mobile Navigation · Cart", category:"Mobile Navigation", description:"মোবাইলের নিচের Cart নেভিগেশন", selector:"#mobileCartOpen", colorRole:"secondary" },
+    { id:"mobile-account", name:"Mobile Navigation · Account", category:"Mobile Navigation", description:"মোবাইলের নিচের Account নেভিগেশন", selector:"#mobileAccountOpen", colorRole:"secondary" },
+    { id:"whatsapp-order", name:"Order · WhatsApp", category:"Cart & Checkout", description:"অর্ডার পরবর্তী WhatsApp যোগাযোগ", selector:"#whatsappOrderButton", colorRole:"success" },
+    { id:"restock-submit", name:"Restock · Notify Me", category:"Cart & Checkout", description:"স্টক ফিরে এলে জানানোর বাটন", selector:".pm-restock-form button[type='submit']", colorRole:"success" }
+  ];
+
+  const BUTTON_STYLE_STATES = ["normal","hover","active","disabled"];
+  const BUTTON_COLOR_FIELDS = ["background","text","border"];
   const clone = value => JSON.parse(JSON.stringify(value));
   const isHex = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
   const clamp = (n, min, max) => Math.min(max, Math.max(min, Number(n) || 0));
+
+  function defaultIndividualButtonStyle(target, mode, themeColors) {
+    const palette = themeColors[mode];
+    const role = target.colorRole || "primary";
+    const background = palette[role] || palette.primary;
+    const text = palette[role + "Text"] || palette.primaryText || "#ffffff";
+    const hover = role === "primary" ? (palette.primaryHover || background) : background;
+    const active = role === "primary" ? (palette.primaryPressed || hover) : hover;
+    return {
+      normal: { background, text, border: background },
+      hover: { background: hover, text, border: hover },
+      active: { background: active, text, border: active },
+      focus: { ring: palette.accent || palette.primary },
+      disabled: { background: palette.disabled || "#687384", text: palette.muted || "#ffffff", border: palette.disabled || "#687384" }
+    };
+  }
+
+  function normalizeIndividualButtonStyle(candidate, target, themeColors) {
+    if (!candidate || typeof candidate !== "object") return null;
+    const style = {
+      enabled: candidate.enabled === true,
+      appearance: ["solid","outline","ghost","gradient"].includes(candidate.appearance) ? candidate.appearance : "solid",
+      radius: clamp(candidate.radius ?? 10, 0, 32),
+      height: clamp(candidate.height ?? 44, 28, 80),
+      paddingX: clamp(candidate.paddingX ?? 18, 0, 40),
+      paddingY: clamp(candidate.paddingY ?? 10, 4, 32),
+      fontSize: clamp(candidate.fontSize ?? 14, 10, 24),
+      fontWeight: [400,500,600,700,800].includes(Number(candidate.fontWeight)) ? Number(candidate.fontWeight) : 700,
+      modes: {}
+    };
+    for (const mode of ["dark","light"]) {
+      const defaults = defaultIndividualButtonStyle(target, mode, themeColors);
+      const supplied = candidate.modes && candidate.modes[mode] && typeof candidate.modes[mode] === "object" ? candidate.modes[mode] : {};
+      style.modes[mode] = {};
+      for (const state of BUTTON_STYLE_STATES) {
+        const raw = supplied[state] && typeof supplied[state] === "object" ? supplied[state] : {};
+        style.modes[mode][state] = {};
+        for (const field of BUTTON_COLOR_FIELDS) {
+          style.modes[mode][state][field] = isHex(raw[field]) ? raw[field].toLowerCase() : defaults[state][field];
+        }
+      }
+      const focus = supplied.focus && typeof supplied.focus === "object" ? supplied.focus : {};
+      style.modes[mode].focus = { ring: isHex(focus.ring) ? focus.ring.toLowerCase() : defaults.focus.ring };
+    }
+    return style;
+  }
 
   function normalizeTheme(candidate) {
     const safe = clone(DEFAULT_THEME);
@@ -76,6 +147,13 @@
     safe.buttons.align = ["flex-start","center","flex-end","stretch"].includes(buttons.align) ? buttons.align : safe.buttons.align;
     safe.buttons.gradient = buttons.gradient !== false;
     safe.buttons.glow = clamp(buttons.glow ?? safe.buttons.glow, 0, 40);
+    safe.buttonStyles = {};
+    const rawButtonStyles = candidate.buttonStyles && typeof candidate.buttonStyles === "object" ? candidate.buttonStyles : {};
+    for (const target of BUTTON_TARGETS) {
+      if (!rawButtonStyles[target.id] || typeof rawButtonStyles[target.id] !== "object") continue;
+      const normalized = normalizeIndividualButtonStyle(rawButtonStyles[target.id], target, safe.colors);
+      if (normalized) safe.buttonStyles[target.id] = normalized;
+    }
     const cards = candidate.cards || {};
     safe.cards.radius = clamp(cards.radius ?? safe.cards.radius, 0, 28);
     safe.cards.imageRadius = clamp(cards.imageRadius ?? safe.cards.imageRadius, 0, 24);
@@ -160,6 +238,65 @@
     }
   }
 
+  const INDIVIDUAL_STYLE_PROPERTIES = [
+    "--pm-i-bg","--pm-i-text","--pm-i-border","--pm-i-hover-bg","--pm-i-hover-text",
+    "--pm-i-hover-border","--pm-i-active-bg","--pm-i-active-text","--pm-i-active-border",
+    "--pm-i-focus","--pm-i-disabled-bg","--pm-i-disabled-text","--pm-i-disabled-border",
+    "--pm-i-bg-image","--pm-i-radius","--pm-i-height","--pm-i-padding-x","--pm-i-padding-y",
+    "--pm-i-font-size","--pm-i-font-weight","--pm-i-border-width"
+  ];
+
+  function applyIndividualButtonStyles(theme, mode) {
+    for (const target of BUTTON_TARGETS) {
+      let elements = [];
+      try { elements = document.querySelectorAll(target.selector); } catch (_) {}
+      const config = theme.buttonStyles && theme.buttonStyles[target.id];
+      const enabled = !!(config && config.enabled);
+      if (!elements.length) continue;
+      if (!enabled) {
+        elements.forEach(element => {
+          element.removeAttribute("data-pm-button-theme");
+          INDIVIDUAL_STYLE_PROPERTIES.forEach(name => element.style.removeProperty(name));
+        });
+        continue;
+      }
+      const current = normalizeIndividualButtonStyle(config, target, theme.colors);
+      const states = current.modes[mode];
+      const appearance = current.appearance;
+      const normalBg = appearance === "outline" || appearance === "ghost" ? "transparent" : states.normal.background;
+      const gradient = appearance === "gradient"
+        ? "linear-gradient(135deg, color-mix(in srgb, " + states.normal.background + " 84%, #ffffff), " + states.normal.background + ")"
+        : "none";
+      const values = {
+        "--pm-i-bg": normalBg,
+        "--pm-i-text": states.normal.text,
+        "--pm-i-border": states.normal.border,
+        "--pm-i-hover-bg": states.hover.background,
+        "--pm-i-hover-text": states.hover.text,
+        "--pm-i-hover-border": states.hover.border,
+        "--pm-i-active-bg": states.active.background,
+        "--pm-i-active-text": states.active.text,
+        "--pm-i-active-border": states.active.border,
+        "--pm-i-focus": states.focus.ring,
+        "--pm-i-disabled-bg": states.disabled.background,
+        "--pm-i-disabled-text": states.disabled.text,
+        "--pm-i-disabled-border": states.disabled.border,
+        "--pm-i-bg-image": gradient,
+        "--pm-i-radius": current.radius + "px",
+        "--pm-i-height": current.height + "px",
+        "--pm-i-padding-x": current.paddingX + "px",
+        "--pm-i-padding-y": current.paddingY + "px",
+        "--pm-i-font-size": current.fontSize + "px",
+        "--pm-i-font-weight": String(current.fontWeight),
+        "--pm-i-border-width": (appearance === "ghost" ? 0 : (theme.buttons.borderWidth || 1)) + "px"
+      };
+      elements.forEach(element => {
+        element.setAttribute("data-pm-button-theme", target.id);
+        for (const [name, value] of Object.entries(values)) element.style.setProperty(name, value);
+      });
+    }
+  }
+
   function applyTheme(candidate, mode) {
     if (!document.body) {
       document.addEventListener("DOMContentLoaded", () => applyPublished(), { once: true });
@@ -225,6 +362,7 @@
       "--pm-card-border": theme.cards.border ? (theme.cards.borderWidth ?? 1) + "px solid " + colors.border : "1px solid transparent"
     };
     for (const [name, value] of Object.entries(properties)) body.style.setProperty(name, value);
+    applyIndividualButtonStyles(theme, effectiveMode);
     body.style.colorScheme = effectiveMode;
     document.querySelectorAll("[data-store-theme]").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.storeTheme === effectiveMode));
@@ -243,7 +381,11 @@
 
   function observeButtonLayout(){
     if (window.__pmThemeLayoutObserver) return;
-    const run = () => applyButtonLayout((publishedConfig && publishedConfig.publishedTheme) || DEFAULT_THEME);
+    const run = () => {
+      const theme = (publishedConfig && publishedConfig.publishedTheme) || DEFAULT_THEME;
+      applyButtonLayout(theme);
+      if (document.body) applyIndividualButtonStyles(normalizeTheme(theme), activeMode || resolveMode(getPreferredMode()));
+    };
     run();
     if (!document.body || !window.MutationObserver) return;
     const obs = new MutationObserver(() => run());
@@ -308,6 +450,7 @@
   window.PMThemeStore = {
     DEFAULT_THEME: clone(DEFAULT_THEME),
     PRESETS: clone(PRESETS),
+    BUTTON_TARGETS: clone(BUTTON_TARGETS),
     normalizeTheme,
     normalizeConfig,
     installPublishedConfig,
