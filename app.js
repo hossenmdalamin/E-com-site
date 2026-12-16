@@ -281,6 +281,7 @@ async function loadBikeSelectorData(){
 }
 async function syncBikeSelectorAdminAccess(){
  const button=$("bikeSelectorManageOpen");if(!button||!db)return;
+ if(IS_LIVE_PREVIEW){bikeSelectorAdmin=false;button.hidden=true;return}
  try{
   const {data:{session}}=await db.auth.getSession();
   if(!session?.user){bikeSelectorAdmin=false;button.hidden=true;return}
