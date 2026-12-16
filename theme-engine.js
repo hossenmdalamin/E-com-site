@@ -244,7 +244,7 @@
 
   const INDIVIDUAL_STYLE_PROPERTIES = [
     "--pm-i-bg","--pm-i-text","--pm-i-border","--pm-i-hover-bg","--pm-i-hover-text",
-    "--pm-i-hover-border","--pm-i-active-bg","--pm-i-active-text","--pm-i-active-border",
+    "--pm-i-hover-border","--pm-i-active-bg","--pm-i-active-text","--pm-i-active-border","--pm-i-loading-bg","--pm-i-loading-text","--pm-i-loading-border",
     "--pm-i-focus","--pm-i-disabled-bg","--pm-i-disabled-text","--pm-i-disabled-border",
     "--pm-i-bg-image","--pm-i-radius","--pm-i-height","--pm-i-padding-x","--pm-i-padding-y",
     "--pm-i-font-size","--pm-i-font-weight","--pm-i-border-width","--pm-i-shadow"
@@ -278,6 +278,9 @@
         "--pm-i-hover-bg": states.hover.background,
         "--pm-i-hover-text": states.hover.text,
         "--pm-i-hover-border": states.hover.border,
+        "--pm-i-loading-bg": states.loading.background,
+        "--pm-i-loading-text": states.loading.text,
+        "--pm-i-loading-border": states.loading.border,
         "--pm-i-active-bg": states.active.background,
         "--pm-i-active-text": states.active.text,
         "--pm-i-active-border": states.active.border,
