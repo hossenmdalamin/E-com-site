@@ -1,4 +1,6 @@
 // PARTS MARKET storefront. Configure Supabase in config.js before publishing.
+const IS_LIVE_PREVIEW = window.PM_LIVE_PREVIEW === true;
+const previewStorageKey = key => IS_LIVE_PREVIEW ? "pm_live_preview_" + String(key).replace(/^pm_/, "") : key;
 const CFG = window.PM_CONFIG || {};
 const supabaseReady = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
 const db = supabaseReady ? (window.PMThemeDB || window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)) : null;
@@ -9,20 +11,20 @@ const db = supabaseReady ? (window.PMThemeDB || window.supabase.createClient(CFG
 function readStoredArray(key, area = "local") {
   try {
     const storage = area === "session" ? sessionStorage : localStorage;
-    const raw = storage.getItem(key);
+    const raw = storage.getItem(previewStorageKey(key));
     if (!raw) return [];
     const value = JSON.parse(raw);
     if (Array.isArray(value)) return value;
-    storage.removeItem(key);
+    storage.removeItem(previewStorageKey(key));
   } catch (error) {
-    try { (area === "session" ? sessionStorage : localStorage).removeItem(key); } catch {}
+    try { (area === "session" ? sessionStorage : localStorage).removeItem(previewStorageKey(key)); } catch {}
     console.warn("Parts Market storage read skipped:", key, error);
   }
   return [];
 }
 function writeStoredValue(key, value, area = "local") {
   try {
-    (area === "session" ? sessionStorage : localStorage).setItem(key, JSON.stringify(value));
+    (area === "session" ? sessionStorage : localStorage).setItem(previewStorageKey(key), JSON.stringify(value));
     return true;
   } catch (error) {
     console.warn("Parts Market storage write skipped:", key, error);
@@ -569,6 +571,11 @@ function renderCouponSummary(){const subtotal=checkoutItems().reduce((n,x)=>n+Nu
 async function applyCoupon(){const code=$('couponCode').value.trim().toUpperCase(),btn=$('applyCoupon');if(!code){$('couponMessage').textContent='কুপন কোড লিখুন।';return}if(!db){$('couponMessage').textContent='সার্ভারের সাথে সংযোগ নেই।';return}if(btn)btn.disabled=true;$('couponMessage').textContent='কুপন যাচাই হচ্ছে...';try{const {data,error}=await db.rpc('get_coupon_discount',{p_coupon_code:code});if(error){$('couponMessage').textContent='কুপন যাচাই করা যায়নি: '+error.message;return}if(data==null){$('couponMessage').textContent='কুপনটি ভুল, বন্ধ অথবা ব্যবহারের সীমা শেষ।';appliedCoupon={code:'',discount:0};renderCouponSummary();return}const subtotal=checkoutItems().reduce((n,x)=>n+Number(x.price||0)*Number(x.qty||0),0);appliedCoupon={code,discount:Number(data)};$('couponMessage').textContent='সফল! '+money(Math.min(Number(data),subtotal))+' ছাড় প্রযোজ্য হয়েছে।';renderCouponSummary()}finally{if(btn)btn.disabled=false}}
 async function checkout(e) {
   e.preventDefault();
+  if (IS_LIVE_PREVIEW) {
+    $("checkoutMessage").textContent = "এটি Live Preview। এখানে বাস্তব অর্ডার বা পেমেন্ট করা যাবে না।";
+    toast("Preview Mode: অর্ডার বন্ধ আছে।");
+    return;
+  }
 
   const itemsToCheckout = checkoutItems();
   if (!itemsToCheckout.length) {
