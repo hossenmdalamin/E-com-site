@@ -342,3 +342,97 @@ body[data-pm-theme="true"] .detail-cart,
 body[data-pm-theme="true"] .btn-outline,
 body[data-pm-theme="true"] .detail-share-actions a,
 body[data-pm-theme="true"] .detail-share-actions button { background: var(--pm-secondary) !important; color: var(--pm-secondary-text) !important; border-color: var(--line) !important; }
+
+/* Impeccable polish pass (2026-12): role mapping wins over legacy neon !important.
+   Primary = buy/add/track actions. Action = header/search/cart/catalogue chrome.
+   Success (order) and Secondary (view cart/outline) keep their own rules above. */
+body[data-pm-theme="true"] .btn-red,
+body[data-pm-theme="true"] .add-btn,
+body[data-pm-theme="true"] .detail-add,
+body[data-pm-theme="true"] .track-card button,
+body[data-pm-theme="true"] .bike-selector-admin-save {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pm-primary) 88%, #ffffff), var(--pm-primary)) !important;
+  color: var(--pm-primary-text) !important;
+  border-color: var(--pm-primary) !important;
+  box-shadow: var(--pm-button-shadow) !important;
+  text-shadow: none;
+}
+body[data-pm-theme="true"] .btn-red:hover,
+body[data-pm-theme="true"] .add-btn:hover,
+body[data-pm-theme="true"] .detail-add:hover:not(:disabled),
+body[data-pm-theme="true"] .track-card button:hover {
+  background: var(--pm-primary-hover) !important;
+  border-color: var(--pm-primary-hover) !important;
+}
+body[data-pm-theme="true"] .search-wrap button,
+body[data-pm-theme="true"] .cart-open,
+body[data-pm-theme="true"] .wishlist-toggle,
+body[data-pm-theme="true"] .bike-selector-open,
+body[data-pm-theme="true"] .pm-category-open,
+body[data-pm-theme="true"] .category-accordion-trigger {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--pm-action) 92%, #ffffff), var(--pm-action)) !important;
+  color: var(--pm-action-text) !important;
+  border-color: color-mix(in srgb, var(--pm-action) 78%, #ffffff) !important;
+  text-shadow: none;
+}
+body[data-pm-theme="true"] .wishlist-toggle[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--pm-action) 18%, var(--surface)) !important;
+  color: var(--pm-action) !important;
+  border-color: var(--pm-action) !important;
+}
+body[data-pm-theme="true"] .pm-theme-switcher button[aria-pressed="true"] {
+  background: var(--pm-primary) !important;
+  border-color: var(--pm-primary) !important;
+  color: var(--pm-primary-text) !important;
+}
+body[data-pm-theme="true"] .category-tile.active {
+  background: color-mix(in srgb, var(--pm-primary) 14%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--pm-primary) 55%, var(--line)) !important;
+  color: var(--white) !important;
+}
+body[data-pm-theme="true"] .btn-red:disabled,
+body[data-pm-theme="true"] .add-btn:disabled,
+body[data-pm-theme="true"] .search-wrap button:disabled,
+body[data-pm-theme="true"] .cart-open:disabled,
+body[data-pm-theme="true"] button:disabled {
+  background: var(--pm-disabled) !important;
+  color: var(--pm-primary-text) !important;
+  border-color: var(--line) !important;
+  opacity: .65;
+}
+body[data-pm-theme="true"] :focus-visible {
+  outline: 2px solid var(--pm-accent) !important;
+  outline-offset: 3px;
+}
+body[data-pm-theme="true"] .product-card:hover,
+body[data-pm-theme="true"] .category-tile:hover {
+  border-color: color-mix(in srgb, var(--pm-primary) 45%, var(--line));
+}
+body[data-pm-theme="true"] .pm-mobile-bottom-nav [data-mobile-nav].active {
+  color: var(--pm-action);
+}
+body[data-pm-theme="true"] .pm-mobile-bottom-nav small b {
+  background: var(--white);
+  color: var(--bg);
+}
+body[data-pm-theme="true"] #cartCount {
+  background: var(--white);
+  color: var(--bg);
+}
+body[data-pm-theme="true"] .link {
+  color: var(--pm-accent);
+}
+body[data-pm-theme="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):focus,
+body[data-pm-theme="true"] textarea:focus,
+body[data-pm-theme="true"] select:focus {
+  border-color: var(--pm-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pm-accent) 22%, transparent);
+  outline: none;
+}
+body[data-pm-theme="true"] ::selection {
+  background: color-mix(in srgb, var(--pm-primary) 55%, transparent);
+  color: var(--white);
+}
+body[data-pm-theme="true"] {
+  scrollbar-color: color-mix(in srgb, var(--pm-primary) 55%, var(--line)) var(--bg);
+}
