@@ -245,3 +245,12 @@
 @media(prefers-reduced-motion:reduce){
   .theme-center .theme-individual-preview-stage,.theme-center #themeButtonPreviewButton{transition:none}
 }
+
+
+/* Standalone Theme Studio: compact top actions, no sticky bottom publish bar. */
+.theme-page-shell{min-width:0}
+.theme-center .theme-center-head{align-items:center}
+.theme-center .theme-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.theme-center .theme-top-actions button{min-height:32px;padding:6px 10px;font-size:11px;line-height:1.2;white-space:nowrap}
+.theme-center .theme-top-actions #themePublish{font-weight:700}
+@media(max-width:620px){.theme-center .theme-top-actions{width:100%;justify-content:flex-start}.theme-center .theme-center-head{align-items:flex-start}}
