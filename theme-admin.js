@@ -14,7 +14,8 @@
       dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",success:"#168a5a",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",headerBg:"#121720",stock:"#8ee2aa",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
       light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",success:"#148455",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",headerBg:"#ffffff",stock:"#137547",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
     },
-    buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch",gradient:true,glow:18},\n    buttonStyles:{},
+    buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch",gradient:true,glow:18},
+    buttonStyles:{},
     cards:{radius:14,imageRadius:10,shadow:true,border:true,borderWidth:1,sectionGap:66},
     motion:{enabled:true,speed:1,heroGlow:18},
     typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1,headingScale:1,bodyScale:1,buttonScale:1,smallScale:1,headingTracking:0,lineHeight:1.5}
@@ -219,7 +220,8 @@
     document.querySelectorAll("[data-preview-layout]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.previewLayout===draft.buttons.layout)));
     document.querySelectorAll("[data-preview-align]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.previewAlign===draft.buttons.align)));
     document.querySelectorAll("[data-preview-swatch]").forEach(el=>{const k=el.dataset.previewSwatch;if(colors[k])el.style.backgroundColor=colors[k];});
-    syncPreviewHighlight();\n    updateIndividualButtonPreview();
+    syncPreviewHighlight();
+    updateIndividualButtonPreview();
   }
   function markCustom(){draft.id="custom";draft.name="Custom Theme";renderPresets()}
   function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
