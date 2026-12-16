@@ -216,8 +216,8 @@
     if(index<0||index>=history.length)return;
     historyIndex=index;const state=JSON.parse(history[index]);draft=normalizeTheme(state.theme||state);if(state.defaultMode)config.defaultMode=state.defaultMode;renderControls();renderColorPicker();renderPresets();renderButtonDesigner();updatePreview();updateHistoryButtons();
   }
-  function updatePreview(){
-    syncLivePreviewDraft();
+  function updatePreview(skipLiveDraftSync=false){
+    if(!skipLiveDraftSync)syncLivePreviewDraft();
     const canvas=$("themePreviewCanvas");if(!canvas)return;
     const requested=$("themePreviewMode").value;
     let mode=requested;
@@ -858,6 +858,25 @@
       try{await persistConfig("Publish ব্যর্থ হওয়ায় আগের প্রকাশিত Theme ফিরিয়ে রাখা হয়েছে।")}catch(_){}
       setStatus("Publish হয়নি: "+(error.message||String(error)),"error");
     }
+  });
+  window.addEventListener("storage",event=>{
+    if(event.key!==LIVE_PREVIEW_DRAFT_KEY||!event.newValue||!adminUserId)return;
+    try{
+      const incoming=JSON.parse(event.newValue);
+      if(incoming?.userId!==adminUserId||!incoming.theme||typeof incoming.theme!=="object")return;
+      const nextMode=["light","dark","system"].includes(incoming.defaultMode)?incoming.defaultMode:config.defaultMode;
+      const nextTheme=normalizeTheme(incoming.theme);
+      if(JSON.stringify({theme:nextTheme,defaultMode:nextMode})===snapshot())return;
+      recordHistory();
+      draft=nextTheme;
+      config.defaultMode=nextMode;
+      history.push(snapshot());
+      if(history.length>60)history.shift();
+      historyIndex=history.length-1;
+      renderControls();renderColorPicker();renderPresets();renderButtonDesigner();
+      updatePreview(true);updateHistoryButtons();
+      setStatus("Live Preview Editor থেকে Draft পরিবর্তন Sync হয়েছে। Save Draft বা Publish করতে পারেন।","success");
+    }catch(error){console.warn("Live Preview draft sync could not be applied:",error)}
   });
   setThemePageScope("home-page");
   if(db){
