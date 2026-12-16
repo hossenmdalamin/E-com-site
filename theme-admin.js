@@ -609,6 +609,7 @@
     if(meta.global){
       const savedAdvanced=(()=>{try{return localStorage.getItem("pm_theme_center_mode")==="advanced"}catch(_){return false}})();
       $("themeAdvancedWrap").hidden=!savedAdvanced;
+      $("themeEasyPanel").hidden=savedAdvanced;
       if(tabBar)tabBar.hidden=!savedAdvanced;
       const selected=document.querySelector('[data-theme-tab][aria-pressed="true"]')?.dataset.themeTab||"text";
       document.querySelectorAll("[data-theme-panel]").forEach(panel=>panel.hidden=panel.dataset.themePanel!==selected);
@@ -705,6 +706,10 @@
   function setThemeMode(mode){
     const adv=mode==="advanced";
     const wrap=$("themeAdvancedWrap"); if(wrap) wrap.hidden=!adv;
+    if(activeThemeScope==="global"){
+      $("themeEasyPanel").hidden=adv;
+      const tabs=document.querySelector(".theme-editor-tabs");if(tabs)tabs.hidden=!adv;
+    }
     document.querySelectorAll("[data-theme-mode]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.themeMode==="advanced")===adv)));
     try{localStorage.setItem("pm_theme_center_mode",adv?"advanced":"easy")}catch(_){}
   }
