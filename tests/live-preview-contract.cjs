@@ -89,6 +89,7 @@ assert.equal(JSON.parse(storage.getItem("pm_cart"))[0].id, "real-item", "Preview
 
 assert.ok(app.includes("if (IS_LIVE_PREVIEW)"));
 assert.ok(app.includes('if(IS_LIVE_PREVIEW){toast("Live Preview-তে Admin Portal খোলা যাবে না।");return}'), "Preview must not open the real Admin Portal");
+assert.ok(app.includes("if(IS_LIVE_PREVIEW){bikeSelectorAdmin=false;button.hidden=true;return}"), "Preview must not expose the real bike/model admin tools");
 assert.ok(app.includes("বাস্তব অর্ডার বা পেমেন্ট করা যাবে না"));
 assert.ok(productJs.includes("pm_live_preview_cart"));
 assert.ok(productJs.includes("বাস্তব অর্ডার বন্ধ আছে"));
