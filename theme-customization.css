@@ -445,7 +445,7 @@ body[data-pm-theme="true"] .section { padding-block: var(--pm-section-gap, 66px)
 
 
 /* Individual Button Designer overrides. Applied only to explicitly opted-in targets. */
-body[data-pm-theme="true"] [data-pm-button-theme] {
+body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme] {
   min-height: var(--pm-i-height, var(--pm-button-height, 44px)) !important;
   padding: var(--pm-i-padding-y, 10px) var(--pm-i-padding-x, 18px) !important;
   border-width: var(--pm-i-border-width, 1px) !important;
@@ -465,27 +465,27 @@ body[data-pm-theme="true"] [data-pm-button-theme] {
     transform var(--pm-motion-speed, .22s) ease !important;
 }
 
-body[data-pm-theme="true"] [data-pm-button-theme]:hover:not(:disabled) {
+body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme]:hover:not(:disabled) {
   background: var(--pm-i-hover-bg, var(--pm-i-bg)) !important;
   background-image: none !important;
   border-color: var(--pm-i-hover-border, var(--pm-i-border)) !important;
   color: var(--pm-i-hover-text, var(--pm-i-text)) !important;
 }
 
-body[data-pm-theme="true"] [data-pm-button-theme]:active:not(:disabled) {
+body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme]:active:not(:disabled) {
   background: var(--pm-i-active-bg, var(--pm-i-hover-bg, var(--pm-i-bg))) !important;
   background-image: none !important;
   border-color: var(--pm-i-active-border, var(--pm-i-border)) !important;
   color: var(--pm-i-active-text, var(--pm-i-text)) !important;
 }
 
-body[data-pm-theme="true"] [data-pm-button-theme]:focus-visible {
+body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme]:focus-visible {
   outline: 3px solid var(--pm-i-focus, var(--pm-accent)) !important;
   outline-offset: 3px !important;
 }
 
-body[data-pm-theme="true"] [data-pm-button-theme]:disabled,
-body[data-pm-theme="true"] [data-pm-button-theme][aria-disabled="true"] {
+body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme]:disabled,
+body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme][aria-disabled="true"] {
   background: var(--pm-i-disabled-bg, var(--pm-disabled)) !important;
   background-image: none !important;
   border-color: var(--pm-i-disabled-border, var(--pm-disabled)) !important;
@@ -496,7 +496,7 @@ body[data-pm-theme="true"] [data-pm-button-theme][aria-disabled="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body[data-pm-theme="true"] [data-pm-button-theme] {
+  body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme] {
     transition: none !important;
   }
 }
