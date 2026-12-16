@@ -32,6 +32,10 @@ on:
       - "sw.js"
       - "track.html"
       - "track.js"
+      - "live-preview.html"
+      - "live-preview.js"
+      - "live-preview.css"
+      - "tests/live-preview-contract.cjs"
       - "tests/i18n-contract.cjs"
       - "functions/**"
       - "worker.js"
@@ -105,6 +109,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check live-preview.js
           node --check product.js
           node --check product-seo.js
           node --check admin.js
@@ -123,6 +128,8 @@ jobs:
           node --input-type=module --check < functions/api/resolve-tiktok.js
       - name: Run theme customization contract checks
         run: node tests/theme-settings-contract.cjs
+      - name: Run Theme Studio and Live Preview contract checks
+        run: node tests/live-preview-contract.cjs
       - name: Run bilingual language engine contract checks
         run: node tests/i18n-contract.cjs
       - name: Run shared image optimizer contract checks
