@@ -8,10 +8,26 @@
     {id:"page",label:"Page Background",selector:"body",kind:"color",path:["colors","background"],group:"Global"},
     {id:"header",label:"Store Header",selector:".site-header",kind:"color",path:["colors","headerBg"],group:"Header"},
     {id:"surface",label:"Product Card",selector:".product-card",kind:"color",path:["colors","surface"],group:"Product Card"},
-    {id:"primary",label:"Primary Button",selector:".product-card .product-details-link, .detail-actions .detail-add, #checkoutOpen",kind:"button",role:"primary",group:"Buttons"},
-    {id:"action",label:"Header / Navigation Button",selector:"#searchBtn, #bikeSelectorOpen, #wishlistToggle, #cartOpen, .pm-category-open",kind:"button",role:"actionButton",group:"Buttons"},
-    {id:"success",label:"Order / Success Button",selector:".detail-actions .detail-order, #whatsappOrderButton",kind:"button",role:"success",group:"Buttons"},
-    {id:"secondary",label:"Secondary Button",selector:".product-card .compare-toggle, .product-card .wishlist-heart, .detail-actions .detail-cart",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"product-card-details",label:"Product Card · View Details",selector:".product-card .product-details-link",kind:"button",role:"primary",group:"Buttons"},
+    {id:"product-card-compare",label:"Product Card · Compare",selector:".product-card .compare-toggle",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"product-card-wishlist",label:"Product Card · Wishlist",selector:".product-card .wishlist-heart",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"product-detail-add",label:"Product Details · Add to Cart",selector:".detail-actions .detail-add",kind:"button",role:"primary",group:"Buttons"},
+    {id:"product-detail-order",label:"Product Details · Order Now",selector:".detail-actions .detail-order",kind:"button",role:"success",group:"Buttons"},
+    {id:"product-detail-cart",label:"Product Details · View Cart",selector:".detail-actions .detail-cart",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"header-search",label:"Header · Search",selector:"#searchBtn",kind:"button",role:"actionButton",group:"Buttons"},
+    {id:"header-bike-selector",label:"Header · Bike Selector",selector:"#bikeSelectorOpen",kind:"button",role:"actionButton",group:"Buttons"},
+    {id:"header-wishlist",label:"Header · Wishlist",selector:"#wishlistToggle",kind:"button",role:"actionButton",group:"Buttons"},
+    {id:"header-cart",label:"Header · Cart",selector:"#cartOpen",kind:"button",role:"actionButton",group:"Buttons"},
+    {id:"category-open",label:"Category · Open",selector:".pm-category-open",kind:"button",role:"actionButton",group:"Buttons"},
+    {id:"cart-checkout",label:"Cart · Checkout",selector:"#checkoutOpen",kind:"button",role:"primary",group:"Buttons"},
+    {id:"mobile-home",label:"Mobile Navigation · Home",selector:"#mobileHomeOpen",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"mobile-categories",label:"Mobile Navigation · Categories",selector:"#mobileCatalogueOpen",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"mobile-search",label:"Mobile Navigation · Products",selector:"#mobileSearchOpen",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"mobile-cart",label:"Mobile Navigation · Cart",selector:"#mobileCartOpen",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"mobile-account",label:"Mobile Navigation · Account",selector:"#mobileAccountOpen",kind:"button",role:"secondary",group:"Buttons"},
+    {id:"whatsapp-order",label:"Order · WhatsApp",selector:"#whatsappOrderButton",kind:"button",role:"success",group:"Buttons"},
+    {id:"restock-submit",label:"Restock · Notify Me",selector:".pm-restock-form button[type='submit']",kind:"button",role:"success",group:"Buttons"},
+    {id:"track-order-submit",label:"Order Tracking · Track Order",selector:"#trackForm button[type=submit]",kind:"button",role:"primary",group:"Buttons"},
     {id:"heading",label:"Page Heading",selector:"h1, h2, .section-title",kind:"color",path:["colors","text"],group:"Typography"},
     {id:"category",label:"Category / Search Area",selector:"#categories, .category-section, .search-results",kind:"color",path:["colors","surface2"],group:"Sections"}
   ];
@@ -70,7 +86,7 @@
     commit();
   }
   function findDescriptor(element){
-    return descriptors.find(item=>{try{return element.matches(item.selector)||element.closest(item.selector)}catch(_){return false}});
+    return descriptors.find(item=>item.id!=="page"&&(()=>{try{return element.matches(item.selector)||element.closest(item.selector)}catch(_){return false}})());
   }
   function clearHighlight(){document.querySelectorAll(".pm-editor-selected").forEach(el=>el.classList.remove("pm-editor-selected"))}
   function selectElement(element,descriptor){
@@ -88,6 +104,7 @@
     empty.hidden=true;controls.hidden=false;title.textContent=selected.label;desc.textContent=selected.group+" • "+(selected.kind==="button"?"শুধু নির্বাচিত বাটনের Style":"নির্বাচিত Section-এর Color");
     picker.value=currentColor();
     radiusWrap.hidden=!(selected.kind==="button"||selected.id==="surface");
+    if(fontWrap){fontWrap.hidden=selected.id!=="heading";$("pmEditorFont").value=theme.typography.headingFont||"Rajdhani";}
     radius.value=selected.kind==="button"?ensureButtonStyle(selected).radius:(selected.id==="surface"?theme.cards.radius:theme.buttons.radius);
     $("pmEditorModeSelect").value=mode;
   }
@@ -99,21 +116,21 @@
       '<div class="pm-editor-device"><button type="button" data-pm-device="desktop" aria-pressed="true">Desktop</button><button type="button" data-pm-device="mobile" aria-pressed="false">Mobile</button></div>'+
       '<div class="pm-editor-history"><button type="button" id="pmEditorUndo" disabled>↶ Undo</button><button type="button" id="pmEditorRedo" disabled>↷ Redo</button><span id="pmEditorState">Draft changes</span></div>'+
       '<section class="pm-editor-section"><label for="pmEditorModeSelect">Theme Mode</label><select id="pmEditorModeSelect"><option value="dark">Dark</option><option value="light">Light</option></select></section>'+
-      '<section class="pm-editor-section" id="pmEditorSettingsSection" hidden><label for="pmEditorSectionSelect">Settings Section</label><select id="pmEditorSectionSelect"><option value="page">Global · Page Background</option><option value="header">Header</option><option value="surface">Product Card</option><option value="primary">Primary Button</option><option value="action">Header / Navigation Button</option><option value="success">Order / Success Button</option><option value="secondary">Secondary Button</option><option value="heading">Typography · Text</option><option value="category">Category & Search</option></select></section>'+
-      '<section class="pm-editor-section"><h3 id="pmEditorSelectionTitle">কোনো Element নির্বাচন করা হয়নি</h3><p id="pmEditorSelectionDesc">Visual Mode-এ ওয়েবসাইটের কোনো অংশে ক্লিক করুন, অথবা Settings Mode থেকে Section নির্বাচন করুন।</p><p id="pmEditorEmpty">এডিট করার জন্য একটি Element নির্বাচন করুন।</p><div id="pmEditorControls" hidden><label for="pmEditorColor">Color</label><div class="pm-editor-color-row"><input id="pmEditorColor" type="color" value="#ed394b"><code id="pmEditorColorValue">#ed394b</code></div><div id="pmEditorRadiusWrap"><label for="pmEditorRadius">Corner Radius <output id="pmEditorRadiusValue">10 px</output></label><input id="pmEditorRadius" type="range" min="0" max="32" value="10"></div></div></section>'+
+      '<section class="pm-editor-section" id="pmEditorSettingsSection" hidden><label for="pmEditorSectionSelect">Settings Section</label><select id="pmEditorSectionSelect">'+descriptors.map(d=>'<option value="'+d.id+'">'+d.label+'</option>').join('')+'</select></section>'+
+      '<section class="pm-editor-section"><h3 id="pmEditorSelectionTitle">কোনো Element নির্বাচন করা হয়নি</h3><p id="pmEditorSelectionDesc">Visual Mode-এ ওয়েবসাইটের কোনো অংশে ক্লিক করুন, অথবা Settings Mode থেকে Section নির্বাচন করুন।</p><p id="pmEditorEmpty">এডিট করার জন্য একটি Element নির্বাচন করুন।</p><div id="pmEditorControls" hidden><label for="pmEditorColor">Color</label><div class="pm-editor-color-row"><input id="pmEditorColor" type="color" value="#ed394b"><code id="pmEditorColorValue">#ed394b</code></div><div id="pmEditorRadiusWrap"><label for="pmEditorRadius">Corner Radius <output id="pmEditorRadiusValue">10 px</output></label><input id="pmEditorRadius" type="range" min="0" max="32" value="10"></div><div id="pmEditorFontWrap" hidden><label for="pmEditorFont">Heading Font</label><select id="pmEditorFont"><option>Rajdhani</option><option>Hind Siliguri</option><option>Arial</option><option>system-ui</option><option>Georgia</option></select></div></div></section>'+
       '<div class="pm-editor-footer"><button type="button" id="pmEditorApply">Apply Changes</button><button type="button" id="pmEditorSave">Save Draft</button><a href="./admin.html">Theme Studio ↗</a><small id="pmEditorMessage" role="status">পরিবর্তনগুলো এখন শুধু এই Preview-তে আছে।</small></div>';
     document.body.appendChild(panel);
     panel.addEventListener("click",event=>{const modeButton=event.target.closest("[data-pm-editor-mode]");if(modeButton){activeMode=modeButton.dataset.pmEditorMode;document.body.dataset.pmEditorMode=activeMode;renderControls()}});
     panel.addEventListener("click",event=>{const deviceButton=event.target.closest("[data-pm-device]");if(!deviceButton)return;device=deviceButton.dataset.pmDevice;document.body.dataset.pmEditorDevice=device;panel.querySelectorAll("[data-pm-device]").forEach(b=>b.setAttribute("aria-pressed",String(b===deviceButton)))});
     $("pmEditorClose").addEventListener("click",()=>{panel.hidden=true;document.body.classList.remove("pm-editor-open");clearHighlight()});
     $("pmEditorUndo").addEventListener("click",()=>restore(historyIndex-1));$("pmEditorRedo").addEventListener("click",()=>restore(historyIndex+1));
-    $("pmEditorModeSelect").addEventListener("change",event=>{mode=event.target.value;commit()});
+    $("pmEditorModeSelect").addEventListener("change",event=>{mode=event.target.value;commit();pushHistory()});
     $("pmEditorSectionSelect").addEventListener("change",event=>{const d=descriptors.find(x=>x.id===event.target.value);if(d)selectElement(null,d)});
-    $("pmEditorColor").addEventListener("input",event=>{pushHistory();changeColor(event.target.value);$("pmEditorColorValue").textContent=event.target.value.toUpperCase()});
-    $("pmEditorRadius").addEventListener("input",event=>{pushHistory();applyRadius(event.target.value);$("pmEditorRadiusValue").textContent=event.target.value+" px"});
+    $("pmEditorColor").addEventListener("input",event=>{changeColor(event.target.value);$("pmEditorColorValue").textContent=event.target.value.toUpperCase();pushHistory()});
+    $("pmEditorRadius").addEventListener("input",event=>{applyRadius(event.target.value);$("pmEditorRadiusValue").textContent=event.target.value+" px";pushHistory()});
     $("pmEditorApply").addEventListener("click",()=>{$("pmEditorMessage").textContent="পরিবর্তন Preview-তে প্রয়োগ হয়েছে।"});
     $("pmEditorSave").addEventListener("click",async()=>{const button=$("pmEditorSave");button.disabled=true;$("pmEditorMessage").textContent="Draft সংরক্ষণ হচ্ছে...";try{await api.saveDraft();$("pmEditorMessage").textContent="Draft Theme সফলভাবে সংরক্ষণ হয়েছে। Publish না করা পর্যন্ত Customer Website বদলাবে না।"}catch(error){$("pmEditorMessage").textContent="Draft সংরক্ষণ হয়নি: "+(error.message||String(error))}finally{button.disabled=false}});
-    $("pmEditorColor").addEventListener("change",pushHistory);$("pmEditorRadius").addEventListener("change",pushHistory);
+    $("pmEditorFont").addEventListener("change",event=>{theme.typography.headingFont=event.target.value;commit();pushHistory()});
     panel.querySelectorAll("[data-pm-editor-mode]").forEach(b=>b.addEventListener("click",()=>{const isSettings=b.dataset.pmEditorMode==="settings";$("pmEditorSettingsSection").hidden=!isSettings;if(isSettings){const d=selected||descriptors[0];$("pmEditorSectionSelect").value=d.id;selectElement(null,d)}}));
     document.body.classList.add("pm-editor-open");
   }
