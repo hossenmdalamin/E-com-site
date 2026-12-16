@@ -254,3 +254,19 @@
 .theme-center .theme-top-actions button{min-height:32px;padding:6px 10px;font-size:11px;line-height:1.2;white-space:nowrap}
 .theme-center .theme-top-actions #themePublish{font-weight:700}
 @media(max-width:620px){.theme-center .theme-top-actions{width:100%;justify-content:flex-start}.theme-center .theme-center-head{align-items:flex-start}}
+
+/* Theme Studio: page-based settings navigation. */
+.theme-center .theme-open-live-preview{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:11px;font-weight:700}
+.theme-center .theme-open-live-preview:hover{border-color:var(--pm-primary,var(--red));color:var(--white)}
+.theme-page-scope-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 10px;margin:12px 0 2px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.theme-page-scope-nav button{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.theme-page-scope-nav button span{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--panel);font:700 9px Rajdhani}
+.theme-page-scope-nav button[aria-pressed="true"]{background:var(--pm-primary,var(--red));border-color:var(--pm-primary,var(--red));color:#fff}
+.theme-page-scope-nav button[aria-pressed="true"] span{background:#ffffff25;color:#fff}
+.theme-scope-intro{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.theme-scope-intro .eyebrow{margin:0 0 4px;color:var(--pm-primary,var(--red));font-size:10px;font-weight:800;letter-spacing:1px}
+.theme-scope-intro h4{margin:0 0 4px;font-size:17px}
+.theme-scope-intro .theme-help{margin:0;max-width:900px}
+.theme-product-layout-panel{margin-bottom:14px}
+.theme-product-layout-panel .theme-layout-row{margin:8px 0 0}
+@media(max-width:620px){.theme-page-scope-nav{margin-inline:-3px}.theme-page-scope-nav button{min-height:38px;padding:7px 10px}}

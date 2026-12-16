@@ -221,6 +221,7 @@
   }
 
   let publishedConfig = defaultConfig();
+  let previewTheme = null;
   let activeMode = "dark";
   let mediaQuery = null;
 
@@ -402,20 +403,22 @@
   }
 
   function applyPublished() {
-    applyTheme(publishedConfig.publishedTheme, getPreferredMode());
-    applyButtonLayout(publishedConfig.publishedTheme);
+    const activeTheme = previewTheme || publishedConfig.publishedTheme;
+    applyTheme(activeTheme, getPreferredMode());
+    applyButtonLayout(activeTheme);
     observeButtonLayout();
   }
 
   function setCustomerMode(mode, options = {}) {
     const value = mode === "system" ? "system" : (mode === "light" ? "light" : "dark");
-    if (options.persist !== false) {
+    if (options.persist !== false && !window.PM_LIVE_PREVIEW) {
       try {
         localStorage.setItem(MODE_KEY, value);
       } catch (_) {}
     }
-    applyTheme(publishedConfig.publishedTheme, value === "system" ? "system" : value);
-    applyButtonLayout(publishedConfig.publishedTheme);
+    const activeTheme = previewTheme || publishedConfig.publishedTheme;
+    applyTheme(activeTheme, value === "system" ? "system" : value);
+    applyButtonLayout(activeTheme);
   }
 
   function installPublishedConfig(config) {
@@ -465,8 +468,13 @@
     setCustomerMode,
     getCurrentMode: () => activeMode,
     getPublishedConfig: () => clone(publishedConfig),
-    applyPreviewTheme: (theme, mode) => applyTheme(theme, mode)
+    applyPreviewTheme: (theme, mode) => {
+      previewTheme = normalizeTheme(theme);
+      const selectedMode = ["light", "dark", "system"].includes(mode) ? mode : getPreferredMode();
+      applyTheme(previewTheme, selectedMode);
+      applyButtonLayout(previewTheme);
+    }
   };
 
-  loadPublished();
+  window.PMThemeStore.ready = loadPublished();
 })();

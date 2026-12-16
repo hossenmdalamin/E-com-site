@@ -38,6 +38,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // Draft previews are authenticated and must never be placed in the PWA cache.
+  if (url.pathname === "/live-preview" || url.pathname === "/live-preview.html" || url.searchParams.get("pm_preview") === "1") return;
   // API responses may contain dynamic or order-related data; never cache them
   // in the offline app shell.
   if (url.pathname.startsWith("/api/")) return;

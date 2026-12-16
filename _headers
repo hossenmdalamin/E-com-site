@@ -11,3 +11,8 @@
 /api/*
   Cache-Control: no-store
   X-Content-Type-Options: nosniff
+
+/live-preview
+  Cache-Control: no-store
+/live-preview.html
+  Cache-Control: no-store
