@@ -457,7 +457,7 @@ body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme] {
   color: var(--pm-i-text, var(--pm-primary-text)) !important;
   font-size: var(--pm-i-font-size, 14px) !important;
   font-weight: var(--pm-i-font-weight, 700) !important;
-  box-shadow: var(--pm-button-shadow, none) !important;
+  box-shadow: var(--pm-i-shadow, var(--pm-button-shadow, none)) !important;
   transition: background-color var(--pm-motion-speed, .22s) ease,
     background-image var(--pm-motion-speed, .22s) ease,
     border-color var(--pm-motion-speed, .22s) ease,
@@ -477,6 +477,13 @@ body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme]:active:n
   background-image: none !important;
   border-color: var(--pm-i-active-border, var(--pm-i-border)) !important;
   color: var(--pm-i-active-text, var(--pm-i-text)) !important;
+}
+
+body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme]:is([aria-busy="true"],[data-loading="true"],.is-loading) {
+  background: var(--pm-i-loading-bg, var(--pm-i-bg)) !important;
+  background-image: none !important;
+  border-color: var(--pm-i-loading-border, var(--pm-i-border)) !important;
+  color: var(--pm-i-loading-text, var(--pm-i-text)) !important;
 }
 
 body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme]:focus-visible {
