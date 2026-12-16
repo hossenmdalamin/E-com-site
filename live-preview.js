@@ -124,16 +124,16 @@
   }
   function writeLivePreviewDraft(message="Draft পরিবর্তন Theme Studio-তে Sync হয়েছে।") {
     try {
+      window.PMThemeStore.applyPreviewTheme(activeDraftTheme,activeDefaultMode);
+      renderEditorFields();
       localStorage.setItem(DRAFT_KEY,JSON.stringify({
         version:1,userId:authorizedUserId,theme:cloneJson(activeDraftTheme),
         defaultMode:activeDefaultMode,updatedAt:Date.now()
       }));
-      window.PMThemeStore.applyPreviewTheme(activeDraftTheme,activeDefaultMode);
-      renderEditorFields();
       setEditorStatus(message,"success");
       return true;
     } catch(error) {
-      setEditorStatus("Draft Sync হয়নি: "+(error?.message||String(error)),"error");
+      setEditorStatus("Draft Preview-তে প্রয়োগ হয়েছে, তবে অন্য Tab-এ Sync হয়নি: "+(error?.message||String(error)),"error");
       return false;
     }
   }
@@ -354,6 +354,7 @@
   }
   function refreshVisualEditorFromStorage() {
     if(!activeDraftTheme||EMBED_MODE)return;
+    if(snapshotEditorTheme()!==editorHistory[editorHistoryIndex])pushEditorHistory();
     renderEditorFields();
   }
 
