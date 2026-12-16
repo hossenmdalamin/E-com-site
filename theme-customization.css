@@ -3,9 +3,33 @@ body[data-pm-theme="true"] {
   background: var(--bg);
   color: var(--white);
   font-family: var(--pm-font-body, "Hind Siliguri", sans-serif);
-  font-size: calc(16px * var(--pm-font-scale, 1));
+  font-size: calc(16px * var(--pm-font-scale, 1) * var(--pm-body-scale, 1));
   transition: background-color var(--pm-motion-speed, .22s) ease, color var(--pm-motion-speed, .22s) ease;
 }
+
+body[data-pm-theme="true"] p,
+body[data-pm-theme="true"] li,
+body[data-pm-theme="true"] label,
+body[data-pm-theme="true"] input,
+body[data-pm-theme="true"] select,
+body[data-pm-theme="true"] textarea,
+body[data-pm-theme="true"] .muted,
+body[data-pm-theme="true"] .product-info p,
+body[data-pm-theme="true"] .detail-description {
+  font-size: calc(1em * var(--pm-body-scale, 1));
+}
+
+body[data-pm-theme="true"] small,
+body[data-pm-theme="true"] .eyebrow,
+body[data-pm-theme="true"] .hero-kicker,
+body[data-pm-theme="true"] .product-meta small,
+body[data-pm-theme="true"] .track-result small {
+  font-size: calc(0.82em * var(--pm-small-scale, 1));
+}
+
+body[data-pm-theme="true"] h1 { font-size: calc(clamp(2rem, 5vw, 4.2rem) * var(--pm-heading-scale, 1)); }
+body[data-pm-theme="true"] h2 { font-size: calc(clamp(1.45rem, 3vw, 2.2rem) * var(--pm-heading-scale, 1)); }
+body[data-pm-theme="true"] h3 { font-size: calc(clamp(1.1rem, 2.2vw, 1.5rem) * var(--pm-heading-scale, 1)); }
 
 body[data-pm-theme="true"] .site-header,
 body[data-pm-theme="true"] .product-card,
@@ -121,9 +145,16 @@ body[data-pm-theme="true"] .btn,
 body[data-pm-theme="true"] .btn-red,
 body[data-pm-theme="true"] .detail-order,
 body[data-pm-theme="true"] .detail-add,
+body[data-pm-theme="true"] .detail-cart,
+body[data-pm-theme="true"] .add-btn,
 body[data-pm-theme="true"] .product-bottom button,
-body[data-pm-theme="true"] .track-card button {
+body[data-pm-theme="true"] .track-card button,
+body[data-pm-theme="true"] .cart-open,
+body[data-pm-theme="true"] .wishlist-toggle,
+body[data-pm-theme="true"] .bike-selector-open {
   min-height: var(--pm-button-height);
+  padding: var(--pm-button-padding-y, 10px) var(--pm-button-padding-x, 18px);
+  font-size: calc(1em * var(--pm-button-font-scale, 1));
   border-radius: var(--pm-button-radius);
 }
 
@@ -298,3 +329,16 @@ body[data-pm-theme="true"] .detail-share-button {
   border-radius: var(--pm-button-radius);
   border-width: var(--pm-button-border-width);
 }
+
+/* Button group layout controls (admin theme center) */
+body[data-pm-theme="true"] .detail-actions { gap: var(--pm-button-gap, 10px) !important; align-items: var(--pm-button-align, stretch); }
+body[data-pm-theme="true"] .detail-actions[data-layout="column"] { grid-template-columns: 1fr !important; }
+body[data-pm-theme="true"] .detail-actions[data-layout="row"] { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; }
+body[data-pm-theme="true"] .detail-actions[data-align="flex-start"] > * { justify-self: start; width: auto; }
+body[data-pm-theme="true"] .detail-actions[data-align="center"] > * { justify-self: center; width: auto; }
+body[data-pm-theme="true"] .detail-actions[data-align="flex-end"] > * { justify-self: end; width: auto; }
+body[data-pm-theme="true"] .detail-order { background: var(--pm-success, #168a5a) !important; color: var(--pm-success-text, #fff) !important; border-color: var(--pm-success, #168a5a) !important; }
+body[data-pm-theme="true"] .detail-cart,
+body[data-pm-theme="true"] .btn-outline,
+body[data-pm-theme="true"] .detail-share-actions a,
+body[data-pm-theme="true"] .detail-share-actions button { background: var(--pm-secondary) !important; color: var(--pm-secondary-text) !important; border-color: var(--line) !important; }

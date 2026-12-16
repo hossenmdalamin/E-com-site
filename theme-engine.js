@@ -10,20 +10,22 @@
       dark: {
         primary: "#ed394b", primaryHover: "#c92338", primaryPressed: "#991d2d", primaryText: "#ffffff",
         secondary: "#202733", secondaryText: "#f4f6fa", accent: "#ff6878",
+        success: "#168a5a", successText: "#ffffff",
         background: "#090b0f", surface: "#121720", surface2: "#1a222d",
         text: "#f4f6fa", muted: "#9ba7b6", border: "#2a3441", disabled: "#687384"
       },
       light: {
         primary: "#d92338", primaryHover: "#b71d30", primaryPressed: "#8f1728", primaryText: "#ffffff",
         secondary: "#e8edf3", secondaryText: "#17202b", accent: "#c92338",
+        success: "#148455", successText: "#ffffff",
         background: "#f3f5f8", surface: "#ffffff", surface2: "#edf1f5",
         text: "#17202b", muted: "#687384", border: "#dce2e9", disabled: "#a6afba"
       }
     },
-    buttons: { radius: 10, height: 44, shadow: true, borderWidth: 1 },
+    buttons: { radius: 10, height: 44, shadow: true, borderWidth: 1, paddingX: 18, paddingY: 10, textScale: 1, gap: 10, layout: "row", align: "stretch" },
     cards: { radius: 14, imageRadius: 10, shadow: true, border: true },
     motion: { enabled: true, speed: 1 },
-    typography: { bodyFont: "Hind Siliguri", headingFont: "Rajdhani", scale: 1 }
+    typography: { bodyFont: "Hind Siliguri", headingFont: "Rajdhani", scale: 1, headingScale: 1, bodyScale: 1, buttonScale: 1, smallScale: 1 }
   };
 
   const PRESETS = [
@@ -49,12 +51,21 @@
       for (const key of Object.keys(safe.colors[mode])) {
         if (isHex(colors[key])) safe.colors[mode][key] = colors[key].toLowerCase();
       }
+      // back-compat for new keys
+      if (isHex(colors.success)) safe.colors[mode].success = colors.success.toLowerCase();
+      if (isHex(colors.successText)) safe.colors[mode].successText = colors.successText.toLowerCase();
     }
     const buttons = candidate.buttons || {};
     safe.buttons.radius = clamp(buttons.radius ?? safe.buttons.radius, 0, 28);
-    safe.buttons.height = clamp(buttons.height ?? safe.buttons.height, 32, 64);
+    safe.buttons.height = clamp(buttons.height ?? safe.buttons.height, 32, 72);
     safe.buttons.shadow = buttons.shadow !== false;
     safe.buttons.borderWidth = clamp(buttons.borderWidth ?? safe.buttons.borderWidth, 0, 4);
+    safe.buttons.paddingX = clamp(buttons.paddingX ?? safe.buttons.paddingX, 6, 36);
+    safe.buttons.paddingY = clamp(buttons.paddingY ?? safe.buttons.paddingY, 4, 24);
+    safe.buttons.textScale = clamp(buttons.textScale ?? safe.buttons.textScale, 0.8, 1.4);
+    safe.buttons.gap = clamp(buttons.gap ?? safe.buttons.gap, 0, 28);
+    safe.buttons.layout = ["row","column"].includes(buttons.layout) ? buttons.layout : safe.buttons.layout;
+    safe.buttons.align = ["flex-start","center","flex-end","stretch"].includes(buttons.align) ? buttons.align : safe.buttons.align;
     const cards = candidate.cards || {};
     safe.cards.radius = clamp(cards.radius ?? safe.cards.radius, 0, 28);
     safe.cards.imageRadius = clamp(cards.imageRadius ?? safe.cards.imageRadius, 0, 24);
@@ -67,7 +78,11 @@
     const fonts = ["Hind Siliguri", "Rajdhani", "Arial", "system-ui", "Georgia"];
     safe.typography.bodyFont = fonts.includes(typography.bodyFont) ? typography.bodyFont : safe.typography.bodyFont;
     safe.typography.headingFont = fonts.includes(typography.headingFont) ? typography.headingFont : safe.typography.headingFont;
-    safe.typography.scale = clamp(typography.scale ?? safe.typography.scale, 0.85, 1.2);
+    safe.typography.scale = clamp(typography.scale ?? safe.typography.scale, 0.85, 1.3);
+    safe.typography.headingScale = clamp(typography.headingScale ?? safe.typography.headingScale, 0.8, 1.6);
+    safe.typography.bodyScale = clamp(typography.bodyScale ?? safe.typography.bodyScale, 0.8, 1.5);
+    safe.typography.buttonScale = clamp(typography.buttonScale ?? safe.typography.buttonScale, 0.8, 1.5);
+    safe.typography.smallScale = clamp(typography.smallScale ?? safe.typography.smallScale, 0.8, 1.5);
     return safe;
   }
 
@@ -159,15 +174,26 @@
       "--pm-secondary": colors.secondary,
       "--pm-secondary-text": colors.secondaryText,
       "--pm-accent": colors.accent,
+      "--pm-success": colors.success || "#168a5a",
+      "--pm-success-text": colors.successText || "#ffffff",
       "--pm-disabled": colors.disabled,
       "--pm-button-radius": theme.buttons.radius + "px",
       "--pm-button-height": theme.buttons.height + "px",
       "--pm-button-border-width": theme.buttons.borderWidth + "px",
+      "--pm-button-padding-x": theme.buttons.paddingX + "px",
+      "--pm-button-padding-y": theme.buttons.paddingY + "px",
+      "--pm-button-font-scale": String(theme.buttons.textScale || 1),
+      "--pm-button-gap": theme.buttons.gap + "px",
+      "--pm-button-layout": theme.buttons.layout || "row",
+      "--pm-button-align": theme.buttons.align || "stretch",
       "--pm-card-radius": theme.cards.radius + "px",
       "--pm-card-image-radius": theme.cards.imageRadius + "px",
       "--pm-font-body": '"' + theme.typography.bodyFont + '", sans-serif',
       "--pm-font-heading": '"' + theme.typography.headingFont + '", sans-serif',
       "--pm-font-scale": String(theme.typography.scale),
+      "--pm-heading-scale": String(theme.typography.headingScale || 1),
+      "--pm-body-scale": String(theme.typography.bodyScale || 1),
+      "--pm-small-scale": String(theme.typography.smallScale || 1),
       "--pm-motion-speed": String(0.22 * theme.motion.speed) + "s",
       "--pm-button-shadow": theme.buttons.shadow ? "0 7px 22px color-mix(in srgb, " + colors.primary + " 18%, transparent)" : "none",
       "--pm-card-shadow": theme.cards.shadow ? "0 14px 32px rgba(0,0,0,.14)" : "none",
@@ -181,8 +207,29 @@
     activeMode = effectiveMode;
   }
 
+  function applyButtonLayout(theme){
+    try {
+      document.querySelectorAll('.detail-actions').forEach(el => {
+        el.dataset.layout = (theme && theme.buttons && theme.buttons.layout) || 'row';
+        el.dataset.align = (theme && theme.buttons && theme.buttons.align) || 'stretch';
+      });
+    } catch (_) {}
+  }
+
+  function observeButtonLayout(){
+    if (window.__pmThemeLayoutObserver) return;
+    const run = () => applyButtonLayout((publishedConfig && publishedConfig.publishedTheme) || DEFAULT_THEME);
+    run();
+    if (!document.body || !window.MutationObserver) return;
+    const obs = new MutationObserver(() => run());
+    obs.observe(document.body, { childList: true, subtree: true });
+    window.__pmThemeLayoutObserver = obs;
+  }
+
   function applyPublished() {
     applyTheme(publishedConfig.publishedTheme, getPreferredMode());
+    applyButtonLayout(publishedConfig.publishedTheme);
+    observeButtonLayout();
   }
 
   function setCustomerMode(mode, options = {}) {
@@ -193,6 +240,7 @@
       } catch (_) {}
     }
     applyTheme(publishedConfig.publishedTheme, value === "system" ? "system" : value);
+    applyButtonLayout(publishedConfig.publishedTheme);
   }
 
   function installPublishedConfig(config) {

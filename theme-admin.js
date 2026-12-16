@@ -11,13 +11,13 @@
   const DEFAULT_THEME = {
     id: "racing-red", name: "Racing Red",
     colors: {
-      dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
-      light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
+      dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",success:"#168a5a",successText:"#ffffff",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
+      light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",success:"#148455",successText:"#ffffff",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
     },
-    buttons:{radius:10,height:44,shadow:true,borderWidth:1},
+    buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch"},
     cards:{radius:14,imageRadius:10,shadow:true,border:true},
     motion:{enabled:true,speed:1},
-    typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1}
+    typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1,headingScale:1,bodyScale:1,buttonScale:1,smallScale:1}
   };
   const PRESETS = [
     {id:"racing-red",name:"Racing Red",primary:"#ed394b",darkBg:"#090b0f",darkSurface:"#121720",lightBg:"#f3f5f8",lightSurface:"#ffffff"},
@@ -27,9 +27,9 @@
     {id:"graphite-green",name:"Graphite Green",primary:"#16846a",darkBg:"#09110f",darkSurface:"#12211d",lightBg:"#f0f7f4",lightSurface:"#ffffff"}
   ];
   const COLOR_KEYS = [
-    ["primary","Primary Button"],["primaryHover","Button Hover"],["primaryPressed","Button Pressed"],["primaryText","Button Text"],
-    ["secondary","Secondary Button"],["secondaryText","Secondary Text"],["accent","Accent"],["background","Page Background"],
-    ["surface","Card / Surface"],["surface2","Secondary Surface"],["text","Main Text"],["muted","Muted Text"],["border","Border"],["disabled","Disabled"]
+    ["primary","Primary Button (মূল বাটন)"],["primaryHover","Button Hover"],["primaryPressed","Button Pressed"],["primaryText","Button Text (বাটনের লেখা)"],
+    ["secondary","Secondary Button (দ্বিতীয় বাটন)"],["secondaryText","Secondary Text"],["success","Order/Success Button (সবুজ বাটন)"],["successText","Success Button Text"],["accent","Accent"],["background","Page Background"],
+    ["surface","Card / Surface"],["surface2","Secondary Surface"],["text","Main Text (সব লেখা)"],["muted","Muted/Small Text"],["border","Border"],["disabled","Disabled"]
   ];
   const clone = value => JSON.parse(JSON.stringify(value));
   const clamp = (n,min,max) => Math.min(max,Math.max(min,Number(n)||0));
@@ -44,11 +44,11 @@
       if(colors&&typeof colors==="object")Object.keys(theme.colors[mode]).forEach(key=>{if(isHex(colors[key]))theme.colors[mode][key]=colors[key].toLowerCase()});
     });
     const b=candidate.buttons||{},c=candidate.cards||{},m=candidate.motion||{},t=candidate.typography||{};
-    theme.buttons={radius:clamp(b.radius??10,0,28),height:clamp(b.height??44,32,64),shadow:b.shadow!==false,borderWidth:clamp(b.borderWidth??1,0,4)};
+    theme.buttons={radius:clamp(b.radius??10,0,28),height:clamp(b.height??44,32,72),shadow:b.shadow!==false,borderWidth:clamp(b.borderWidth??1,0,4),paddingX:clamp(b.paddingX??18,6,36),paddingY:clamp(b.paddingY??10,4,24),textScale:clamp(b.textScale??1,.8,1.4),gap:clamp(b.gap??10,0,28),layout:["row","column"].includes(b.layout)?b.layout:"row",align:["flex-start","center","flex-end","stretch"].includes(b.align)?b.align:"stretch"};
     theme.cards={radius:clamp(c.radius??14,0,28),imageRadius:clamp(c.imageRadius??10,0,24),shadow:c.shadow!==false,border:c.border!==false};
     theme.motion={enabled:m.enabled!==false,speed:clamp(m.speed??1,.5,2)};
     const fonts=["Hind Siliguri","Rajdhani","Arial","system-ui","Georgia"];
-    theme.typography={bodyFont:fonts.includes(t.bodyFont)?t.bodyFont:"Hind Siliguri",headingFont:fonts.includes(t.headingFont)?t.headingFont:"Rajdhani",scale:clamp(t.scale??1,.85,1.2)};
+    theme.typography={bodyFont:fonts.includes(t.bodyFont)?t.bodyFont:"Hind Siliguri",headingFont:fonts.includes(t.headingFont)?t.headingFont:"Rajdhani",scale:clamp(t.scale??1,.85,1.3),headingScale:clamp(t.headingScale??1,.8,1.6),bodyScale:clamp(t.bodyScale??1,.8,1.5),buttonScale:clamp(t.buttonScale??1,.8,1.5),smallScale:clamp(t.smallScale??1,.8,1.5)};
     return theme;
   };
   const defaultConfig=()=>({version:1,defaultMode:"dark",publishedTheme:clone(DEFAULT_THEME),draftTheme:clone(DEFAULT_THEME),savedThemes:[],backups:[]});
@@ -100,11 +100,18 @@
       "--preview-primary":colors.primary,"--preview-primary-hover":colors.primaryHover,"--preview-primary-pressed":colors.primaryPressed,
       "--preview-primary-text":colors.primaryText,"--preview-secondary":colors.secondary,
       "--preview-secondary-text":colors.secondaryText,"--preview-accent":colors.accent,
+      "--preview-success":colors.success||"#168a5a","--preview-success-text":colors.successText||"#ffffff",
       "--preview-button-radius":draft.buttons.radius+"px","--preview-button-height":draft.buttons.height+"px","--preview-button-border-width":draft.buttons.borderWidth+"px",
+      "--preview-button-padding-x":(draft.buttons.paddingX||18)+"px","--preview-button-padding-y":(draft.buttons.paddingY||10)+"px",
+      "--preview-button-font-scale":String(draft.buttons.textScale||1),"--preview-button-gap":(draft.buttons.gap||10)+"px",
       "--preview-card-radius":draft.cards.radius+"px","--preview-image-radius":draft.cards.imageRadius+"px",
       "--preview-font-body":'"'+draft.typography.bodyFont+'", sans-serif',
       "--preview-font-heading":'"'+draft.typography.headingFont+'", sans-serif',
       "--preview-font-scale":String(draft.typography.scale),
+      "--preview-heading-scale":String(draft.typography.headingScale||1),
+      "--preview-body-scale":String(draft.typography.bodyScale||1),
+      "--preview-button-text-scale":String(draft.typography.buttonScale||1),
+      "--preview-small-scale":String(draft.typography.smallScale||1),
       "--preview-button-shadow":draft.buttons.shadow?"0 5px 14px rgba(0,0,0,.18)":"none",
       "--preview-card-shadow":draft.cards.shadow?"0 8px 20px rgba(0,0,0,.15)":"none",
       "--preview-card-border":draft.cards.border?"1px solid "+colors.border:"1px solid transparent",
@@ -113,6 +120,10 @@
     Object.entries(vars).forEach(([key,value])=>canvas.style.setProperty(key,value));
     canvas.dataset.mode=mode;canvas.dataset.motion=draft.motion.enabled?"on":"off";
     canvas.style.colorScheme=mode;
+    const action=$("themePreviewActions");
+    if(action){action.dataset.layout=draft.buttons.layout||"row";action.dataset.align=draft.buttons.align||"stretch";}
+    document.querySelectorAll("[data-preview-layout]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.previewLayout===draft.buttons.layout)));
+    document.querySelectorAll("[data-preview-align]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.previewAlign===draft.buttons.align)));
   }
   function markCustom(){draft.id="custom";draft.name="Custom Theme";renderPresets()}
   function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
@@ -161,7 +172,7 @@
     markCustom();activePalette()[targetKey()]=hex.toLowerCase();
     const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v;
     if(record)recordHistory();
-    renderColorPicker();updatePreview();
+    renderColorPicker();renderControls();updatePreview();
   }
   function renderColorSelection(){
     const key=targetKey(),selected=COLOR_KEYS.find(item=>item[0]===key),hex=currentHex();
@@ -211,18 +222,36 @@
     markCustom();activePalette()[targetKey()]=hsvToHex(hue,saturation,value).toLowerCase();renderColorPicker();updatePreview();
   }
   function renderControls(){
+    const setVal=(id,val)=>{const el=$(id); if(el) el.value=String(val);};
+    const setChk=(id,val)=>{const el=$(id); if(el) el.checked=!!val;};
+    const setTxt=(id,val)=>{const el=$(id); if(el) el.textContent=val;};
     $("themeDefaultMode").value=config.defaultMode;
-    $("themeButtonRadius").value=draft.buttons.radius;$("themeButtonRadiusValue").textContent=draft.buttons.radius+" px";
-    $("themeButtonHeight").value=draft.buttons.height;$("themeButtonHeightValue").textContent=draft.buttons.height+" px";
-    $("themeButtonBorder").value=draft.buttons.borderWidth;$("themeButtonBorderValue").textContent=draft.buttons.borderWidth+" px";
-    $("themeButtonShadow").checked=draft.buttons.shadow;
-    $("themeCardRadius").value=draft.cards.radius;$("themeCardRadiusValue").textContent=draft.cards.radius+" px";
-    $("themeCardImageRadius").value=draft.cards.imageRadius;$("themeCardImageRadiusValue").textContent=draft.cards.imageRadius+" px";
-    $("themeCardShadow").checked=draft.cards.shadow;$("themeCardBorder").checked=draft.cards.border;
-    $("themeBodyFont").value=draft.typography.bodyFont;$("themeHeadingFont").value=draft.typography.headingFont;
-    $("themeFontScale").value=Math.round(draft.typography.scale*100);$("themeFontScaleValue").textContent=Math.round(draft.typography.scale*100)+"%";
-    $("themeMotionEnabled").checked=draft.motion.enabled;
-    $("themeMotionSpeed").value=Math.round(draft.motion.speed*100);$("themeMotionSpeedValue").textContent=draft.motion.speed.toFixed(2)+"×";
+    setVal("themeButtonRadius",draft.buttons.radius); setTxt("themeButtonRadiusValue",draft.buttons.radius+" px");
+    setVal("themeButtonHeight",draft.buttons.height); setTxt("themeButtonHeightValue",draft.buttons.height+" px"); setTxt("themeButtonHeightValue2",draft.buttons.height+" px"); setVal("themeButtonHeightMirror",draft.buttons.height);
+    setVal("themeButtonBorder",draft.buttons.borderWidth); setTxt("themeButtonBorderValue",draft.buttons.borderWidth+" px");
+    setChk("themeButtonShadow",draft.buttons.shadow);
+    setVal("themeButtonPaddingX",draft.buttons.paddingX??18); setTxt("themeButtonPaddingXValue",(draft.buttons.paddingX??18)+" px");
+    setVal("themeButtonPaddingY",draft.buttons.paddingY??10); setTxt("themeButtonPaddingYValue",(draft.buttons.paddingY??10)+" px");
+    setVal("themeButtonGap",draft.buttons.gap??10); setTxt("themeButtonGapValue",(draft.buttons.gap??10)+" px");
+    setVal("themeCardRadius",draft.cards.radius); setTxt("themeCardRadiusValue",draft.cards.radius+" px");
+    setVal("themeCardImageRadius",draft.cards.imageRadius); setTxt("themeCardImageRadiusValue",draft.cards.imageRadius+" px");
+    setChk("themeCardShadow",draft.cards.shadow); setChk("themeCardBorder",draft.cards.border);
+    setVal("themeBodyFont",draft.typography.bodyFont); setVal("themeHeadingFont",draft.typography.headingFont);
+    const gs=Math.round((draft.typography.scale||1)*100);
+    setVal("themeFontScale",gs); setTxt("themeFontScaleValue",gs+"%"); setVal("themeFontScaleMirror",gs); setTxt("themeFontScaleValue2",gs+"%");
+    setVal("themeHeadingScale",Math.round((draft.typography.headingScale||1)*100)); setTxt("themeHeadingScaleValue",Math.round((draft.typography.headingScale||1)*100)+"%");
+    setVal("themeBodyScale",Math.round((draft.typography.bodyScale||1)*100)); setTxt("themeBodyScaleValue",Math.round((draft.typography.bodyScale||1)*100)+"%");
+    setVal("themeButtonTextScale",Math.round((draft.typography.buttonScale||1)*100)); setTxt("themeButtonTextScaleValue",Math.round((draft.typography.buttonScale||1)*100)+"%");
+    setVal("themeSmallScale",Math.round((draft.typography.smallScale||1)*100)); setTxt("themeSmallScaleValue",Math.round((draft.typography.smallScale||1)*100)+"%");
+    setChk("themeMotionEnabled",draft.motion.enabled);
+    setVal("themeMotionSpeed",Math.round(draft.motion.speed*100)); setTxt("themeMotionSpeedValue",(draft.motion.speed).toFixed(2)+"×");
+    const qp=$("themeQuickPrimaryColor"); const qh=$("themeQuickPrimaryHex");
+    const pmode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";
+    const pcol=(draft.colors[pmode]&&draft.colors[pmode].primary)||draft.colors.dark.primary;
+    if(qp) qp.value=pcol; if(qh) qh.textContent=pcol.toUpperCase();
+    // sync layout/align buttons
+    document.querySelectorAll('[data-preview-layout]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewLayout===draft.buttons.layout)));
+    document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewAlign===draft.buttons.align)));
     renderSavedThemes();renderBackups();
   }
   function renderPresets(){
@@ -335,15 +364,28 @@
     document.querySelectorAll("[data-theme-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===button)));
     document.querySelectorAll("[data-theme-panel]").forEach(x=>x.hidden=x.dataset.themePanel!==button.dataset.themeTab);
   }));
-  const bindRange=(id,update)=>$(id).addEventListener("input",event=>{markCustom();update(Number(event.target.value));renderControls();updatePreview();queueHistory()});
+  const bindRange=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("input",event=>{markCustom();update(Number(event.target.value));renderControls();updatePreview();queueHistory()});};
   bindRange("themeButtonRadius",v=>draft.buttons.radius=v);
   bindRange("themeButtonHeight",v=>draft.buttons.height=v);
+  const bhm=$("themeButtonHeightMirror"); if(bhm) bhm.addEventListener("input",e=>{markCustom();draft.buttons.height=+e.target.value;renderControls();updatePreview();queueHistory();});
+  const fsm=$("themeFontScaleMirror"); if(fsm) fsm.addEventListener("input",e=>{markCustom();draft.typography.scale=+e.target.value/100;renderControls();updatePreview();queueHistory();});
   bindRange("themeButtonBorder",v=>draft.buttons.borderWidth=v);
+  bindRange("themeButtonPaddingX",v=>draft.buttons.paddingX=v);
+  bindRange("themeButtonPaddingY",v=>draft.buttons.paddingY=v);
+  bindRange("themeButtonGap",v=>draft.buttons.gap=v);
   bindRange("themeCardRadius",v=>draft.cards.radius=v);
   bindRange("themeCardImageRadius",v=>draft.cards.imageRadius=v);
   bindRange("themeFontScale",v=>draft.typography.scale=v/100);
+  bindRange("themeHeadingScale",v=>draft.typography.headingScale=v/100);
+  bindRange("themeBodyScale",v=>draft.typography.bodyScale=v/100);
+  bindRange("themeButtonTextScale",v=>draft.typography.buttonScale=v/100);
+  bindRange("themeSmallScale",v=>draft.typography.smallScale=v/100);
   bindRange("themeMotionSpeed",v=>draft.motion.speed=v/100);
-  const bindCheck=(id,update)=>$(id).addEventListener("change",event=>{recordHistory();markCustom();update(event.target.checked);renderControls();updatePreview()});
+  document.querySelectorAll('[data-preview-layout]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.layout=btn.dataset.previewLayout;renderControls();updatePreview();}));
+  document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.align=btn.dataset.previewAlign;renderControls();updatePreview();}));
+  const qp=$("themeQuickPrimaryColor"); if(qp) qp.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].primary=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
+  const qpick=$("themeQuickPrimaryPick"); if(qpick) qpick.addEventListener('click',()=>{const t=$("themeColorTarget"); if(t) t.value='primary'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const bindCheck=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("change",event=>{recordHistory();markCustom();update(event.target.checked);renderControls();updatePreview()});};
   bindCheck("themeButtonShadow",v=>draft.buttons.shadow=v);
   bindCheck("themeCardShadow",v=>draft.cards.shadow=v);
   bindCheck("themeCardBorder",v=>draft.cards.border=v);
@@ -390,7 +432,7 @@
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="parts-market-theme-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);
     setStatus("বর্তমান Draft Theme JSON হিসেবে Export হয়েছে।","success");
   });
-  $("themeImportTrigger").addEventListener("click",()=>$("themeImportFile").click());
+  const _imp=$("themeImportTrigger")||$("themeImport"); if(_imp) _imp.addEventListener("click",()=>$("themeImportFile").click());
   $("themeImportFile").addEventListener("change",async event=>{
     const file=event.target.files&&event.target.files[0];if(!file)return;
     try{
