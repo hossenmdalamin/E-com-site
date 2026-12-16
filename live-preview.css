@@ -16,3 +16,47 @@ html.pm-live-preview-pending body>*:not(#pmLivePreviewGate){visibility:hidden!im
 body[data-pm-theme="true"] #pmLivePreviewBanner{background:#24132b;color:#fff}
 @media(max-width:560px){#pmLivePreviewBanner{align-items:flex-start;flex-direction:column;gap:4px}#pmLivePreviewBanner>span{gap:7px}}
 @media(prefers-reduced-motion:reduce){#pmLivePreviewBanner *{transition:none!important;animation:none!important}}
+
+/* Private Live Preview visual editor */
+#pmLiveEditorPanel[hidden],#pmLiveEditorReopen[hidden],#pmLiveMobilePreview[hidden]{display:none!important}
+#pmLiveEditorPanel{position:fixed;z-index:2147481000;top:76px;right:16px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 92px);overflow:auto;overscroll-behavior:contain;padding:14px;border:1px solid #465264;border-radius:16px;background:#101720;color:#f5f7fa;box-shadow:0 22px 65px #0009;font:13px/1.5 "Hind Siliguri",sans-serif}
+.pm-live-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #303b4a}
+.pm-live-editor-head>div{display:grid;gap:1px}
+.pm-live-editor-head b{font-size:16px}
+.pm-live-editor-head small{color:#aeb9c7;font-size:11px}
+.pm-live-editor-head button{width:32px;height:32px;border:1px solid #465264;border-radius:8px;background:#1e2a38;color:#fff;font-size:20px;line-height:1}
+.pm-live-editor-mode,.pm-live-editor-device,.pm-live-editor-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.pm-live-editor-mode button,.pm-live-editor-device button,.pm-live-editor-actions button,#pmLiveEditorPanel .pm-live-editor-reset-all{min-height:36px;padding:7px 9px;border:1px solid #394657;border-radius:8px;background:#1b2633;color:#dfe6ef;font:600 12px "Hind Siliguri",sans-serif}
+.pm-live-editor-mode button[aria-pressed="true"],.pm-live-editor-device button[aria-pressed="true"]{border-color:#f05b69;background:#54202a;color:#fff}
+.pm-live-editor-hint{margin:12px 0;color:#c2cbd7;font-size:12px}
+.pm-live-editor-target-label,.pm-live-editor-fields label{display:grid;gap:5px;color:#cbd4df;font-size:11px;font-weight:600}
+#pmLiveEditorTarget,.pm-live-editor-fields select{width:100%;min-height:38px;padding:7px 9px;border:1px solid #3c4859;border-radius:8px;background:#17212d;color:#f5f7fa;font:13px "Hind Siliguri",sans-serif}
+.pm-live-editor-selected{display:grid;gap:1px;margin:11px 0;padding:10px;border:1px solid #344253;border-radius:9px;background:#151f2a}
+.pm-live-editor-selected b{font-size:13px;color:#fff}
+.pm-live-editor-selected small{color:#9faebe;font-size:10px}
+.pm-live-editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}
+.pm-live-editor-fields input[type=color]{width:100%;height:35px;padding:3px;border:1px solid #455366;border-radius:7px;background:#1b2633}
+.pm-live-editor-fields input[type=range]{width:100%;accent-color:#ee5967}
+.pm-live-editor-fields output{color:#f28a93;font-weight:700}
+.pm-live-editor-actions{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:13px}
+.pm-live-editor-actions button{font-size:11px}
+.pm-live-editor-actions button:disabled{opacity:.38;cursor:not-allowed}
+#pmLiveEditorPanel .pm-live-editor-reset-all{width:100%;margin-top:8px;background:#25212a;color:#e1c6cb}
+.pm-live-editor-status{min-height:40px;margin-top:11px;padding:8px 9px;border-radius:8px;background:#18232e;color:#b7c6d5;font-size:11px}
+.pm-live-editor-status[data-state="success"]{color:#9de0b8}
+.pm-live-editor-status[data-state="error"]{color:#ff9ba4}
+#pmLiveEditorPanel .pm-live-editor-save{width:100%;min-height:42px;margin-top:10px;border:0;border-radius:9px;background:linear-gradient(120deg,#ed394b,#b81731);color:#fff;font:700 14px "Hind Siliguri",sans-serif}
+#pmLiveEditorPanel .pm-live-editor-save:disabled{opacity:.55}
+#pmLiveEditorReopen{position:fixed;z-index:2147481000;right:18px;bottom:18px;min-height:42px;padding:9px 15px;border:1px solid #e36a76;border-radius:10px;background:#24131a;color:#fff;box-shadow:0 8px 28px #0008;font:700 13px "Hind Siliguri",sans-serif}
+body.pm-live-visual-mode :is(.topline,.site-header,.search-wrap,.hero,.hero h1,.hero-description,main h2,.category-card,.category-item,.category-tile,.product-card,.product-card h3,.product-card .price,.product-card .product-price,.btn-red,.btn-outline,.detail-info h1,.product-detail h1,.detail-actions,#trackForm,#cartDrawer,footer){cursor:crosshair}
+body.pm-live-visual-mode [data-pm-visual-selected="true"]{outline:2px solid #f05b69!important;outline-offset:3px!important;position:relative}
+#pmLiveMobilePreview{position:fixed;z-index:2147480000;top:70px;left:50%;transform:translateX(-50%);width:min(410px,calc(100vw - 30px));height:min(820px,calc(100vh - 86px));padding:9px;border:2px solid #6c7685;border-radius:30px;background:#111820;box-shadow:0 24px 90px #000a}
+#pmLiveMobilePreview iframe{display:block;width:100%;height:100%;border:0;border-radius:20px;background:#fff;pointer-events:none}
+body.pm-live-mobile-preview-active>main,body.pm-live-mobile-preview-active>.topline,body.pm-live-mobile-preview-active>.site-header,body.pm-live-mobile-preview-active>#siteNewsTicker{filter:brightness(.35)}
+@media(max-width:600px){
+ #pmLiveEditorPanel{top:auto;right:8px;bottom:8px;left:8px;width:auto;max-height:min(66vh,620px);padding:12px}
+ #pmLiveEditorReopen{right:12px;bottom:12px}
+ #pmLiveMobilePreview{top:58px;height:calc(100vh - 72px);width:min(390px,calc(100vw - 24px))}
+ .pm-live-editor-fields{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){#pmLiveEditorPanel *,#pmLiveEditorReopen{transition:none!important;animation:none!important}}
