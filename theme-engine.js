@@ -11,6 +11,7 @@
         primary: "#ed394b", primaryHover: "#c92338", primaryPressed: "#991d2d", primaryText: "#ffffff",
         secondary: "#202733", secondaryText: "#f4f6fa", accent: "#ff6878",
         success: "#168a5a", successText: "#ffffff",
+        actionButton: "#c61fb1", actionButtonText: "#ffffff",
         background: "#090b0f", surface: "#121720", surface2: "#1a222d",
         text: "#f4f6fa", muted: "#9ba7b6", border: "#2a3441", disabled: "#687384"
       },
@@ -18,6 +19,7 @@
         primary: "#d92338", primaryHover: "#b71d30", primaryPressed: "#8f1728", primaryText: "#ffffff",
         secondary: "#e8edf3", secondaryText: "#17202b", accent: "#c92338",
         success: "#148455", successText: "#ffffff",
+        actionButton: "#c61fb1", actionButtonText: "#ffffff",
         background: "#f3f5f8", surface: "#ffffff", surface2: "#edf1f5",
         text: "#17202b", muted: "#687384", border: "#dce2e9", disabled: "#a6afba"
       }
@@ -54,6 +56,8 @@
       // back-compat for new keys
       if (isHex(colors.success)) safe.colors[mode].success = colors.success.toLowerCase();
       if (isHex(colors.successText)) safe.colors[mode].successText = colors.successText.toLowerCase();
+      if (isHex(colors.actionButton)) safe.colors[mode].actionButton = colors.actionButton.toLowerCase();
+      if (isHex(colors.actionButtonText)) safe.colors[mode].actionButtonText = colors.actionButtonText.toLowerCase();
     }
     const buttons = candidate.buttons || {};
     safe.buttons.radius = clamp(buttons.radius ?? safe.buttons.radius, 0, 28);
@@ -176,6 +180,8 @@
       "--pm-accent": colors.accent,
       "--pm-success": colors.success || "#168a5a",
       "--pm-success-text": colors.successText || "#ffffff",
+      "--pm-action": colors.actionButton || colors.primary,
+      "--pm-action-text": colors.actionButtonText || "#ffffff",
       "--pm-disabled": colors.disabled,
       "--pm-button-radius": theme.buttons.radius + "px",
       "--pm-button-height": theme.buttons.height + "px",
