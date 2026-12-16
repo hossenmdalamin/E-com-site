@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn-BD"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0d10"><title>PARTS MARKET | Admin</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://yxptguaexcanlmvomlny.supabase.co" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./admin.css?v=impeccable-polish-v1"><link rel="stylesheet" href="./theme-admin.css?v=advanced-theme-center-v3">
+<html lang="bn-BD"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0d10"><title>PARTS MARKET | Admin</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://yxptguaexcanlmvomlny.supabase.co" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./admin.css?v=impeccable-polish-v1"><link rel="stylesheet" href="./theme-admin.css?v=individual-button-studio-v1">
   <link rel="stylesheet" href="./language.css?v=strict-bilingual-v2"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./config-loader.js"></script>
   <script src="./i18n.js?v=bilingual-stable-v3"></script><script>window.pmTurnstileReady=function(){var host=document.getElementById("pmTurnstile");if(!host||!window.turnstile||host.dataset.widget)return;host.dataset.widget="1";window.pmTurnstileWidget=window.turnstile.render(host,{sitekey:"0x4AAAAAAGegY-q1ZykEj7_p",action:"admin_login",callback:function(token){window.pmCaptchaToken=token;}, "expired-callback":function(){window.pmCaptchaToken="";},"error-callback":function(){window.pmCaptchaToken="";}});};</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=pmTurnstileReady&render=explicit" async defer></script></head>
 <body><div id="adminLanguageHost" class="admin-language-host"></div><div id="loginScreen" class="login-screen"><form id="loginForm" class="login-card"><div class="logo">PM</div><p class="eyebrow">PARTS MARKET CONTROL</p><h1>Admin Portal</h1><p>স্টোর পরিচালনার জন্য লগইন করুন</p><label>ইমেইল<input name="email" type="email" required></label><label>পাসওয়ার্ড<input name="password" type="password" required></label><div id="pmTurnstile" class="pm-turnstile" aria-label="Bot verification"></div><button class="primary">লগইন করুন</button><section id="pmMfaPanel" class="pm-mfa-panel" hidden><h2 id="pmMfaTitle">দুই-ধাপ যাচাই</h2><p id="pmMfaHelp">যাচাই পদ্ধতি বেছে নিন।</p><div id="pmMfaChoices" class="pm-mfa-choices"><button id="pmMfaAuthenticator" class="primary" type="button">Authenticator App</button><button id="pmMfaEmail" class="primary" type="button">Gmail OTP</button><button id="pmMfaPhone" class="ghost" type="button" disabled>Phone OTP — SMS সেটআপ প্রয়োজন</button></div><img id="pmMfaQr" alt="Authenticator setup QR code" hidden><p id="pmMfaSecret" class="pm-mfa-secret" hidden></p><div id="pmMfaCodeWrap" hidden><label id="pmMfaCodeLabel" for="pmMfaCode">৬ সংখ্যার কোড</label><input id="pmMfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></div><button id="pmMfaVerify" class="primary" type="button" hidden>কোড যাচাই করুন</button><button id="pmMfaCancel" class="ghost" type="button">বাতিল / লগআউট</button></section><div id="loginMsg" class="message"></div><a href="./">← ওয়েবসাইটে ফিরে যান</a></form></div>
@@ -84,6 +84,7 @@
       <div class="theme-editor-tabs" role="tablist" aria-label="Theme customization sections">
         <button type="button" data-theme-tab="text" aria-pressed="true">লেখার সাইজ</button>
         <button type="button" data-theme-tab="buttons" aria-pressed="false">বাটন সেটিংস</button>
+        <button type="button" data-theme-tab="individual-buttons" aria-pressed="false">Individual Button Designer</button>
         <button type="button" data-theme-tab="colors" aria-pressed="false">রং (Colors)</button>
         <button type="button" data-theme-tab="cards" aria-pressed="false">কার্ড</button>
         <button type="button" data-theme-tab="motion" aria-pressed="false">অ্যানিমেশন</button>
@@ -123,7 +124,81 @@
           <label class="theme-check-row"><input id="themeButtonGradient" type="checkbox" checked> বাটনে গ্রেডিয়েন্ট রাখুন (বন্ধ করলে একরঙা বাটন হবে)</label>
           <label>বাটনের আলো/ছায়ার তীব্রতা (Glow) <span class="theme-value" id="themeButtonGlowValue"></span><input id="themeButtonGlow" type="range" min="0" max="40" value="18"></label>
           <p class="theme-help">Glow বেশি হলে বাটনের চারপাশে রঙিন ছায়া বেশি দেখাবে, কমালে সাদামাটা লাগবে।</p>
-          <p class="theme-help">বাটনের রং বদলাতে “রং (Colors)” ট্যাবে যান: Primary = প্রধান বাটন, Action = Search/Cart/Catalogue বাটন, Success = সবুজ অর্ডার বাটন, Secondary = কার্ট দেখুন/দ্বিতীয় বাটন।</p>
+          <p class="theme-help">Global Button Settings পুরো সাইটের ডিফল্ট। নিচে কোনো নির্দিষ্ট বাটন Customize Individually করলে শুধু সেই বাটনটি আলাদা রং ও স্টাইল পাবে।</p>
+        </section>
+
+        <section class="theme-subpanel theme-individual-button-panel" data-theme-panel="individual-buttons" hidden>
+          <h4>Individual Button Designer</h4>
+          <p class="theme-help">যে বাটনটি পরিবর্তন করতে চান সেটি খুঁজে নির্বাচন করুন। Customize চালু করলে শুধু নির্বাচিত বাটনের রং ও ডিজাইন বদলাবে।</p>
+          <div class="theme-button-library">
+            <div class="theme-button-library-tools">
+              <label>Button Group
+                <select id="themeButtonCategory">
+                  <option value="all">সব বাটন</option>
+                  <option value="Product Card">Product Card</option>
+                  <option value="Product Details">Product Details</option>
+                  <option value="Header">Header</option>
+                  <option value="Navigation">Navigation</option>
+                  <option value="Cart & Checkout">Cart & Checkout</option>
+                  <option value="Mobile Navigation">Mobile Navigation</option>
+                </select>
+              </label>
+              <label>বাটন খুঁজুন<input id="themeButtonSearch" type="search" placeholder="যেমন: Add to Cart"></label>
+            </div>
+            <div id="themeButtonTargetList" class="theme-button-target-list" aria-label="নির্বাচনযোগ্য বাটন"></div>
+          </div>
+          <div class="theme-button-editor">
+            <div class="theme-button-selection">
+              <div>
+                <b id="themeButtonTargetName">Product Card · View Details</b>
+                <p id="themeButtonTargetDescription" class="theme-help">প্রোডাক্ট কার্ডে বিস্তারিত দেখার লিংক</p>
+              </div>
+              <span id="themeButtonOverrideStatus" class="theme-button-status">Global Style</span>
+            </div>
+            <label class="theme-check-row theme-button-override-toggle">
+              <input id="themeButtonOverride" type="checkbox">
+              এই বাটনটি আলাদাভাবে Customize করব
+            </label>
+            <p class="theme-help">বন্ধ থাকলে বাটনটি Global Color ও Button Settings অনুসরণ করবে। চালু করলে নিচের সেটিংস শুধু এই বাটনে প্রযোজ্য হবে।</p>
+            <div id="themeButtonEditorControls" class="theme-button-controls" hidden>
+              <div class="theme-button-control-row">
+                <label>Color Mode<select id="themeButtonMode"><option value="dark">Dark Palette</option><option value="light">Light Palette</option></select></label>
+                <label>Interaction State<select id="themeButtonState"><option value="normal">Normal</option><option value="hover">Hover</option><option value="active">Active / Pressed</option><option value="focus">Keyboard Focus</option><option value="disabled">Disabled</option></select></label>
+              </div>
+              <div class="theme-button-control-row">
+                <label>Button Appearance<select id="themeButtonAppearance"><option value="solid">Solid</option><option value="outline">Outline</option><option value="ghost">Ghost</option><option value="gradient">Gradient</option></select></label>
+                <label>Font Weight<select id="themeButtonFontWeight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semi Bold</option><option value="700">Bold</option><option value="800">Extra Bold</option></select></label>
+              </div>
+              <div id="themeButtonStyleFields" class="theme-button-style-fields"></div>
+              <div class="theme-control-grid theme-button-size-grid">
+                <label>Corner Radius <span class="theme-value" id="themeButtonIndividualRadiusValue"></span><input id="themeButtonIndividualRadius" type="range" min="0" max="32" value="10"></label>
+                <label>Button Height <span class="theme-value" id="themeButtonIndividualHeightValue"></span><input id="themeButtonIndividualHeight" type="range" min="28" max="80" value="44"></label>
+                <label>Horizontal Padding <span class="theme-value" id="themeButtonIndividualPaddingXValue"></span><input id="themeButtonIndividualPaddingX" type="range" min="0" max="40" value="18"></label>
+                <label>Vertical Padding <span class="theme-value" id="themeButtonIndividualPaddingYValue"></span><input id="themeButtonIndividualPaddingY" type="range" min="4" max="32" value="10"></label>
+                <label>Font Size <span class="theme-value" id="themeButtonIndividualFontSizeValue"></span><input id="themeButtonIndividualFontSize" type="range" min="10" max="24" value="14"></label>
+              </div>
+              <div class="theme-button-editor-actions">
+                <button type="button" class="ghost" id="themeButtonReset">Use Global Style</button>
+              </div>
+            </div>
+            <div class="theme-individual-preview">
+              <div class="theme-individual-preview-head">
+                <b>Selected Button · Live Preview</b>
+                <span id="themeButtonPreviewState">Normal</span>
+              </div>
+              <div class="theme-individual-preview-stage" id="themeButtonPreviewStage">
+                <button type="button" id="themeButtonPreviewButton">View Details</button>
+              </div>
+              <p class="theme-preview-note">এই Preview-তে রং, Hover, Active, Focus, Disabled, Radius ও Size পরিবর্তন সঙ্গে সঙ্গে দেখা যাবে। এখানে ক্লিক করলে শুধু Preview State বদলাবে; কোনো অর্ডার বা সাইট অ্যাকশন চলবে না।</p>
+              <div class="theme-button-preview-states">
+                <button type="button" class="ghost" data-theme-button-preview-state="normal">Normal</button>
+                <button type="button" class="ghost" data-theme-button-preview-state="hover">Hover</button>
+                <button type="button" class="ghost" data-theme-button-preview-state="active">Active</button>
+                <button type="button" class="ghost" data-theme-button-preview-state="focus">Focus</button>
+                <button type="button" class="ghost" data-theme-button-preview-state="disabled">Disabled</button>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section class="theme-subpanel" data-theme-panel="colors" hidden>
@@ -188,8 +263,8 @@
   </div>
 
   <aside class="theme-subpanel theme-v2-preview" aria-label="Theme live preview">
-    <div class="theme-center-head"><h4>Live Preview — এমন দেখাবে</h4><label style="min-width:120px">Preview Mode<select id="themePreviewMode"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></div>
-    <div id="themePreviewCanvas" class="theme-preview-canvas" aria-live="polite" data-preview-target="background">
+    <div class="theme-center-head"><h4>Live Preview — এমন দেখাবে</h4><div class="theme-toolbar"><label style="min-width:120px">Preview Mode<select id="themePreviewMode"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label><label style="min-width:120px">Preview Device<select id="themePreviewDevice"><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="mobile">Mobile</option></select></label></div></div>
+    <div id="themePreviewCanvas" class="theme-preview-canvas" aria-live="polite" data-device="desktop" data-preview-target="background">
       <div class="theme-preview-topbar" data-preview-target="headerBg"><b>PARTS MARKET</b><span>LIVE PREVIEW</span></div>
       <div class="theme-preview-hero" data-preview-target="surface2"><p data-preview-target="accent">SPORTS BIKE ACCESSORIES</p><h3 data-preview-target="text">রাইড হবে আরও প্রিমিয়াম</h3><span data-preview-target="muted">এখানে সাধারণ লেখা কেমন দেখাবে সেটা দেখুন।</span><button type="button" class="theme-preview-primary theme-preview-buy" data-preview-target="primary">প্রধান বাটন</button></div>
       <div class="theme-preview-products">
@@ -228,4 +303,4 @@
 <div class="stats report-stats"><article><small>Product Views</small><b id="growthViews">০</b><span>পণ্যের বিস্তারিত পেজ দেখা</span></article><article><small>Added to Cart</small><b id="growthAdds">০</b><span>কার্টে যোগ করার ইভেন্ট</span></article><article><small>Cart Intent Rate</small><b id="growthRate">০%</b><span>Views-এর তুলনায় cart intent</span></article><article><small>Compare Actions</small><b id="growthCompares">০</b><span>তুলনা করার ইভেন্ট</span></article><article><small>Order Intents</small><b id="growthOrders">০</b><span>Order Now ক্লিক</span></article></div>
 <div class="panel"><div class="panel-head"><div><h3>পণ্যের পারফরম্যান্স</h3><p>কোন পণ্য বেশি দেখা হচ্ছে এবং কোনটি কার্টে যাচ্ছে</p></div></div><div id="growthProducts"><p class="muted">রিপোর্ট লোড হচ্ছে...</p></div></div>
 <div class="panel"><div class="panel-head"><div><h3>Back-in-Stock Requests</h3><p>স্টক আউট পণ্যের জন্য যোগাযোগের অনুরোধ। ক্রেতাকে WhatsApp/ফোনে যোগাযোগ করার পর স্ট্যাটাস আপডেট করুন।</p></div></div><div id="growthRestock"><p class="muted">অনুরোধ লোড হচ্ছে...</p></div></div>
-</section></main></div><div id="photoEditorModal" class="photo-editor-modal" hidden><div class="photo-editor-dialog"><div class="photo-editor-head"><b>🖼️ Photo Editor</b><button type="button" id="photoEditorClose" class="ghost">✕ বন্ধ</button></div><p id="photoEditorMessage" class="photo-editor-message">ছবি এডিট করুন</p><div id="photoEditorCropWrap" class="photo-editor-crop-wrap"><canvas id="photoEditorCropCanvas" aria-label="ছবি Crop নির্বাচন"></canvas></div><div id="photoEditorCanvasWrap" class="photo-editor-canvas-wrap" hidden><canvas id="photoEditorCanvas"></canvas></div><div id="photoEditorCropActions" class="photo-editor-actions"><button type="button" id="photoEditorRotateLeft" class="ghost">↶ Rotate</button><button type="button" id="photoEditorRotateRight" class="ghost">↷ Rotate</button><button type="button" id="photoEditorApplyCrop" class="primary">Crop Apply</button></div><div class="photo-editor-tools"><label>Brightness<input id="photoEditorBrightness" type="range" min="50" max="150" value="100"></label><label>Contrast<input id="photoEditorContrast" type="range" min="50" max="150" value="100"></label><div class="photo-editor-text-tools"><input id="photoEditorText" placeholder="ছবির ওপর লেখা লিখুন"><input id="photoEditorTextColor" type="color" value="#ffffff" aria-label="লেখার রং"><label>Size<input id="photoEditorTextSize" type="number" min="2" max="15" value="5"></label><label class="photo-editor-bold"><input id="photoEditorBold" type="checkbox" checked> Bold</label><button type="button" id="photoEditorAddText" class="ghost">＋ Text যোগ</button><button type="button" id="photoEditorDeleteText" class="ghost">নির্বাচিত Text মুছুন</button></div></div><div class="photo-editor-footer"><button type="button" id="photoEditorSave" class="primary" disabled>এডিট করা ছবি সেভ</button></div></div></div><div id="toast" class="toast"></div><script src="./image-optimizer.js?v=image-opt-v2"></script><script src="./product-media-cleanup.js?v=media-cleanup-v1"></script><script src="./admin.js?v=admin-theme-center-v2"></script><script src="./theme-admin.js?v=advanced-theme-center-v3"></script><script src="./admin-management.js?v=admin-resend-verification-v1"></script><script src="./growth-admin.js?v=20261204"></script></body></html>
+</section></main></div><div id="photoEditorModal" class="photo-editor-modal" hidden><div class="photo-editor-dialog"><div class="photo-editor-head"><b>🖼️ Photo Editor</b><button type="button" id="photoEditorClose" class="ghost">✕ বন্ধ</button></div><p id="photoEditorMessage" class="photo-editor-message">ছবি এডিট করুন</p><div id="photoEditorCropWrap" class="photo-editor-crop-wrap"><canvas id="photoEditorCropCanvas" aria-label="ছবি Crop নির্বাচন"></canvas></div><div id="photoEditorCanvasWrap" class="photo-editor-canvas-wrap" hidden><canvas id="photoEditorCanvas"></canvas></div><div id="photoEditorCropActions" class="photo-editor-actions"><button type="button" id="photoEditorRotateLeft" class="ghost">↶ Rotate</button><button type="button" id="photoEditorRotateRight" class="ghost">↷ Rotate</button><button type="button" id="photoEditorApplyCrop" class="primary">Crop Apply</button></div><div class="photo-editor-tools"><label>Brightness<input id="photoEditorBrightness" type="range" min="50" max="150" value="100"></label><label>Contrast<input id="photoEditorContrast" type="range" min="50" max="150" value="100"></label><div class="photo-editor-text-tools"><input id="photoEditorText" placeholder="ছবির ওপর লেখা লিখুন"><input id="photoEditorTextColor" type="color" value="#ffffff" aria-label="লেখার রং"><label>Size<input id="photoEditorTextSize" type="number" min="2" max="15" value="5"></label><label class="photo-editor-bold"><input id="photoEditorBold" type="checkbox" checked> Bold</label><button type="button" id="photoEditorAddText" class="ghost">＋ Text যোগ</button><button type="button" id="photoEditorDeleteText" class="ghost">নির্বাচিত Text মুছুন</button></div></div><div class="photo-editor-footer"><button type="button" id="photoEditorSave" class="primary" disabled>এডিট করা ছবি সেভ</button></div></div></div><div id="toast" class="toast"></div><script src="./image-optimizer.js?v=image-opt-v2"></script><script src="./product-media-cleanup.js?v=media-cleanup-v1"></script><script src="./admin.js?v=admin-theme-center-v2"></script><script src="./theme-admin.js?v=individual-button-studio-v1"></script><script src="./admin-management.js?v=admin-resend-verification-v1"></script><script src="./growth-admin.js?v=20261204"></script></body></html>
