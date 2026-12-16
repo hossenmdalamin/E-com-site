@@ -16,6 +16,7 @@
     },
     buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch",gradient:true,glow:18},
     buttonStyles:{},
+    visualStyles:{},
     cards:{radius:14,imageRadius:10,shadow:true,border:true,borderWidth:1,sectionGap:66},
     motion:{enabled:true,speed:1,heroGlow:18},
     typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1,headingScale:1,bodyScale:1,buttonScale:1,smallScale:1,headingTracking:0,lineHeight:1.5}
@@ -126,6 +127,28 @@
     return style;
   }
 
+  function normalizeVisualStyles(candidate) {
+    const source = candidate && typeof candidate === "object" ? candidate : {};
+    const result = {};
+    const allowed = ["topline","site-header","search-area","hero-section","hero-heading","hero-description","section-heading","category-card","product-card","product-title","product-price","primary-button","secondary-button","product-detail-title","product-detail-actions","tracking-form","cart-drawer","footer","page-background"];
+    const hexFields = ["backgroundColor","color","borderColor"];
+    const numericFields = {borderRadius:[0,40],fontSize:[10,48],padding:[0,40]};
+    const alignments = ["left","center","right"], weights = [400,500,600,700,800];
+    allowed.forEach(id => {
+      const raw = source[id];
+      if (!raw || typeof raw !== "object") return;
+      const style = {};
+      hexFields.forEach(key => { if (isHex(raw[key])) style[key] = raw[key].toLowerCase(); });
+      Object.entries(numericFields).forEach(([key,range]) => {
+        if (raw[key] !== undefined && raw[key] !== null && raw[key] !== "") style[key] = clamp(raw[key],range[0],range[1]);
+      });
+      if (weights.includes(Number(raw.fontWeight))) style.fontWeight = Number(raw.fontWeight);
+      if (alignments.includes(raw.textAlign)) style.textAlign = raw.textAlign;
+      if (Object.keys(style).length) result[id] = style;
+    });
+    return result;
+  }
+
   const normalizeTheme = candidate => {
     const theme=clone(DEFAULT_THEME);
     if(!candidate||typeof candidate!=="object")return theme;
@@ -138,6 +161,7 @@
     const b=candidate.buttons||{},c=candidate.cards||{},m=candidate.motion||{},t=candidate.typography||{};
     theme.buttons={radius:clamp(b.radius??10,0,28),height:clamp(b.height??44,32,72),shadow:b.shadow!==false,borderWidth:clamp(b.borderWidth??1,0,4),paddingX:clamp(b.paddingX??18,6,36),paddingY:clamp(b.paddingY??10,4,24),textScale:clamp(b.textScale??1,.8,1.4),gap:clamp(b.gap??10,0,28),layout:["row","column"].includes(b.layout)?b.layout:"row",align:["flex-start","center","flex-end","stretch"].includes(b.align)?b.align:"stretch",gradient:b.gradient!==false,glow:clamp(b.glow??18,0,40)};
     theme.buttonStyles={};
+    theme.visualStyles=normalizeVisualStyles(candidate.visualStyles);
     const rawButtonStyles=candidate.buttonStyles&&typeof candidate.buttonStyles==="object"?candidate.buttonStyles:{};
     BUTTON_TARGETS.forEach(target=>{
       if(rawButtonStyles[target.id]&&typeof rawButtonStyles[target.id]==="object"){
