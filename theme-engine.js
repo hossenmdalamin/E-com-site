@@ -64,7 +64,7 @@
     { id:"track-order-submit", name:"Order Tracking · Track Order", category:"Tracking", description:"অর্ডার ট্র্যাক করার ফর্মের Submit বাটন", selector:"#trackForm button[type=submit]", colorRole:"primary" }
   ];
 
-  const BUTTON_STYLE_STATES = ["normal","hover","active","disabled"];
+  const BUTTON_STYLE_STATES = ["normal","hover","active","loading","disabled"];
   const BUTTON_COLOR_FIELDS = ["background","text","border"];
   const clone = value => JSON.parse(JSON.stringify(value));
   const isHex = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
@@ -81,6 +81,7 @@
       normal: { background, text, border: background },
       hover: { background: hover, text, border: hover },
       active: { background: active, text, border: active },
+      loading: { background, text, border: background },
       focus: { ring: palette.accent || palette.primary },
       disabled: { background: palette.disabled || "#687384", text: palette.muted || "#ffffff", border: palette.disabled || "#687384" }
     };
@@ -97,6 +98,8 @@
       paddingY: clamp(candidate.paddingY ?? 10, 4, 32),
       fontSize: clamp(candidate.fontSize ?? 14, 10, 24),
       fontWeight: [400,500,600,700,800].includes(Number(candidate.fontWeight)) ? Number(candidate.fontWeight) : 700,
+      borderWidth: clamp(candidate.borderWidth ?? 1, 0, 4),
+      shadow: candidate.shadow !== false,
       modes: {}
     };
     for (const mode of ["dark","light"]) {
@@ -244,7 +247,7 @@
     "--pm-i-hover-border","--pm-i-active-bg","--pm-i-active-text","--pm-i-active-border",
     "--pm-i-focus","--pm-i-disabled-bg","--pm-i-disabled-text","--pm-i-disabled-border",
     "--pm-i-bg-image","--pm-i-radius","--pm-i-height","--pm-i-padding-x","--pm-i-padding-y",
-    "--pm-i-font-size","--pm-i-font-weight","--pm-i-border-width"
+    "--pm-i-font-size","--pm-i-font-weight","--pm-i-border-width","--pm-i-shadow"
   ];
 
   function applyIndividualButtonStyles(theme, mode) {
@@ -289,7 +292,8 @@
         "--pm-i-padding-y": current.paddingY + "px",
         "--pm-i-font-size": current.fontSize + "px",
         "--pm-i-font-weight": String(current.fontWeight),
-        "--pm-i-border-width": (appearance === "ghost" ? 0 : (theme.buttons.borderWidth ?? 1)) + "px"
+        "--pm-i-border-width": (appearance === "ghost" ? 0 : current.borderWidth) + "px",
+        "--pm-i-shadow": current.shadow ? "var(--pm-button-shadow, none)" : "none"
       };
       elements.forEach(element => {
         element.setAttribute("data-pm-button-theme", target.id);
