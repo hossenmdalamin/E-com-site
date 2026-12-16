@@ -16,7 +16,7 @@ assert.match(styles, /\.product-card\{[^}]*content-visibility:auto/, "product ca
 
 for (const page of ["index.html", "product.html", "track.html"]) {
   const html = fs.readFileSync(page, "utf8");
-  assert.match(html, /styles\.css\?v=compact-mobile-demo2-v8/, page + " must share the current styles.css version");
+  assert.match(html, /styles\.css\?v=impeccable-polish-v1/, page + " must share the current styles.css version");
   assert.match(html, /fonts\.googleapis\.com\/css2/, page + " must load Google Fonts via <link>");
 }
 
