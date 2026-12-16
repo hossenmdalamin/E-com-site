@@ -14,7 +14,7 @@
       dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",success:"#168a5a",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",headerBg:"#121720",stock:"#8ee2aa",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
       light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",success:"#148455",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",headerBg:"#ffffff",stock:"#137547",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
     },
-    buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch",gradient:true,glow:18},
+    buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch",gradient:true,glow:18},\n    buttonStyles:{},
     cards:{radius:14,imageRadius:10,shadow:true,border:true,borderWidth:1,sectionGap:66},
     motion:{enabled:true,speed:1,heroGlow:18},
     typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1,headingScale:1,bodyScale:1,buttonScale:1,smallScale:1,headingTracking:0,lineHeight:1.5}
@@ -32,9 +32,86 @@
     ["secondary","Secondary Button (দ্বিতীয় বাটন)"],["secondaryText","Secondary Text"],["success","Order/Success Button (সবুজ বাটন)"],["successText","Success Button Text"],["accent","Accent"],["background","Page Background"],
     ["headerBg","Header Background (হেডারের ব্যাকগ্রাউন্ড)"],["stock","In Stock Text (স্টকে আছে লেখা)"],["surface","Card / Surface"],["surface2","Secondary Surface"],["text","Main Text (সব লেখা)"],["muted","Muted/Small Text"],["border","Border"],["disabled","Disabled"]
   ];
+  const BUTTON_TARGETS = [
+    { id:"product-card-details", name:"Product Card · View Details", category:"Product Card", description:"প্রোডাক্ট কার্ডে বিস্তারিত দেখার লিংক", selector:".product-card .product-details-link", colorRole:"primary", previewLabel:"View Details" },
+    { id:"product-card-compare", name:"Product Card · Compare", category:"Product Card", description:"পণ্য তুলনা করার বাটন", selector:".product-card .compare-toggle", colorRole:"secondary", previewLabel:"Compare" },
+    { id:"product-card-wishlist", name:"Product Card · Wishlist", category:"Product Card", description:"পছন্দের তালিকায় যোগ করার বাটন", selector:".product-card .wishlist-heart", colorRole:"secondary", previewLabel:"Wishlist" },
+    { id:"product-detail-add", name:"Product Details · Add to Cart", category:"Product Details", description:"প্রোডাক্ট ডিটেইলস থেকে কার্টে যোগ", selector:".detail-actions .detail-add", colorRole:"primary", previewLabel:"Add to Cart" },
+    { id:"product-detail-order", name:"Product Details · Order Now", category:"Product Details", description:"সরাসরি অর্ডার করার বাটন", selector:".detail-actions .detail-order", colorRole:"success", previewLabel:"Buy Now" },
+    { id:"product-detail-cart", name:"Product Details · View Cart", category:"Product Details", description:"কার্টে যাওয়ার বাটন", selector:".detail-actions .detail-cart", colorRole:"secondary", previewLabel:"View Cart" },
+    { id:"header-search", name:"Header · Search", category:"Header", description:"হেডারের সার্চ বাটন", selector:"#searchBtn", colorRole:"actionButton", previewLabel:"Search" },
+    { id:"header-bike-selector", name:"Header · Bike Selector", category:"Header", description:"বাইক মডেল নির্বাচন", selector:"#bikeSelectorOpen", colorRole:"actionButton", previewLabel:"Choose Bike" },
+    { id:"header-wishlist", name:"Header · Wishlist", category:"Header", description:"হেডারের Wishlist বাটন", selector:"#wishlistToggle", colorRole:"actionButton", previewLabel:"Wishlist" },
+    { id:"header-cart", name:"Header · Cart", category:"Header", description:"হেডারের Cart বাটন", selector:"#cartOpen", colorRole:"actionButton", previewLabel:"Cart" },
+    { id:"category-open", name:"Category · Open", category:"Navigation", description:"ক্যাটাগরি প্যানেল খোলার বাটন", selector:".pm-category-open", colorRole:"actionButton", previewLabel:"Categories" },
+    { id:"cart-checkout", name:"Cart · Checkout", category:"Cart & Checkout", description:"কার্ট থেকে Checkout শুরু", selector:"#checkoutOpen", colorRole:"primary", previewLabel:"Checkout" },
+    { id:"mobile-home", name:"Mobile Navigation · Home", category:"Mobile Navigation", description:"মোবাইলের নিচের Home নেভিগেশন", selector:"#mobileHomeOpen", colorRole:"secondary", previewLabel:"Home" },
+    { id:"mobile-categories", name:"Mobile Navigation · Categories", category:"Mobile Navigation", description:"মোবাইলের নিচের Categories নেভিগেশন", selector:"#mobileCatalogueOpen", colorRole:"secondary", previewLabel:"Categories" },
+    { id:"mobile-search", name:"Mobile Navigation · Products", category:"Mobile Navigation", description:"মোবাইলের নিচের Products নেভিগেশন", selector:"#mobileSearchOpen", colorRole:"secondary", previewLabel:"Products" },
+    { id:"mobile-cart", name:"Mobile Navigation · Cart", category:"Mobile Navigation", description:"মোবাইলের নিচের Cart নেভিগেশন", selector:"#mobileCartOpen", colorRole:"secondary", previewLabel:"Cart" },
+    { id:"mobile-account", name:"Mobile Navigation · Account", category:"Mobile Navigation", description:"মোবাইলের নিচের Account নেভিগেশন", selector:"#mobileAccountOpen", colorRole:"secondary", previewLabel:"Account" },
+    { id:"whatsapp-order", name:"Order · WhatsApp", category:"Cart & Checkout", description:"অর্ডার পরবর্তী WhatsApp যোগাযোগ", selector:"#whatsappOrderButton", colorRole:"success", previewLabel:"WhatsApp Order" },
+    { id:"restock-submit", name:"Restock · Notify Me", category:"Cart & Checkout", description:"স্টক ফিরে এলে জানানোর বাটন", selector:".pm-restock-form button[type='submit']", colorRole:"success", previewLabel:"Notify Me" }
+  ];
+  const BUTTON_STYLE_STATES = ["normal","hover","active","disabled"];
+  const BUTTON_COLOR_FIELDS = ["background","text","border"];
   const clone = value => JSON.parse(JSON.stringify(value));
   const clamp = (n,min,max) => Math.min(max,Math.max(min,Number(n)||0));
   const isHex = value => typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value);
+  function defaultIndividualButtonStates(target, mode) {
+    const palette = draft && draft.colors ? draft.colors[mode] : DEFAULT_THEME.colors[mode];
+    const role = target.colorRole || "primary";
+    const background = palette[role] || palette.primary;
+    const text = palette[role + "Text"] || palette.primaryText || "#ffffff";
+    const hover = role === "primary" ? (palette.primaryHover || background) : background;
+    const active = role === "primary" ? (palette.primaryPressed || hover) : hover;
+    return {
+      normal:{background,text,border:background},
+      hover:{background:hover,text,border:hover},
+      active:{background:active,text,border:active},
+      focus:{ring:palette.accent || palette.primary},
+      disabled:{background:palette.disabled || "#687384",text:palette.muted || "#ffffff",border:palette.disabled || "#687384"}
+    };
+  }
+  function createDefaultIndividualButtonStyle(target) {
+    return {
+      enabled:false,appearance:"solid",radius:draft.buttons.radius,height:draft.buttons.height,
+      paddingX:draft.buttons.paddingX,paddingY:draft.buttons.paddingY,fontSize:14,fontWeight:700,
+      modes:{dark:defaultIndividualButtonStates(target,"dark"),light:defaultIndividualButtonStates(target,"light")}
+    };
+  }
+  function normalizeIndividualButtonStyle(candidate, target, colors) {
+    if(!candidate||typeof candidate!=="object")return null;
+    const style={
+      enabled:candidate.enabled===true,
+      appearance:["solid","outline","ghost","gradient"].includes(candidate.appearance)?candidate.appearance:"solid",
+      radius:clamp(candidate.radius??10,0,32),height:clamp(candidate.height??44,28,80),
+      paddingX:clamp(candidate.paddingX??18,0,40),paddingY:clamp(candidate.paddingY??10,4,32),
+      fontSize:clamp(candidate.fontSize??14,10,24),
+      fontWeight:[400,500,600,700,800].includes(Number(candidate.fontWeight))?Number(candidate.fontWeight):700,
+      modes:{}
+    };
+    for(const mode of ["dark","light"]){
+      const defaults=(()=>{
+        const palette=colors[mode],role=target.colorRole||"primary",background=palette[role]||palette.primary;
+        const text=palette[role+"Text"]||palette.primaryText||"#ffffff";
+        const hover=role==="primary"?(palette.primaryHover||background):background;
+        const active=role==="primary"?(palette.primaryPressed||hover):hover;
+        return{normal:{background,text,border:background},hover:{background:hover,text,border:hover},active:{background:active,text,border:active},focus:{ring:palette.accent||palette.primary},disabled:{background:palette.disabled||"#687384",text:palette.muted||"#ffffff",border:palette.disabled||"#687384"}};
+      })();
+      const supplied=candidate.modes&&candidate.modes[mode]&&typeof candidate.modes[mode]==="object"?candidate.modes[mode]:{};
+      style.modes[mode]={};
+      for(const state of BUTTON_STYLE_STATES){
+        const raw=supplied[state]&&typeof supplied[state]==="object"?supplied[state]:{};
+        style.modes[mode][state]={};
+        for(const field of BUTTON_COLOR_FIELDS)style.modes[mode][state][field]=isHex(raw[field])?raw[field].toLowerCase():defaults[state][field];
+      }
+      const focus=supplied.focus&&typeof supplied.focus==="object"?supplied.focus:{};
+      style.modes[mode].focus={ring:isHex(focus.ring)?focus.ring.toLowerCase():defaults.focus.ring};
+    }
+    return style;
+  }
+
   const normalizeTheme = candidate => {
     const theme=clone(DEFAULT_THEME);
     if(!candidate||typeof candidate!=="object")return theme;
@@ -46,6 +123,14 @@
     });
     const b=candidate.buttons||{},c=candidate.cards||{},m=candidate.motion||{},t=candidate.typography||{};
     theme.buttons={radius:clamp(b.radius??10,0,28),height:clamp(b.height??44,32,72),shadow:b.shadow!==false,borderWidth:clamp(b.borderWidth??1,0,4),paddingX:clamp(b.paddingX??18,6,36),paddingY:clamp(b.paddingY??10,4,24),textScale:clamp(b.textScale??1,.8,1.4),gap:clamp(b.gap??10,0,28),layout:["row","column"].includes(b.layout)?b.layout:"row",align:["flex-start","center","flex-end","stretch"].includes(b.align)?b.align:"stretch",gradient:b.gradient!==false,glow:clamp(b.glow??18,0,40)};
+    theme.buttonStyles={};
+    const rawButtonStyles=candidate.buttonStyles&&typeof candidate.buttonStyles==="object"?candidate.buttonStyles:{};
+    BUTTON_TARGETS.forEach(target=>{
+      if(rawButtonStyles[target.id]&&typeof rawButtonStyles[target.id]==="object"){
+        const normalized=normalizeIndividualButtonStyle(rawButtonStyles[target.id],target,theme.colors);
+        if(normalized)theme.buttonStyles[target.id]=normalized;
+      }
+    });
     theme.cards={radius:clamp(c.radius??14,0,28),imageRadius:clamp(c.imageRadius??10,0,24),shadow:c.shadow!==false,border:c.border!==false,borderWidth:clamp(c.borderWidth??1,0,4),sectionGap:clamp(c.sectionGap??66,40,110)};
     theme.motion={enabled:m.enabled!==false,speed:clamp(m.speed??1,.5,2),heroGlow:clamp(m.heroGlow??18,0,60)};
     const fonts=["Hind Siliguri","Rajdhani","Arial","system-ui","Georgia"];
@@ -81,11 +166,11 @@
     if(record)recordHistory();
     draft=normalizeTheme(next);
     if(record){history.push(snapshot());if(history.length>60)history.shift();historyIndex=history.length-1}
-    renderControls();renderColorPicker();renderPresets();updatePreview();updateHistoryButtons();
+    renderControls();renderColorPicker();renderPresets();renderButtonDesigner();updatePreview();updateHistoryButtons();
   }
   function restoreHistory(index){
     if(index<0||index>=history.length)return;
-    historyIndex=index;const state=JSON.parse(history[index]);draft=normalizeTheme(state.theme||state);if(state.defaultMode)config.defaultMode=state.defaultMode;renderControls();renderColorPicker();renderPresets();updatePreview();updateHistoryButtons();
+    historyIndex=index;const state=JSON.parse(history[index]);draft=normalizeTheme(state.theme||state);if(state.defaultMode)config.defaultMode=state.defaultMode;renderControls();renderColorPicker();renderPresets();renderButtonDesigner();updatePreview();updateHistoryButtons();
   }
   function updatePreview(){
     const canvas=$("themePreviewCanvas");if(!canvas)return;
@@ -133,7 +218,7 @@
     document.querySelectorAll("[data-preview-layout]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.previewLayout===draft.buttons.layout)));
     document.querySelectorAll("[data-preview-align]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.previewAlign===draft.buttons.align)));
     document.querySelectorAll("[data-preview-swatch]").forEach(el=>{const k=el.dataset.previewSwatch;if(colors[k])el.style.backgroundColor=colors[k];});
-    syncPreviewHighlight();
+    syncPreviewHighlight();\n    updateIndividualButtonPreview();
   }
   function markCustom(){draft.id="custom";draft.name="Custom Theme";renderPresets()}
   function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
@@ -220,6 +305,97 @@
     else host.querySelectorAll("[data-color-key]").forEach(input=>{input.value=activePalette()[input.dataset.colorKey]||"#000000"});
     renderColorSelection();
   }
+  let selectedButtonTargetId="product-card-details";
+  let buttonEditorMode="dark";
+  let buttonEditorState="normal";
+  let buttonPreviewState="normal";
+
+  function selectedButtonTarget(){
+    return BUTTON_TARGETS.find(target=>target.id===selectedButtonTargetId)||BUTTON_TARGETS[0];
+  }
+  function selectedButtonStyle(){
+    const target=selectedButtonTarget();
+    return draft.buttonStyles[target.id]||createDefaultIndividualButtonStyle(target);
+  }
+  function updateButtonStyle(mutator){
+    const target=selectedButtonTarget();
+    markCustom();
+    if(!draft.buttonStyles[target.id])draft.buttonStyles[target.id]=createDefaultIndividualButtonStyle(target);
+    mutator(draft.buttonStyles[target.id]);
+    renderPresets();
+    updatePreview();
+    queueHistory();
+  }
+  function renderButtonTargetList(){
+    const host=$("themeButtonTargetList");if(!host)return;
+    const category=$("themeButtonCategory").value||"all";
+    const term=($("themeButtonSearch").value||"").trim().toLowerCase();
+    const visible=BUTTON_TARGETS.filter(target=>(category==="all"||target.category===category)&&(!term||(target.name+" "+target.description).toLowerCase().includes(term)));
+    if(visible.length&&!visible.some(target=>target.id===selectedButtonTargetId))selectedButtonTargetId=visible[0].id;
+    host.innerHTML=visible.map(target=>'<button type="button" class="theme-button-target'+(target.id===selectedButtonTargetId?' is-selected':'')+'" data-theme-button-target="'+target.id+'"><span><b>'+safeText(target.name)+'</b><small>'+safeText(target.description)+'</small></span><i>'+(draft.buttonStyles[target.id]&&draft.buttonStyles[target.id].enabled?'Custom':'Global')+'</i></button>').join("")||'<p class="theme-help">এই গ্রুপে কোনো বাটন পাওয়া যায়নি।</p>';
+  }
+  function renderButtonStyleFields(){
+    const host=$("themeButtonStyleFields");if(!host)return;
+    const style=selectedButtonStyle(),state=buttonEditorState,mode=buttonEditorMode;
+    const colors=style.modes[mode][state];
+    if(state==="focus"){
+      host.innerHTML='<label class="theme-button-color-field"><span>Focus Outline Color</span><input type="color" data-button-style-field="ring" value="'+colors.ring+'"><code>'+colors.ring.toUpperCase()+'</code></label>';
+      return;
+    }
+    const fields=[["background","Background Color"],["text","Text Color"],["border","Border Color"]];
+    host.innerHTML=fields.map(([key,label])=>'<label class="theme-button-color-field"><span>'+label+'</span><input type="color" data-button-style-field="'+key+'" value="'+colors[key]+'"><code>'+colors[key].toUpperCase()+'</code></label>').join("");
+  }
+  function updateIndividualButtonPreview(){
+    const button=$("themeButtonPreviewButton"),stage=$("themeButtonPreviewStage");if(!button||!stage)return;
+    const target=selectedButtonTarget(),style=selectedButtonStyle(),mode=buttonEditorMode,state=buttonPreviewState;
+    const palette=draft.colors[mode],states=style.modes[mode];
+    const chosen=state==="focus"?states.normal:(states[state]||states.normal);
+    const appearance=style.appearance;
+    const baseBackground=appearance==="outline"||appearance==="ghost"?"transparent":chosen.background;
+    button.textContent=target.previewLabel||target.name;
+    button.style.background=baseBackground;
+    button.style.backgroundImage=state==="normal"&&appearance==="gradient"?"linear-gradient(135deg, color-mix(in srgb, "+chosen.background+" 84%, #ffffff), "+chosen.background+")":"none";
+    button.style.color=chosen.text;
+    button.style.borderColor=chosen.border;
+    button.style.borderStyle="solid";
+    button.style.borderWidth=appearance==="ghost"?"0":"1px";
+    button.style.borderRadius=style.radius+"px";
+    button.style.minHeight=style.height+"px";
+    button.style.padding=style.paddingY+"px "+style.paddingX+"px";
+    button.style.fontSize=style.fontSize+"px";
+    button.style.fontWeight=String(style.fontWeight);
+    button.style.outline=state==="focus"?"3px solid "+states.focus.ring:"none";
+    button.style.outlineOffset=state==="focus"?"3px":"0";
+    button.style.opacity=state==="disabled"?"0.55":"1";
+    button.disabled=state==="disabled";
+    stage.style.background=palette.surface2;
+    const label=$("themeButtonPreviewState");if(label)label.textContent=state.charAt(0).toUpperCase()+state.slice(1);
+  }
+  function renderButtonDesigner(){
+    const target=selectedButtonTarget(),stored=draft.buttonStyles[target.id],style=selectedButtonStyle();
+    renderButtonTargetList();
+    $("themeButtonTargetName").textContent=target.name;
+    $("themeButtonTargetDescription").textContent=target.description+" · "+target.category;
+    $("themeButtonOverride").checked=!!(stored&&stored.enabled);
+    $("themeButtonEditorControls").hidden=!(stored&&stored.enabled);
+    $("themeButtonOverrideStatus").textContent=stored&&stored.enabled?"Individual Override":"Global Style";
+    $("themeButtonOverrideStatus").dataset.state=stored&&stored.enabled?"custom":"global";
+    $("themeButtonMode").value=buttonEditorMode;
+    $("themeButtonState").value=buttonEditorState;
+    $("themeButtonAppearance").value=style.appearance;
+    $("themeButtonFontWeight").value=String(style.fontWeight);
+    const values=[
+      ["themeButtonIndividualRadius",style.radius,"themeButtonIndividualRadiusValue"," px"],
+      ["themeButtonIndividualHeight",style.height,"themeButtonIndividualHeightValue"," px"],
+      ["themeButtonIndividualPaddingX",style.paddingX,"themeButtonIndividualPaddingXValue"," px"],
+      ["themeButtonIndividualPaddingY",style.paddingY,"themeButtonIndividualPaddingYValue"," px"],
+      ["themeButtonIndividualFontSize",style.fontSize,"themeButtonIndividualFontSizeValue"," px"]
+    ];
+    values.forEach(([id,value,label,suffix])=>{$(id).value=String(value);$(label).textContent=value+suffix});
+    renderButtonStyleFields();
+    updateIndividualButtonPreview();
+  }
+
   function canvasPoint(canvas,event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}}
   function pickWheel(event){
     const canvas=$("themeHueWheel"),p=canvasPoint(canvas,event),dx=p.x-canvas.width/2,dy=p.y-canvas.height/2;
@@ -339,7 +515,7 @@
       publishedDefaultMode=publicResult.data&&publicResult.data.config&&["light","dark","system"].includes(publicResult.data.config.defaultMode)?publicResult.data.config.defaultMode:"dark";
       draft=clone(config.draftTheme||config.publishedTheme);loadedUserId=auth.data.user.id;
       history=[snapshot()];historyIndex=0;
-      renderControls();renderPresets();renderColorPicker();updatePreview();
+      renderControls();renderPresets();renderColorPicker();renderButtonDesigner();updatePreview();
       setStatus("Theme Settings প্রস্তুত। পরিবর্তনগুলো Preview-তে দেখে Publish করুন।","success");
     }catch(error){setStatus("Theme Settings লোড হয়নি: "+(error.message||String(error)),"error")}
     finally{loadInFlight=false}
@@ -391,6 +567,57 @@
   const bindRange=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("input",event=>{markCustom();update(Number(event.target.value));renderControls();updatePreview();queueHistory()});};
   bindRange("themeButtonRadius",v=>draft.buttons.radius=v);
   bindRange("themeButtonHeight",v=>draft.buttons.height=v);
+  $("themeButtonTargetList").addEventListener("click",event=>{
+    const button=event.target.closest("[data-theme-button-target]");if(!button)return;
+    selectedButtonTargetId=button.dataset.themeButtonTarget;buttonPreviewState="normal";renderButtonDesigner();
+  });
+  $("themeButtonCategory").addEventListener("change",renderButtonDesigner);
+  $("themeButtonSearch").addEventListener("input",renderButtonTargetList);
+  $("themeButtonOverride").addEventListener("change",event=>{
+    recordHistory();const target=selectedButtonTarget();
+    if(event.target.checked){
+      if(!draft.buttonStyles[target.id])draft.buttonStyles[target.id]=createDefaultIndividualButtonStyle(target);
+      draft.buttonStyles[target.id].enabled=true;
+    }else if(draft.buttonStyles[target.id])draft.buttonStyles[target.id].enabled=false;
+    markCustom();recordHistory();renderButtonDesigner();updatePreview();
+  });
+  $("themeButtonMode").addEventListener("change",event=>{buttonEditorMode=event.target.value;buttonPreviewState=buttonEditorState;renderButtonDesigner()});
+  $("themeButtonState").addEventListener("change",event=>{buttonEditorState=event.target.value;buttonPreviewState=buttonEditorState;renderButtonDesigner()});
+  $("themeButtonStyleFields").addEventListener("input",event=>{
+    const field=event.target.dataset.buttonStyleField;if(!field)return;
+    updateButtonStyle(style=>{
+      const state=style.modes[buttonEditorMode][buttonEditorState];
+      if(buttonEditorState==="focus")state.ring=event.target.value.toLowerCase();
+      else state[field]=event.target.value.toLowerCase();
+    });
+    const code=event.target.parentElement.querySelector("code");if(code)code.textContent=event.target.value.toUpperCase();
+  });
+  $("themeButtonAppearance").addEventListener("change",event=>updateButtonStyle(style=>style.appearance=event.target.value));
+  $("themeButtonFontWeight").addEventListener("change",event=>updateButtonStyle(style=>style.fontWeight=Number(event.target.value)));
+  [
+    ["themeButtonIndividualRadius","radius"],["themeButtonIndividualHeight","height"],
+    ["themeButtonIndividualPaddingX","paddingX"],["themeButtonIndividualPaddingY","paddingY"],
+    ["themeButtonIndividualFontSize","fontSize"]
+  ].forEach(([id,key])=>$(id).addEventListener("input",event=>{
+    const value=Number(event.target.value);
+    $(id+"Value").textContent=value+" px";
+    updateButtonStyle(style=>style[key]=value);
+  }));
+  $("themeButtonReset").addEventListener("click",()=>{
+    const target=selectedButtonTarget();recordHistory();delete draft.buttonStyles[target.id];
+    markCustom();recordHistory();renderButtonDesigner();updatePreview();
+  });
+  document.querySelectorAll("[data-theme-button-preview-state]").forEach(button=>button.addEventListener("click",()=>{
+    buttonPreviewState=button.dataset.themeButtonPreviewState;
+    buttonEditorState=buttonPreviewState;
+    $("themeButtonState").value=buttonEditorState;
+    updateIndividualButtonPreview();
+    document.querySelectorAll("[data-theme-button-preview-state]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+  }));
+  $("themePreviewDevice").addEventListener("change",event=>{
+    $("themePreviewCanvas").dataset.device=event.target.value;
+  });
+
   const bhm=$("themeButtonHeightMirror"); if(bhm) bhm.addEventListener("input",e=>{markCustom();draft.buttons.height=+e.target.value;renderControls();updatePreview();queueHistory();});
   const fsm=$("themeFontScaleMirror"); if(fsm) fsm.addEventListener("input",e=>{markCustom();draft.typography.scale=+e.target.value/100;renderControls();updatePreview();queueHistory();});
   bindRange("themeButtonBorder",v=>draft.buttons.borderWidth=v);
@@ -475,7 +702,7 @@
   $("themeBodyFont").addEventListener("change",e=>{recordHistory();markCustom();draft.typography.bodyFont=e.target.value;updatePreview()});
   $("themeHeadingFont").addEventListener("change",e=>{recordHistory();markCustom();draft.typography.headingFont=e.target.value;updatePreview()});
   $("themeDefaultMode").addEventListener("change",e=>{recordHistory();config.defaultMode=e.target.value;recordHistory();renderControls();updatePreview()});
-  $("themePreviewMode").addEventListener("change",updatePreview);
+  $("themePreviewMode").addEventListener("change",()=>{updatePreview();renderButtonDesigner()});
   $("themeUndo").addEventListener("click",()=>restoreHistory(historyIndex-1));
   $("themeRedo").addEventListener("click",()=>restoreHistory(historyIndex+1));
   $("themeReset").addEventListener("click",()=>{if(!confirm("প্রকাশিত Theme অনুযায়ী Draft Reset করবেন?"))return;config.defaultMode=publishedDefaultMode;setDraft(config.publishedTheme)});
