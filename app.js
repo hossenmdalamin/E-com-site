@@ -860,6 +860,7 @@ async function saveProduct(e){
  }
 }
 async function openAdmin(){
+ if(IS_LIVE_PREVIEW){toast("Live Preview-তে Admin Portal খোলা যাবে না।");return}
  if(!document.body.classList.contains("admin-route")){window.location.assign("./admin.html");return}
  if(!db){$("adminAuth").innerHTML='<p class="form-message">Supabase সেটআপ করা হয়নি। README অনুসরণ করে config.js তৈরি করুন।</p>';return}
  const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;await updateAdminView();
