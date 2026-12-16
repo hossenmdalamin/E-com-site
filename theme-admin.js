@@ -55,7 +55,7 @@
     { id:"restock-submit", name:"Restock · Notify Me", category:"Cart & Checkout", description:"স্টক ফিরে এলে জানানোর বাটন", selector:".pm-restock-form button[type='submit']", colorRole:"success", previewLabel:"Notify Me" },
     { id:"track-order-submit", name:"Order Tracking · Track Order", category:"Tracking", description:"অর্ডার ট্র্যাক করার ফর্মের Submit বাটন", selector:"#trackForm button[type=submit]", colorRole:"primary" }
   ];
-  const BUTTON_STYLE_STATES = ["normal","hover","active","disabled"];
+  const BUTTON_STYLE_STATES = ["normal","hover","active","loading","disabled"];
   const BUTTON_COLOR_FIELDS = ["background","text","border"];
   const clone = value => JSON.parse(JSON.stringify(value));
   const clamp = (n,min,max) => Math.min(max,Math.max(min,Number(n)||0));
@@ -71,6 +71,7 @@
       normal:{background,text,border:background},
       hover:{background:hover,text,border:hover},
       active:{background:active,text,border:active},
+      loading:{background,text,border:background},
       focus:{ring:palette.accent || palette.primary},
       disabled:{background:palette.disabled || "#687384",text:palette.muted || "#ffffff",border:palette.disabled || "#687384"}
     };
@@ -78,7 +79,7 @@
   function createDefaultIndividualButtonStyle(target) {
     return {
       enabled:false,appearance:"solid",radius:draft.buttons.radius,height:draft.buttons.height,
-      paddingX:draft.buttons.paddingX,paddingY:draft.buttons.paddingY,fontSize:14,fontWeight:700,
+      paddingX:draft.buttons.paddingX,paddingY:draft.buttons.paddingY,fontSize:14,fontWeight:700,borderWidth:draft.buttons.borderWidth,shadow:draft.buttons.shadow,
       modes:{dark:defaultIndividualButtonStates(target,"dark"),light:defaultIndividualButtonStates(target,"light")}
     };
   }
@@ -91,6 +92,7 @@
       paddingX:clamp(candidate.paddingX??18,0,40),paddingY:clamp(candidate.paddingY??10,4,32),
       fontSize:clamp(candidate.fontSize??14,10,24),
       fontWeight:[400,500,600,700,800].includes(Number(candidate.fontWeight))?Number(candidate.fontWeight):700,
+      borderWidth:clamp(candidate.borderWidth??1,0,4),shadow:candidate.shadow!==false,
       modes:{}
     };
     for(const mode of ["dark","light"]){
@@ -354,7 +356,7 @@
     const palette=draft.colors[mode],states=style.modes[mode];
     const chosen=state==="focus"?states.normal:(states[state]||states.normal);
     const appearance=style.appearance;
-    const baseBackground=appearance==="outline"||appearance==="ghost"?"transparent":chosen.background;
+    const baseBackground=(appearance==="outline"||appearance==="ghost")&&(state==="normal"||state==="focus")?"transparent":chosen.background;
     button.textContent=target.previewLabel||target.name;
     button.style.background=baseBackground;
     button.style.backgroundImage=state==="normal"&&appearance==="gradient"?"linear-gradient(135deg, color-mix(in srgb, "+chosen.background+" 84%, #ffffff), "+chosen.background+")":"none";
@@ -375,8 +377,8 @@
     const label=$("themeButtonPreviewState");if(label)label.textContent=state.charAt(0).toUpperCase()+state.slice(1);
   }
   function renderButtonDesigner(){
-    const target=selectedButtonTarget(),stored=draft.buttonStyles[target.id],style=selectedButtonStyle();
     renderButtonTargetList();
+    const target=selectedButtonTarget(),stored=draft.buttonStyles[target.id],style=selectedButtonStyle();
     $("themeButtonTargetName").textContent=target.name;
     $("themeButtonTargetDescription").textContent=target.description+" · "+target.category;
     $("themeButtonOverride").checked=!!(stored&&stored.enabled);
@@ -387,12 +389,14 @@
     $("themeButtonState").value=buttonEditorState;
     $("themeButtonAppearance").value=style.appearance;
     $("themeButtonFontWeight").value=String(style.fontWeight);
+    $("themeButtonIndividualShadow").checked=!!style.shadow;
     const values=[
       ["themeButtonIndividualRadius",style.radius,"themeButtonIndividualRadiusValue"," px"],
       ["themeButtonIndividualHeight",style.height,"themeButtonIndividualHeightValue"," px"],
       ["themeButtonIndividualPaddingX",style.paddingX,"themeButtonIndividualPaddingXValue"," px"],
       ["themeButtonIndividualPaddingY",style.paddingY,"themeButtonIndividualPaddingYValue"," px"],
-      ["themeButtonIndividualFontSize",style.fontSize,"themeButtonIndividualFontSizeValue"," px"]
+      ["themeButtonIndividualFontSize",style.fontSize,"themeButtonIndividualFontSizeValue"," px"],
+      ["themeButtonIndividualBorderWidth",style.borderWidth,"themeButtonIndividualBorderWidthValue"," px"]
     ];
     values.forEach(([id,value,label,suffix])=>{$(id).value=String(value);$(label).textContent=value+suffix});
     renderButtonStyleFields();
@@ -597,10 +601,11 @@
   });
   $("themeButtonAppearance").addEventListener("change",event=>updateButtonStyle(style=>style.appearance=event.target.value));
   $("themeButtonFontWeight").addEventListener("change",event=>updateButtonStyle(style=>style.fontWeight=Number(event.target.value)));
+  $("themeButtonIndividualShadow").addEventListener("change",event=>updateButtonStyle(style=>style.shadow=event.target.checked));
   [
     ["themeButtonIndividualRadius","radius"],["themeButtonIndividualHeight","height"],
     ["themeButtonIndividualPaddingX","paddingX"],["themeButtonIndividualPaddingY","paddingY"],
-    ["themeButtonIndividualFontSize","fontSize"]
+    ["themeButtonIndividualFontSize","fontSize"],["themeButtonIndividualBorderWidth","borderWidth"]
   ].forEach(([id,key])=>$(id).addEventListener("input",event=>{
     const value=Number(event.target.value);
     $(id+"Value").textContent=value+" px";
