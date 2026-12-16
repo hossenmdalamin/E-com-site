@@ -37,6 +37,7 @@ assert.match(engine, /window\.PMThemeDB/);
 assert.match(app, /window\.PMThemeDB/);
 assert.match(product, /window\.PMThemeDB/);
 assert.match(track, /window\.PMThemeDB/);
+assert.match(read("track.html"), /<button type="submit" class="btn btn-red full">ট্র্যাক করুন<\/button>/);
 assert.doesNotMatch(admin, /theme-engine\.js/);
 assert.match(engine, /select\("config"\)/);
 assert.match(engine, /prefers-color-scheme: dark/);
@@ -113,6 +114,7 @@ assert.match(engine, /applyIndividualButtonStyles/);
 assert.match(engine, /data-pm-button-theme/);
 assert.match(editor, /function renderButtonDesigner/);
 assert.match(editor, /function updateIndividualButtonPreview/);
+assert.match(admin, /data-theme-button-preview-state="loading"/);
 assert.match(editor, /themeButtonOverride/);
 for (const state of ["normal", "hover", "active", "loading", "disabled"]) {
   assert.ok(engine.includes('"' + state + '"'), "engine must normalize the " + state + " state");
