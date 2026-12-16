@@ -5,9 +5,9 @@
   const DRAFT_KEY="pm_live_preview_draft_v1";
   const MODES=["dark","light"];
   const descriptors=[
-    {id:"page",label:"Page Background",selector:"body",kind:"color",path:["colors","background"],group:"Global"},
-    {id:"header",label:"Store Header",selector:".site-header",kind:"color",path:["colors","headerBg"],group:"Header"},
-    {id:"surface",label:"Product Card",selector:".product-card",kind:"color",path:["colors","surface"],group:"Product Card"},
+    {id:"page",label:"Page Background",selector:"body",kind:"color",colorKey:"background",group:"Global"},
+    {id:"header",label:"Store Header",selector:".site-header",kind:"color",colorKey:"headerBg",group:"Header"},
+    {id:"surface",label:"Product Card",selector:".product-card",kind:"color",colorKey:"surface",group:"Product Card"},
     {id:"product-card-details",label:"Product Card · View Details",selector:".product-card .product-details-link",kind:"button",role:"primary",group:"Buttons"},
     {id:"product-card-compare",label:"Product Card · Compare",selector:".product-card .compare-toggle",kind:"button",role:"secondary",group:"Buttons"},
     {id:"product-card-wishlist",label:"Product Card · Wishlist",selector:".product-card .wishlist-heart",kind:"button",role:"secondary",group:"Buttons"},
@@ -28,8 +28,8 @@
     {id:"whatsapp-order",label:"Order · WhatsApp",selector:"#whatsappOrderButton",kind:"button",role:"success",group:"Buttons"},
     {id:"restock-submit",label:"Restock · Notify Me",selector:".pm-restock-form button[type='submit']",kind:"button",role:"success",group:"Buttons"},
     {id:"track-order-submit",label:"Order Tracking · Track Order",selector:"#trackForm button[type=submit]",kind:"button",role:"primary",group:"Buttons"},
-    {id:"heading",label:"Page Heading",selector:"h1, h2, .section-title",kind:"color",path:["colors","text"],group:"Typography"},
-    {id:"category",label:"Category / Search Area",selector:"#categories, .category-section, .search-results",kind:"color",path:["colors","surface2"],group:"Sections"}
+    {id:"heading",label:"Page Heading",selector:"h1, h2, .section-title",kind:"color",colorKey:"text",group:"Typography"},
+    {id:"category",label:"Category / Search Area",selector:"#categories, .category-section, .search-results",kind:"color",colorKey:"surface2",group:"Sections"}
   ];
   let api=null,theme=null,mode="dark",activeMode="visual",selected=null,history=[],historyIndex=-1,device="desktop",panel=null,highlight=null;
   const clone=value=>JSON.parse(JSON.stringify(value));
@@ -69,13 +69,13 @@
   function currentColor(){
     if(!selected)return "#ed394b";
     if(selected.kind==="button")return safeHex(ensureButtonStyle(selected).modes[mode].normal.background);
-    return safeHex(getPath(theme,selected.path));
+    return safeHex(theme.colors[mode][selected.colorKey]);
   }
   function changeColor(value){
     if(!selected)return;
     const color=safeHex(value);
     if(selected.kind==="button")ensureButtonStyle(selected).modes[mode].normal.background=color;
-    else setPath(theme,selected.path,color);
+    else theme.colors[mode][selected.colorKey]=color;
     commit();
   }
   function applyRadius(value){
