@@ -4,6 +4,7 @@ body[data-pm-theme="true"] {
   color: var(--white);
   font-family: var(--pm-font-body, "Hind Siliguri", sans-serif);
   font-size: calc(16px * var(--pm-font-scale, 1) * var(--pm-body-scale, 1));
+  line-height: var(--pm-line-height, 1.5);
   transition: background-color var(--pm-motion-speed, .22s) ease, color var(--pm-motion-speed, .22s) ease;
 }
 
@@ -27,9 +28,9 @@ body[data-pm-theme="true"] .track-result small {
   font-size: calc(0.82em * var(--pm-small-scale, 1));
 }
 
-body[data-pm-theme="true"] h1 { font-size: calc(clamp(2rem, 5vw, 4.2rem) * var(--pm-heading-scale, 1)); }
-body[data-pm-theme="true"] h2 { font-size: calc(clamp(1.45rem, 3vw, 2.2rem) * var(--pm-heading-scale, 1)); }
-body[data-pm-theme="true"] h3 { font-size: calc(clamp(1.1rem, 2.2vw, 1.5rem) * var(--pm-heading-scale, 1)); }
+body[data-pm-theme="true"] h1 { font-size: calc(clamp(2rem, 5vw, 4.2rem) * var(--pm-heading-scale, 1)); letter-spacing: var(--pm-heading-tracking, 0em); }
+body[data-pm-theme="true"] h2 { font-size: calc(clamp(1.45rem, 3vw, 2.2rem) * var(--pm-heading-scale, 1)); letter-spacing: var(--pm-heading-tracking, 0em); }
+body[data-pm-theme="true"] h3 { font-size: calc(clamp(1.1rem, 2.2vw, 1.5rem) * var(--pm-heading-scale, 1)); letter-spacing: var(--pm-heading-tracking, 0em); }
 
 body[data-pm-theme="true"] .site-header,
 body[data-pm-theme="true"] .product-card,
@@ -217,7 +218,7 @@ body[data-pm-motion="off"] * {
 /* Broader storefront surfaces and accessible pressed/selected states. */
 body[data-pm-theme="true"] .hero {
   background:
-    radial-gradient(ellipse at 80% 45%, color-mix(in srgb, var(--pm-accent) 18%, transparent) 0, transparent 38%),
+    radial-gradient(ellipse at 80% 45%, color-mix(in srgb, var(--pm-accent) var(--pm-hero-glow, 18%), transparent) 0, transparent 38%),
     linear-gradient(110deg, var(--surface2), var(--bg) 72%, var(--surface));
   border-color: var(--line);
 }
@@ -351,7 +352,7 @@ body[data-pm-theme="true"] .add-btn,
 body[data-pm-theme="true"] .detail-add,
 body[data-pm-theme="true"] .track-card button,
 body[data-pm-theme="true"] .bike-selector-admin-save {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--pm-primary) 88%, #ffffff), var(--pm-primary)) !important;
+  background: var(--pm-primary-gradient, linear-gradient(135deg, color-mix(in srgb, var(--pm-primary) 88%, #ffffff), var(--pm-primary))) !important;
   color: var(--pm-primary-text) !important;
   border-color: var(--pm-primary) !important;
   box-shadow: var(--pm-button-shadow) !important;
@@ -370,7 +371,7 @@ body[data-pm-theme="true"] .wishlist-toggle,
 body[data-pm-theme="true"] .bike-selector-open,
 body[data-pm-theme="true"] .pm-category-open,
 body[data-pm-theme="true"] .category-accordion-trigger {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--pm-action) 92%, #ffffff), var(--pm-action)) !important;
+  background: var(--pm-action-gradient, linear-gradient(120deg, color-mix(in srgb, var(--pm-action) 92%, #ffffff), var(--pm-action))) !important;
   color: var(--pm-action-text) !important;
   border-color: color-mix(in srgb, var(--pm-action) 78%, #ffffff) !important;
   text-shadow: none;
@@ -436,3 +437,8 @@ body[data-pm-theme="true"] ::selection {
 body[data-pm-theme="true"] {
   scrollbar-color: color-mix(in srgb, var(--pm-primary) 55%, var(--line)) var(--bg);
 }
+
+/* Advanced theme v3 tokens: header background, stock text, section spacing. */
+body[data-pm-theme="true"] .site-header { background-color: var(--pm-header-bg, var(--surface)); }
+body[data-pm-theme="true"] .product-stock.in-stock { color: var(--pm-stock, #8ee2aa); }
+body[data-pm-theme="true"] .section { padding-block: var(--pm-section-gap, 66px); }

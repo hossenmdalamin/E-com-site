@@ -154,3 +154,45 @@
 .theme-preview-product b{display:block;font-size:calc(16px * var(--preview-font-scale,1) * var(--preview-heading-scale,1));margin:8px 0 4px;color:var(--preview-text)}
 .theme-preview-price{display:block;color:var(--preview-primary);font-weight:700}
 @media (max-width: 980px){.theme-quick-grid,.theme-layout-row{grid-template-columns:1fr}}
+
+/* Advanced theme center v2 (2026-12): easy/advanced modes, sticky preview + publish bar. */
+.theme-mode-row{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:12px 0 4px}
+.theme-mode-toggle{display:inline-flex;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px}
+.theme-mode-toggle button{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:999px;font-weight:700;cursor:pointer;min-height:40px}
+.theme-mode-toggle button[aria-pressed="true"]{background:var(--red);color:#fff}
+.theme-mode-row .theme-help{flex:1;min-width:220px;margin:8px 0 0}
+.theme-v2-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,.85fr);gap:16px;align-items:start;margin-top:12px}
+.theme-v2-controls{min-width:0;display:grid;gap:16px}
+.theme-v2-preview{position:sticky;top:76px}
+.theme-easy-panel h4{margin:18px 0 8px;font-size:15px}
+.theme-easy-panel h4:first-child{margin-top:0}
+.theme-color-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--line)}
+.theme-color-row small{display:block}
+.theme-color-row input[type="color"]{width:52px;height:40px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
+.theme-v2-controls input[type="range"]{width:100%}
+.theme-publish-bar{position:sticky;bottom:10px;z-index:6;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:16px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.theme-publish-bar .theme-help{flex:1;min-width:200px;margin:0}
+.theme-preset[aria-pressed="true"]{outline:2px solid var(--red);outline-offset:1px}
+@media (max-width: 1020px){
+  .theme-v2-grid{grid-template-columns:1fr}
+  .theme-v2-preview{order:-1;position:sticky;top:8px;z-index:4;max-height:52vh;overflow:auto}
+}
+@media (prefers-reduced-motion: reduce){
+  .theme-mode-toggle button{transition:none}
+}
+
+/* Advanced theme center v3: preview element mapping + new token previews. */
+.theme-center .theme-preview-topbar{background:var(--preview-header-bg,var(--preview-surface))}
+.theme-center .theme-preview-hero{background-image:radial-gradient(ellipse at 80% 40%, color-mix(in srgb, var(--preview-accent) var(--preview-hero-glow,18%), transparent), transparent 65%);background-color:var(--preview-surface2)}
+.theme-center .theme-preview-canvas{line-height:var(--preview-line-height,1.5)}
+.theme-center .theme-preview-hero h3{letter-spacing:var(--preview-heading-tracking,0em)}
+.theme-center .theme-preview-primary{background:var(--preview-action-gradient,var(--preview-action))}
+.theme-center .theme-preview-buy{background:var(--preview-primary-gradient,var(--preview-primary));color:var(--preview-primary-text)}
+.theme-preview-stock{color:var(--preview-stock,#8ee2aa);font-weight:700;font-size:calc(12px * var(--preview-font-scale,1) * var(--preview-small-scale,1))}
+.theme-preview-canvas [data-preview-target]{cursor:pointer}
+.theme-preview-canvas [data-preview-target].is-highlighted{outline:2px dashed color-mix(in srgb,var(--preview-accent) 85%,#fff);outline-offset:3px}
+.theme-preview-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.theme-preview-legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.theme-preview-legend i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:inline-block;flex:0 0 auto}
+.theme-preview-target-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.theme-preview-target-info p{flex:1;min-width:200px;margin:0}

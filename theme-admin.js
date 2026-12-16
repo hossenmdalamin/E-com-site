@@ -11,13 +11,13 @@
   const DEFAULT_THEME = {
     id: "racing-red", name: "Racing Red",
     colors: {
-      dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",success:"#168a5a",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
-      light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",success:"#148455",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
+      dark: { primary:"#ed394b",primaryHover:"#c92338",primaryPressed:"#991d2d",primaryText:"#ffffff",secondary:"#202733",secondaryText:"#f4f6fa",accent:"#ff6878",success:"#168a5a",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",headerBg:"#121720",stock:"#8ee2aa",background:"#090b0f",surface:"#121720",surface2:"#1a222d",text:"#f4f6fa",muted:"#9ba7b6",border:"#2a3441",disabled:"#687384" },
+      light: { primary:"#d92338",primaryHover:"#b71d30",primaryPressed:"#8f1728",primaryText:"#ffffff",secondary:"#e8edf3",secondaryText:"#17202b",accent:"#c92338",success:"#148455",successText:"#ffffff",actionButton:"#c61fb1",actionButtonText:"#ffffff",headerBg:"#ffffff",stock:"#137547",background:"#f3f5f8",surface:"#ffffff",surface2:"#edf1f5",text:"#17202b",muted:"#687384",border:"#dce2e9",disabled:"#a6afba" }
     },
-    buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch"},
-    cards:{radius:14,imageRadius:10,shadow:true,border:true},
-    motion:{enabled:true,speed:1},
-    typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1,headingScale:1,bodyScale:1,buttonScale:1,smallScale:1}
+    buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch",gradient:true,glow:18},
+    cards:{radius:14,imageRadius:10,shadow:true,border:true,borderWidth:1,sectionGap:66},
+    motion:{enabled:true,speed:1,heroGlow:18},
+    typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1,headingScale:1,bodyScale:1,buttonScale:1,smallScale:1,headingTracking:0,lineHeight:1.5}
   };
   const PRESETS = [
     {id:"racing-red",name:"Racing Red",primary:"#ed394b",darkBg:"#090b0f",darkSurface:"#121720",lightBg:"#f3f5f8",lightSurface:"#ffffff"},
@@ -30,7 +30,7 @@
     ["primary","Primary Button (মূল বাটন)"],["primaryHover","Button Hover"],["primaryPressed","Button Pressed"],["primaryText","Button Text (বাটনের লেখা)"],
     ["actionButton","Header/Search/Cart/Catalogue বাটন রং"],["actionButtonText","Header/Search/Cart বাটনের লেখা"],
     ["secondary","Secondary Button (দ্বিতীয় বাটন)"],["secondaryText","Secondary Text"],["success","Order/Success Button (সবুজ বাটন)"],["successText","Success Button Text"],["accent","Accent"],["background","Page Background"],
-    ["surface","Card / Surface"],["surface2","Secondary Surface"],["text","Main Text (সব লেখা)"],["muted","Muted/Small Text"],["border","Border"],["disabled","Disabled"]
+    ["headerBg","Header Background (হেডারের ব্যাকগ্রাউন্ড)"],["stock","In Stock Text (স্টকে আছে লেখা)"],["surface","Card / Surface"],["surface2","Secondary Surface"],["text","Main Text (সব লেখা)"],["muted","Muted/Small Text"],["border","Border"],["disabled","Disabled"]
   ];
   const clone = value => JSON.parse(JSON.stringify(value));
   const clamp = (n,min,max) => Math.min(max,Math.max(min,Number(n)||0));
@@ -45,11 +45,11 @@
       if(colors&&typeof colors==="object")Object.keys(theme.colors[mode]).forEach(key=>{if(isHex(colors[key]))theme.colors[mode][key]=colors[key].toLowerCase()});
     });
     const b=candidate.buttons||{},c=candidate.cards||{},m=candidate.motion||{},t=candidate.typography||{};
-    theme.buttons={radius:clamp(b.radius??10,0,28),height:clamp(b.height??44,32,72),shadow:b.shadow!==false,borderWidth:clamp(b.borderWidth??1,0,4),paddingX:clamp(b.paddingX??18,6,36),paddingY:clamp(b.paddingY??10,4,24),textScale:clamp(b.textScale??1,.8,1.4),gap:clamp(b.gap??10,0,28),layout:["row","column"].includes(b.layout)?b.layout:"row",align:["flex-start","center","flex-end","stretch"].includes(b.align)?b.align:"stretch"};
-    theme.cards={radius:clamp(c.radius??14,0,28),imageRadius:clamp(c.imageRadius??10,0,24),shadow:c.shadow!==false,border:c.border!==false};
-    theme.motion={enabled:m.enabled!==false,speed:clamp(m.speed??1,.5,2)};
+    theme.buttons={radius:clamp(b.radius??10,0,28),height:clamp(b.height??44,32,72),shadow:b.shadow!==false,borderWidth:clamp(b.borderWidth??1,0,4),paddingX:clamp(b.paddingX??18,6,36),paddingY:clamp(b.paddingY??10,4,24),textScale:clamp(b.textScale??1,.8,1.4),gap:clamp(b.gap??10,0,28),layout:["row","column"].includes(b.layout)?b.layout:"row",align:["flex-start","center","flex-end","stretch"].includes(b.align)?b.align:"stretch",gradient:b.gradient!==false,glow:clamp(b.glow??18,0,40)};
+    theme.cards={radius:clamp(c.radius??14,0,28),imageRadius:clamp(c.imageRadius??10,0,24),shadow:c.shadow!==false,border:c.border!==false,borderWidth:clamp(c.borderWidth??1,0,4),sectionGap:clamp(c.sectionGap??66,40,110)};
+    theme.motion={enabled:m.enabled!==false,speed:clamp(m.speed??1,.5,2),heroGlow:clamp(m.heroGlow??18,0,60)};
     const fonts=["Hind Siliguri","Rajdhani","Arial","system-ui","Georgia"];
-    theme.typography={bodyFont:fonts.includes(t.bodyFont)?t.bodyFont:"Hind Siliguri",headingFont:fonts.includes(t.headingFont)?t.headingFont:"Rajdhani",scale:clamp(t.scale??1,.85,1.3),headingScale:clamp(t.headingScale??1,.8,1.6),bodyScale:clamp(t.bodyScale??1,.8,1.5),buttonScale:clamp(t.buttonScale??1,.8,1.5),smallScale:clamp(t.smallScale??1,.8,1.5)};
+    theme.typography={bodyFont:fonts.includes(t.bodyFont)?t.bodyFont:"Hind Siliguri",headingFont:fonts.includes(t.headingFont)?t.headingFont:"Rajdhani",scale:clamp(t.scale??1,.85,1.3),headingScale:clamp(t.headingScale??1,.8,1.6),bodyScale:clamp(t.bodyScale??1,.8,1.5),buttonScale:clamp(t.buttonScale??1,.8,1.5),smallScale:clamp(t.smallScale??1,.8,1.5),headingTracking:clamp(t.headingTracking??0,-.04,.08),lineHeight:clamp(t.lineHeight??1.5,1.2,1.9)};
     return theme;
   };
   const defaultConfig=()=>({version:1,defaultMode:"dark",publishedTheme:clone(DEFAULT_THEME),draftTheme:clone(DEFAULT_THEME),savedThemes:[],backups:[]});
@@ -103,6 +103,12 @@
       "--preview-secondary-text":colors.secondaryText,"--preview-accent":colors.accent,
       "--preview-success":colors.success||"#168a5a","--preview-success-text":colors.successText||"#ffffff",
       "--preview-action":colors.actionButton||colors.primary,"--preview-action-text":colors.actionButtonText||"#ffffff",
+      "--preview-header-bg":colors.headerBg||colors.surface,"--preview-stock":colors.stock||"#8ee2aa",
+      "--preview-primary-gradient":draft.buttons.gradient===false?colors.primary:"linear-gradient(135deg, color-mix(in srgb, "+colors.primary+" 88%, #ffffff), "+colors.primary+")",
+      "--preview-action-gradient":draft.buttons.gradient===false?(colors.actionButton||colors.primary):"linear-gradient(120deg, color-mix(in srgb, "+(colors.actionButton||colors.primary)+" 92%, #ffffff), "+(colors.actionButton||colors.primary)+")",
+      "--preview-hero-glow":String(draft.motion.heroGlow??18)+"%",
+      "--preview-heading-tracking":String(draft.typography.headingTracking||0)+"em",
+      "--preview-line-height":String(draft.typography.lineHeight||1.5),
       "--preview-button-radius":draft.buttons.radius+"px","--preview-button-height":draft.buttons.height+"px","--preview-button-border-width":draft.buttons.borderWidth+"px",
       "--preview-button-padding-x":(draft.buttons.paddingX||18)+"px","--preview-button-padding-y":(draft.buttons.paddingY||10)+"px",
       "--preview-button-font-scale":String(draft.buttons.textScale||1),"--preview-button-gap":(draft.buttons.gap||10)+"px",
@@ -116,7 +122,7 @@
       "--preview-small-scale":String(draft.typography.smallScale||1),
       "--preview-button-shadow":draft.buttons.shadow?"0 5px 14px rgba(0,0,0,.18)":"none",
       "--preview-card-shadow":draft.cards.shadow?"0 8px 20px rgba(0,0,0,.15)":"none",
-      "--preview-card-border":draft.cards.border?"1px solid "+colors.border:"1px solid transparent",
+      "--preview-card-border":draft.cards.border?(draft.cards.borderWidth??1)+"px solid "+colors.border:"1px solid transparent",
       "--preview-motion-speed":String(.22*draft.motion.speed)+"s"
     };
     Object.entries(vars).forEach(([key,value])=>canvas.style.setProperty(key,value));
@@ -126,6 +132,8 @@
     if(action){action.dataset.layout=draft.buttons.layout||"row";action.dataset.align=draft.buttons.align||"stretch";}
     document.querySelectorAll("[data-preview-layout]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.previewLayout===draft.buttons.layout)));
     document.querySelectorAll("[data-preview-align]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.previewAlign===draft.buttons.align)));
+    document.querySelectorAll("[data-preview-swatch]").forEach(el=>{const k=el.dataset.previewSwatch;if(colors[k])el.style.backgroundColor=colors[k];});
+    syncPreviewHighlight();
   }
   function markCustom(){draft.id="custom";draft.name="Custom Theme";renderPresets()}
   function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
@@ -200,6 +208,7 @@
     const rgb=hexToRgb(hex);$("themeRgbR").value=rgb.r;$("themeRgbG").value=rgb.g;$("themeRgbB").value=rgb.b;
     $("themeHexHint").textContent=hex.toUpperCase()+" · RGB "+Object.values(hexToRgb(hex)).join(", ");
     drawWheel();drawSpectrum();syncColorFields();
+    try{showPreviewTargetInfo(targetKey());}catch(_){}
   }
   function renderColorFields(){
     const palette=activePalette();
@@ -247,6 +256,13 @@
     setVal("themeSmallScale",Math.round((draft.typography.smallScale||1)*100)); setTxt("themeSmallScaleValue",Math.round((draft.typography.smallScale||1)*100)+"%");
     setChk("themeMotionEnabled",draft.motion.enabled);
     setVal("themeMotionSpeed",Math.round(draft.motion.speed*100)); setTxt("themeMotionSpeedValue",(draft.motion.speed).toFixed(2)+"×");
+    setVal("themeButtonGlow",draft.buttons.glow??18); setTxt("themeButtonGlowValue",(draft.buttons.glow??18)+"%");
+    setChk("themeButtonGradient",draft.buttons.gradient!==false);
+    setVal("themeCardBorderWidth",draft.cards.borderWidth??1); setTxt("themeCardBorderWidthValue",(draft.cards.borderWidth??1)+" px");
+    setVal("themeSectionGap",draft.cards.sectionGap??66); setTxt("themeSectionGapValue",(draft.cards.sectionGap??66)+" px");
+    setVal("themeHeadingTracking",Math.round((draft.typography.headingTracking||0)*100)); setTxt("themeHeadingTrackingValue",Math.round((draft.typography.headingTracking||0)*100)/100+"em");
+    setVal("themeLineHeight",Math.round((draft.typography.lineHeight||1.5)*100)); setTxt("themeLineHeightValue",Math.round((draft.typography.lineHeight||1.5)*100)+"%");
+    setVal("themeHeroGlow",draft.motion.heroGlow??18); setTxt("themeHeroGlowValue",(draft.motion.heroGlow??18)+"%");
     const qp=$("themeQuickPrimaryColor"); const qh=$("themeQuickPrimaryHex");
     const qa=$("themeQuickActionColor"); const qah=$("themeQuickActionHex");
     const pmode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";
@@ -254,6 +270,9 @@
     const acol=(draft.colors[pmode]&&(draft.colors[pmode].actionButton||draft.colors[pmode].primary))||draft.colors.dark.primary;
     if(qp) qp.value=pcol; if(qh) qh.textContent=pcol.toUpperCase();
     if(qa) qa.value=acol; if(qah) qah.textContent=acol.toUpperCase();
+    const qs=$("themeQuickSuccessColor"); const qsh=$("themeQuickSuccessHex");
+    const scol=(draft.colors[pmode]&&(draft.colors[pmode].success||"#168a5a"))||"#168a5a";
+    if(qs) qs.value=scol; if(qsh) qsh.textContent=scol.toUpperCase();
     // sync layout/align buttons
     document.querySelectorAll('[data-preview-layout]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewLayout===draft.buttons.layout)));
     document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewAlign===draft.buttons.align)));
@@ -386,17 +405,73 @@
   bindRange("themeButtonTextScale",v=>draft.typography.buttonScale=v/100);
   bindRange("themeSmallScale",v=>draft.typography.smallScale=v/100);
   bindRange("themeMotionSpeed",v=>draft.motion.speed=v/100);
+  bindRange("themeButtonGlow",v=>draft.buttons.glow=v);
+  bindRange("themeCardBorderWidth",v=>draft.cards.borderWidth=v);
+  bindRange("themeSectionGap",v=>draft.cards.sectionGap=v);
+  bindRange("themeHeadingTracking",v=>draft.typography.headingTracking=v/100);
+  bindRange("themeLineHeight",v=>draft.typography.lineHeight=v/100);
+  bindRange("themeHeroGlow",v=>draft.motion.heroGlow=v);
   document.querySelectorAll('[data-preview-layout]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.layout=btn.dataset.previewLayout;renderControls();updatePreview();}));
   document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.align=btn.dataset.previewAlign;renderControls();updatePreview();}));
   const qp=$("themeQuickPrimaryColor"); if(qp) qp.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].primary=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
-  const qpick=$("themeQuickPrimaryPick"); if(qpick) qpick.addEventListener('click',()=>{const t=$("themeColorTarget"); if(t) t.value='primary'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  function setThemeMode(mode){
+    const adv=mode==="advanced";
+    const wrap=$("themeAdvancedWrap"); if(wrap) wrap.hidden=!adv;
+    document.querySelectorAll("[data-theme-mode]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.themeMode==="advanced")===adv)));
+    try{localStorage.setItem("pm_theme_center_mode",adv?"advanced":"easy")}catch(_){}
+  }
+  document.querySelectorAll("[data-theme-mode]").forEach(b=>b.addEventListener("click",()=>setThemeMode(b.dataset.themeMode)));
+  try{setThemeMode(localStorage.getItem("pm_theme_center_mode")==="advanced"?"advanced":"easy")}catch(_){setThemeMode("easy")}
+  const qpick=$("themeQuickPrimaryPick"); if(qpick) qpick.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='primary'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
   const qa=$("themeQuickActionColor"); if(qa) qa.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].actionButton=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
-  const qap=$("themeQuickActionPick"); if(qap) qap.addEventListener('click',()=>{const t=$("themeColorTarget"); if(t) t.value='actionButton'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const qap=$("themeQuickActionPick"); if(qap) qap.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='actionButton'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const qs2=$("themeQuickSuccessColor"); if(qs2) qs2.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].success=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
+  const qsp=$("themeQuickSuccessPick"); if(qsp) qsp.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='success'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const PREVIEW_TARGET_LABELS={primary:["মূল বাটন (কার্টে যোগ/ট্র্যাক/checkout)","Primary Button (মূল বাটন)"],actionButton:["Search / Cart / Catalogue বাটন","Header/Search/Cart/Catalogue বাটন রং"],success:["অর্ডার বাটন (সবুজ)","Order/Success Button (সবুজ বাটন)"],secondary:["কার্ট দেখুন / দ্বিতীয় বাটন","Secondary Button (দ্বিতীয় বাটন)"],background:["পেজের ব্যাকগ্রাউন্ড","Page Background"],surface:["কার্ডের ব্যাকগ্রাউন্ড","Card / Surface"],surface2:["হিরো সেকশনের ব্যাকগ্রাউন্ড","Secondary Surface"],text:["বড় লেখা / শিরোনাম","Main Text (সব লেখা)"],muted:["ছোট হালকা লেখা","Muted/Small Text"],accent:["Accent — জোর দেওয়া লেখা ও লিংক","Accent"],headerBg:["হেডারের ব্যাকগ্রাউন্ড","Header Background (হেডারের ব্যাকগ্রাউন্ড)"],stock:["“ইন স্টক” লেখা","In Stock Text (স্টকে আছে লেখা)"]};
+  let previewTargetKey=null;
+  function syncPreviewHighlight(){
+    const key=previewTargetKey||targetKey();
+    document.querySelectorAll("[data-preview-target]").forEach(el=>el.classList.toggle("is-highlighted",el.dataset.previewTarget===key));
+  }
+  function showPreviewTargetInfo(key){
+    if(!key)return; previewTargetKey=key;
+    const info=$("themePreviewTargetInfo"),label=PREVIEW_TARGET_LABELS[key];
+    if(info&&label){
+      const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";
+      const hex=(draft.colors[mode]&&draft.colors[mode][key])||"";
+      info.textContent="এই অংশ: "+label[0]+" — রং বদলাতে "+label[1]+(hex?" ("+hex.toUpperCase()+")":"");
+    }
+    syncPreviewHighlight();
+  }
+  const previewCanvasEl=$("themePreviewCanvas");
+  if(previewCanvasEl){
+    previewCanvasEl.addEventListener("click",e=>{
+      const t=e.target.closest("[data-preview-target]"); if(!t)return;
+      const key=t.dataset.previewTarget;
+      if($("themeColorTarget")&&COLOR_KEYS.some(x=>x[0]===key)){$("themeColorTarget").value=key;renderColorPicker();}
+      showPreviewTargetInfo(key);
+    });
+    previewCanvasEl.addEventListener("pointerover",e=>{
+      const t=e.target.closest("[data-preview-target]"); if(t) showPreviewTargetInfo(t.dataset.previewTarget);
+    });
+  }
+  const previewEditBtn=$("themePreviewTargetEdit");
+  if(previewEditBtn) previewEditBtn.addEventListener("click",()=>{
+    const key=previewTargetKey||targetKey();
+    const quick={primary:"themeQuickPrimaryColor",actionButton:"themeQuickActionColor",success:"themeQuickSuccessColor"}[key];
+    if(quick){setThemeMode("easy");const el=$(quick);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});try{el.focus({preventScroll:true})}catch(_){el.focus()}}return;}
+    setThemeMode("advanced");
+    if($("themeColorTarget"))$("themeColorTarget").value=key;
+    renderColorPicker();
+    const tab=document.querySelector('[data-theme-tab="colors"]'); if(tab)tab.click();
+    const nc=$("themeNativeColor"); if(nc)nc.scrollIntoView({behavior:"smooth",block:"center"});
+  });
   const bindCheck=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("change",event=>{recordHistory();markCustom();update(event.target.checked);renderControls();updatePreview()});};
   bindCheck("themeButtonShadow",v=>draft.buttons.shadow=v);
   bindCheck("themeCardShadow",v=>draft.cards.shadow=v);
   bindCheck("themeCardBorder",v=>draft.cards.border=v);
   bindCheck("themeMotionEnabled",v=>draft.motion.enabled=v);
+  bindCheck("themeButtonGradient",v=>draft.buttons.gradient=v);
   $("themeBodyFont").addEventListener("change",e=>{recordHistory();markCustom();draft.typography.bodyFont=e.target.value;updatePreview()});
   $("themeHeadingFont").addEventListener("change",e=>{recordHistory();markCustom();draft.typography.headingFont=e.target.value;updatePreview()});
   $("themeDefaultMode").addEventListener("change",e=>{recordHistory();config.defaultMode=e.target.value;recordHistory();renderControls();updatePreview()});
