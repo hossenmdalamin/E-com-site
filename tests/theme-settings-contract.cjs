@@ -121,7 +121,7 @@ for (const state of ["normal", "hover", "active", "loading", "disabled"]) {
   assert.ok(editor.includes('"' + state + '"'), "designer must expose the " + state + " state");
 }
 assert.match(engine, /focus:\s*\{\s*ring:/, "engine must preserve a separate keyboard focus color");
-assert.match(editor, /buttonEditorState===\"focus\"/, "designer must expose a dedicated keyboard focus editor");
+assert.ok(editor.includes('buttonEditorState==="focus"'), "designer must expose a dedicated keyboard focus editor");
 for (const selector of [":hover", ":active", ":focus-visible", ":disabled", "[aria-busy=\"true\"]"]) {
   assert.ok(css.includes(selector), "individual buttons must style " + selector);
 }
