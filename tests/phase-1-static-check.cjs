@@ -101,12 +101,12 @@ for (const file of ["supabase/functions/Steadfast_integration/index.ts", "supaba
 }
 
 const adminDeleteSource = fs.readFileSync("admin.js", "utf8");
-const storefrontDeleteSource = app.slice(app.indexOf("async function deleteProduct"), app.indexOf("\\nasync function optimizeProductImage"));
-const standaloneDeleteSource = adminDeleteSource.slice(adminDeleteSource.indexOf("async function deleteProduct"), adminDeleteSource.indexOf("\\nfunction orderLine"));
+const storefrontDeleteSource = app.slice(app.indexOf("async function deleteProduct"), app.indexOf("\nasync function optimizeProductImage"));
+const standaloneDeleteSource = adminDeleteSource.slice(adminDeleteSource.indexOf("async function deleteProduct"), adminDeleteSource.indexOf("\nfunction orderLine"));
 for (const [name, source] of [["storefront", storefrontDeleteSource], ["admin", standaloneDeleteSource]]) {
-  assert.ok(source.includes('.select("*")'), name + " product deletion must read available media fields without assuming optional columns");
-  assert.ok(source.includes('.delete().eq('), name + " product deletion must delete the selected product");
-  assert.ok(!/if\\s*\\(!mediaCleanup\\)\\s*return/.test(source), name + " media cleanup must never block product deletion");
+  assert.ok(/\.select\(["']\*["']\)/.test(source), name + " product deletion must read available media fields without assuming optional columns");
+  assert.ok(source.includes(".delete().eq("), name + " product deletion must delete the selected product");
+  assert.ok(!source.includes("if(!mediaCleanup)return") && !source.includes("if (!mediaCleanup) return"), name + " media cleanup must never block product deletion");
   assert.ok(source.includes("removeUnreferencedUrls"), name + " should attempt safe orphaned-media cleanup when the helper is available");
 }
 console.log("Phase 1 static security, CSP staging, CORS and storage checks passed.");
