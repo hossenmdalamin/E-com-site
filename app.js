@@ -197,7 +197,7 @@ async function deleteCategory(name){
    const {data:children,error:childError}=await db.from("categories").select("name").eq("parent_name",name);
    if(childError){toast(childError.message);return}
    const childNames=(children||[]).map(c=>c.name),names=[name,...childNames];
-   const message=childNames.length?'আপনি কি "'+name+'" Category এবং এর '+childNames.length+'টি Sub-category Delete করতে চান? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য Delete হবে না।':'আপনি কি "'+name+'" Category-টি Delete করতে চান? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য Delete হবে না।'; কোনো পণ্য ডিলিট হবে না।':'"'+name+'" ক্যাটাগরি মুছবেন? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য ডিলিট হবে না।';
+   const message=childNames.length?'আপনি কি "'+name+'" Category এবং এর '+childNames.length+'টি Sub-category Delete করতে চান? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য Delete হবে না।':'আপনি কি "'+name+'" Category-টি Delete করতে চান? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য Delete হবে না।';
    if(!confirm(message))return;
    const {error:moveError}=await db.from("products").update({category:""}).in("category",names);
    if(moveError){toast("পণ্যের ক্যাটাগরি খালি করা যায়নি: "+moveError.message);return}
