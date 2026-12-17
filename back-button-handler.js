@@ -1,14 +1,16 @@
 /* Global Android/browser Back handling for in-page overlays.
-   Existing cart and category drawers keep their own history handlers. */
+   Cart and category drawers retain their existing history handlers. */
 (() => {
   "use strict";
 
   const STATE_KEY = "pmOverlayBack";
-  const entries = [];
+  const openStack = [];
   let sequence = 0;
+  let historyToken = null;
+  let historyEntryActive = false;
   let ignoreNextPop = false;
 
-  function activeItems() {
+  function getActiveItems() {
     const items = [];
     const selector = [
       ".modal.show",
@@ -19,8 +21,7 @@
     ].join(",");
 
     document.querySelectorAll(selector).forEach((element) => {
-      if (element.id === "pmCategoryDialog") return; // already history-aware in app.js
-      if (element.id === "cartDrawer") return;       // already history-aware in app.js
+      if (element.id === "pmCategoryDialog" || element.id === "cartDrawer") return;
       items.push({ key: element.id || element, element });
     });
 
@@ -35,7 +36,6 @@
     const element = item.element;
     if (!element || !element.isConnected || element.hidden) return false;
     if (element.matches(".modal")) return element.classList.contains("show");
-    if (element.id === "bikeSelectorAdminTools") return !element.hidden;
     return true;
   }
 
@@ -52,7 +52,6 @@
 
     const element = item.element;
     if (!element || !element.isConnected) return;
-
     if (element.id === "photoEditorModal" && typeof window.closePhotoEditor === "function") {
       window.closePhotoEditor();
       return;
@@ -75,50 +74,74 @@
     if (element.id === "compareModal") document.getElementById("compareOpen")?.focus?.();
   }
 
-  function syncHistoryWithOverlays() {
-    const active = activeItems();
+  function pushOverlayHistoryEntry() {
+    historyToken = "overlay-" + (++sequence) + "-" + Date.now().toString(36);
+    history.pushState({ ...(history.state || {}), [STATE_KEY]: historyToken }, "", location.href);
+    historyEntryActive = true;
+  }
+
+  function syncOverlays() {
+    const active = getActiveItems();
     const activeKeys = new Set(active.map((item) => item.key));
 
-    // If a user closed an overlay with its own close button, discard its
-    // matching history entry so the next Back press does not close the page.
-    while (entries.length && !activeKeys.has(entries[entries.length - 1].item.key)) {
-      const removed = entries.pop();
-      if (history.state?.[STATE_KEY] === removed.token) {
-        ignoreNextPop = true;
-        history.back();
-        return;
-      }
+    // Preserve opening order while removing overlays closed by their own UI.
+    for (let i = openStack.length - 1; i >= 0; i--) {
+      if (!activeKeys.has(openStack[i].key)) openStack.splice(i, 1);
     }
-
-    // Push one same-URL history entry for each newly opened overlay.
     active.forEach((item) => {
-      if (entries.some((entry) => entry.item.key === item.key)) return;
-      const token = "overlay-" + (++sequence) + "-" + Date.now().toString(36);
-      entries.push({ item, token });
-      history.pushState({ ...(history.state || {}), [STATE_KEY]: token }, "", location.href);
+      if (!openStack.some((entry) => entry.key === item.key)) openStack.push(item);
     });
+
+    // One history entry represents the whole open-overlay stack. This avoids
+    // stale entries when a parent dialog closes several nested panels at once.
+    if (openStack.length && !historyEntryActive) pushOverlayHistoryEntry();
+
+    // If the last overlay was closed manually while our entry is current,
+    // remove that entry. If another drawer sits above it, clean it when Back
+    // returns to this same-URL entry instead of navigating away.
+    if (!openStack.length && historyEntryActive && history.state?.[STATE_KEY] === historyToken) {
+      ignoreNextPop = true;
+      historyEntryActive = false;
+      history.back();
+    }
   }
 
   window.addEventListener("popstate", (event) => {
     if (ignoreNextPop) {
       ignoreNextPop = false;
-      syncHistoryWithOverlays();
+      historyToken = null;
       return;
     }
 
-    const top = entries[entries.length - 1];
-    if (!top) return;
+    // Back may have closed a later cart/category drawer. In that case the
+    // browser has returned to our overlay entry, so keep our overlay open.
+    if (historyEntryActive && event.state?.[STATE_KEY] === historyToken) {
+      if (!openStack.length) {
+        const state = { ...(event.state || {}) };
+        delete state[STATE_KEY];
+        history.replaceState(state, "", location.href);
+        historyEntryActive = false;
+        historyToken = null;
+      }
+      return;
+    }
 
-    // A later overlay (or the cart/category drawer) may have been opened
-    // above this one. If Back returned to this entry, leave it open.
-    if (event.state?.[STATE_KEY] === top.token) return;
+    if (!openStack.length) {
+      historyEntryActive = false;
+      historyToken = null;
+      return;
+    }
 
-    entries.pop();
-    closeItem(top.item);
-    syncHistoryWithOverlays();
+    const top = openStack.pop();
+    closeItem(top);
+    if (openStack.length) pushOverlayHistoryEntry();
+    else {
+      historyEntryActive = false;
+      historyToken = null;
+    }
   });
 
-  const observer = new MutationObserver(syncHistoryWithOverlays);
+  const observer = new MutationObserver(syncOverlays);
   observer.observe(document.documentElement, {
     subtree: true,
     childList: true,
@@ -126,5 +149,5 @@
     attributeFilter: ["class", "hidden", "aria-hidden"]
   });
 
-  syncHistoryWithOverlays();
+  syncOverlays();
 })();
