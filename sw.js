@@ -3,7 +3,7 @@ const APP_SHELL = [
   "./index.html",
   "./track.html",
   "./styles.css?v=impeccable-polish-v1",
-  "./app.js?v=theme-center-v2",
+  "./app.js?v=named-delete-confirm-v2",
   "./manifest.json",
   "./icon.svg",
   "./i18n.js?v=bilingual-stable-v3",
