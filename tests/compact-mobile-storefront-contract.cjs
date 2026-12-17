@@ -93,6 +93,6 @@ assert.deepEqual(sortFixtures.map(product=>product.id),["older","no-date","range
 assert.match(sw,/parts-market-pwa-theme-center-v14/);
 assert.match(index,/styles\.css\?v=impeccable-polish-v1/);
 assert.ok(index.includes("app.js?v=product-delete-fix-v1"));
-assert.ok(index.includes("sw.js?v=theme-center-v2"));
+assert.ok(index.includes("sw.js?v=global-back-v1"));
 assert.ok(sw.includes("app.js?v=named-delete-confirm-v2"));
 console.log("PASS: compact mobile header, mini hero, horizontal category quick-nav, preserved category drawer, full-width top contact row, single-line social/theme controls, bottom navigation, safe-area spacing and versioned PWA assets.");
