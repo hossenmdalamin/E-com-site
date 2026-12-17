@@ -64,6 +64,18 @@ for (const marker of ["Visual Editing","Settings Editing","pmEditorUndo","pmEdit
 }
 assert.ok(previewEditor.includes("api.saveDraft()"), "Editor Save Draft action must persist to private Theme Settings");
 assert.ok(previewEditor.includes("event.preventDefault()"), "Visual selection must not trigger storefront actions");
+
+for (const marker of [
+  'id:"buttons-global"', "settingsOnly:true", "button-global",
+  "pmEditorGlobalRadius", "pmEditorGlobalHeight", "pmEditorGlobalPaddingX",
+  "pmEditorGlobalPaddingY", "pmEditorGlobalBorderWidth", "pmEditorGlobalTextScale",
+  "pmEditorGlobalShadow", "pmEditorGlobalGradient", "pmEditorAppearance",
+  "pmEditorHeight", "pmEditorPaddingX", "pmEditorPaddingY", "pmEditorFontSize",
+  "pmEditorFontWeight", "pmEditorBorderWidth", "pmEditorShadow",
+  "function updateButtonProperty", "function bindButtonRange"
+]) assert.ok(previewEditor.includes(marker), "Missing Live Preview button shape/size control: " + marker);
+assert.ok(previewCss.includes(".pm-editor-control"), "Live Preview range controls need dedicated styling");
+assert.ok(previewHtml.includes("theme-live-preview-v2"), "Live Preview assets must use a new cache version");
 assert.ok(previewCss.includes("pm-editor-selected"));
 assert.ok(headers.includes("/live-preview\n  Cache-Control: no-store"));
 
