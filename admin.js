@@ -317,19 +317,20 @@ async function saveProduct(e){
 }
 async function deleteProduct(id){
  if(!confirm('এই পণ্যটি মুছবেন?'))return;
- const mediaCleanup=window.PMProductMediaCleanup;
- if(!mediaCleanup)return toast('ছবি পরিষ্কারের নিরাপদ মডিউল লোড হয়নি।');
- const previous=await db.from('products').select('id,image_url,images,variants').eq('id',id).maybeSingle();
- if(previous.error)return toast('প্রোডাক্টের ছবি যাচাই করা যায়নি: '+previous.error.message);
+ const previous=await db.from('products').select('*').eq('id',id).maybeSingle();
+ if(previous.error)return toast('প্রোডাক্টের তথ্য যাচাই করা যায়নি: '+previous.error.message);
  if(!previous.data)return toast('প্রোডাক্টটি আর পাওয়া যাচ্ছে না।');
  const removed=await db.from('products').delete().eq('id',id).select('id');
- if(removed.error)return toast(removed.error.message);
- if(!removed.data?.length)return toast('প্রোডাক্ট ডিলিট নিশ্চিত করা যায়নি; কোনো ছবি মুছিনি।');
+ if(removed.error)return toast('প্রোডাক্ট ডিলিট হয়নি: '+removed.error.message);
+ if(!removed.data?.length)return toast('প্রোডাক্ট ডিলিট হয়নি। আপনার Admin permission অথবা Database RLS policy পরীক্ষা করুন।');
  let cleanupMessage='';
- try{
-  const result=await mediaCleanup.removeUnreferencedUrls(db,mediaCleanup.collectProductMediaUrls(previous.data),CFG.SUPABASE_URL);
-  if(result.failures.length)cleanupMessage=' প্রোডাক্ট ডিলিট হয়েছে; কিছু পুরোনো ছবি Storage-এ রয়ে গেছে। Cleanup tool দিয়ে আবার চেষ্টা করুন।';
- }catch(error){console.warn('Deleted product media cleanup deferred:',error);cleanupMessage=' প্রোডাক্ট ডিলিট হয়েছে; ছবি যাচাই করা যায়নি, তাই Storage-এর ছবি মুছিনি।';}
+ const mediaCleanup=window.PMProductMediaCleanup;
+ if(mediaCleanup){
+  try{
+   const result=await mediaCleanup.removeUnreferencedUrls(db,mediaCleanup.collectProductMediaUrls(previous.data),CFG.SUPABASE_URL);
+   if(result.failures.length)cleanupMessage=' কিছু পুরোনো ছবি Storage-এ রয়ে গেছে; Cleanup tool দিয়ে পরে আবার চেষ্টা করুন।';
+  }catch(error){console.warn('Deleted product media cleanup deferred:',error);cleanupMessage=' পণ্য ডিলিট হয়েছে; ছবি যাচাই করা যায়নি, তাই Storage-এর ছবি মুছিনি।';}
+ }else cleanupMessage=' পণ্য ডিলিট হয়েছে; ছবি পরিষ্কারের মডিউল লোড হয়নি, তাই Storage-এর ছবি মুছিনি।';
  await refresh();toast('প্রোডাক্ট ডিলিট হয়েছে।'+cleanupMessage);
 }
 function orderLine(o){return '<div class="admin-row"><span><b data-no-translate>#'+esc(o.id)+' · '+esc(o.customer_name)+'</b><small data-no-translate>'+esc(o.phone)+' · '+money(o.total)+'</small></span><i class="status '+esc(o.status)+'">'+esc(o.status)+'</i></div>'}async function callSteadfast(action,id,button){
