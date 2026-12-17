@@ -6,6 +6,7 @@
   const MODES=["dark","light"];
   const descriptors=[
     {id:"page",label:"Page Background",selector:"body",kind:"color",colorKey:"background",group:"Global"},
+    {id:"buttons-global",label:"All Buttons · Global Style",selector:"",kind:"button-global",group:"Buttons",settingsOnly:true},
     {id:"header",label:"Store Header",selector:".site-header",kind:"color",colorKey:"headerBg",group:"Header"},
     {id:"surface",label:"Product Card",selector:".product-card",kind:"color",colorKey:"surface",group:"Product Card"},
     {id:"product-card-details",label:"Product Card · View Details",selector:".product-card .product-details-link",kind:"button",role:"primary",group:"Buttons"},
@@ -69,30 +70,44 @@
   function currentColor(){
     if(!selected)return "#ed394b";
     if(selected.kind==="button")return safeHex(ensureButtonStyle(selected).modes[mode].normal.background);
+    if(selected.kind==="button-global")return safeHex(theme.colors[mode].primary);
     return safeHex(theme.colors[mode][selected.colorKey]);
   }
   function changeColor(value){
     if(!selected)return;
     const color=safeHex(value);
     if(selected.kind==="button")ensureButtonStyle(selected).modes[mode].normal.background=color;
+    else if(selected.kind==="button-global")return;
     else theme.colors[mode][selected.colorKey]=color;
     commit();
   }
   function applyRadius(value){
     const n=Math.max(0,Math.min(32,Number(value)||0));
     if(selected?.kind==="button")ensureButtonStyle(selected).radius=n;
+    else if(selected?.kind==="button-global")theme.buttons.radius=n;
     else if(selected?.id==="surface")theme.cards.radius=n;
     else theme.buttons.radius=n;
     commit();
   }
+  function updateButtonProperty(property,value){
+    if(!selected)return;
+    const config=selected.kind==="button-global"?theme.buttons:(selected.kind==="button"?ensureButtonStyle(selected):null);
+    if(!config)return;
+    config[property]=value;
+    commit();
+  }
+  function bindButtonRange(id,property){
+    const control=$(id);if(!control)return;
+    control.addEventListener("input",event=>{updateButtonProperty(property,Number(event.target.value));pushHistory()});
+  }
   function findDescriptor(element){
-    return descriptors.find(item=>item.id!=="page"&&(()=>{try{return element.matches(item.selector)||element.closest(item.selector)}catch(_){return false}})());
+    return descriptors.find(item=>item.id!=="page"&&!item.settingsOnly&&(()=>{try{return element.matches(item.selector)||element.closest(item.selector)}catch(_){return false}})());
   }
   function clearHighlight(){document.querySelectorAll(".pm-editor-selected").forEach(el=>el.classList.remove("pm-editor-selected"))}
   function selectElement(element,descriptor){
     selected=descriptor;clearHighlight();
-    const matched=descriptor.id==="page"?[document.body]:[...document.querySelectorAll(descriptor.selector)].slice(0,1);
-    const actual=element&&descriptor.id!=="page"?(element.matches(descriptor.selector)?element:element.closest(descriptor.selector)):matched[0];
+    const matched=descriptor.id==="buttons-global"?[]:(descriptor.id==="page"?[document.body]:[...document.querySelectorAll(descriptor.selector)].slice(0,1));
+    const actual=element&&descriptor.id!=="page"&&descriptor.id!=="buttons-global"?(element.matches(descriptor.selector)?element:element.closest(descriptor.selector)):matched[0];
     highlight=actual||matched[0]||null;if(highlight)highlight.classList.add("pm-editor-selected");
     renderControls();
   }
@@ -100,12 +115,50 @@
     if(!panel)return;
     panel.querySelectorAll("[data-pm-editor-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pmEditorMode===activeMode)));
     const title=$("pmEditorSelectionTitle"),desc=$("pmEditorSelectionDesc"),picker=$("pmEditorColor"),radius=$("pmEditorRadius"),radiusWrap=$("pmEditorRadiusWrap"),empty=$("pmEditorEmpty"),controls=$("pmEditorControls"),fontWrap=$("pmEditorFontWrap");
-    if(!selected){title.textContent="কোনো Element নির্বাচন করা হয়নি";desc.textContent="Visual Mode-এ ওয়েবসাইটের কোনো অংশে ক্লিক করুন, অথবা Settings Mode থেকে Section নির্বাচন করুন।";empty.hidden=false;controls.hidden=true;return}
-    empty.hidden=true;controls.hidden=false;title.textContent=selected.label;desc.textContent=selected.group+" • "+(selected.kind==="button"?"শুধু নির্বাচিত বাটনের Style":"নির্বাচিত Section-এর Color");
-    picker.value=currentColor();
-    radiusWrap.hidden=!(selected.kind==="button"||selected.id==="surface");
+    const colorWrap=$("pmEditorColorWrap"),buttonControls=$("pmEditorButtonControls"),globalControls=$("pmEditorGlobalButtonControls"),individualControls=$("pmEditorIndividualButtonControls");
+    if(!selected){
+      title.textContent="কোনো Element নির্বাচন করা হয়নি";
+      desc.textContent="Visual Mode-এ ওয়েবসাইটের কোনো অংশে ক্লিক করুন, অথবা Settings Mode থেকে Section নির্বাচন করুন।";
+      empty.hidden=false;controls.hidden=true;return;
+    }
+    const isGlobalButton=selected.kind==="button-global",isIndividualButton=selected.kind==="button";
+    empty.hidden=true;controls.hidden=false;
+    title.textContent=selected.label;
+    desc.textContent=selected.group+" • "+(isGlobalButton?"সব বাটনের Global Shape ও Size":(isIndividualButton?"শুধু নির্বাচিত বাটনের Color ও Style":"নির্বাচিত Section-এর Color"));
+    colorWrap.hidden=isGlobalButton;
+    if(!isGlobalButton)picker.value=currentColor();
+    radiusWrap.hidden=!(isIndividualButton||selected.id==="surface");
+    buttonControls.hidden=!(isGlobalButton||isIndividualButton);
+    globalControls.hidden=!isGlobalButton;
+    individualControls.hidden=!isIndividualButton;
+    if(isGlobalButton){
+      const b=theme.buttons;
+      const setRange=(id,value,outputId,suffix)=>{const input=$(id),output=$(outputId);if(input)input.value=String(value);if(output)output.textContent=(suffix==="×"?Number(value).toFixed(2):value)+suffix};
+      setRange("pmEditorGlobalRadius",b.radius,"pmEditorGlobalRadiusValue"," px");
+      setRange("pmEditorGlobalHeight",b.height,"pmEditorGlobalHeightValue"," px");
+      setRange("pmEditorGlobalPaddingX",b.paddingX,"pmEditorGlobalPaddingXValue"," px");
+      setRange("pmEditorGlobalPaddingY",b.paddingY,"pmEditorGlobalPaddingYValue"," px");
+      setRange("pmEditorGlobalBorderWidth",b.borderWidth,"pmEditorGlobalBorderWidthValue"," px");
+      setRange("pmEditorGlobalTextScale",b.textScale,"pmEditorGlobalTextScaleValue","×");
+      $("pmEditorGlobalShadow").checked=!!b.shadow;
+      $("pmEditorGlobalGradient").checked=b.gradient!==false;
+    }
+    if(isIndividualButton){
+      const style=ensureButtonStyle(selected);
+      const setRange=(id,value,outputId,suffix)=>{const input=$(id),output=$(outputId);if(input)input.value=String(value);if(output)output.textContent=value+suffix};
+      radius.value=style.radius;
+      setRange("pmEditorHeight",style.height,"pmEditorHeightValue"," px");
+      setRange("pmEditorPaddingX",style.paddingX,"pmEditorPaddingXValue"," px");
+      setRange("pmEditorPaddingY",style.paddingY,"pmEditorPaddingYValue"," px");
+      setRange("pmEditorFontSize",style.fontSize,"pmEditorFontSizeValue"," px");
+      setRange("pmEditorBorderWidth",style.borderWidth,"pmEditorBorderWidthValue"," px");
+      $("pmEditorAppearance").value=style.appearance;
+      $("pmEditorFontWeight").value=String(style.fontWeight);
+      $("pmEditorShadow").checked=!!style.shadow;
+    }else if(selected.id==="surface"){
+      radius.value=theme.cards.radius;
+    }
     if(fontWrap){fontWrap.hidden=selected.id!=="heading";$("pmEditorFont").value=theme.typography.headingFont||"Rajdhani";}
-    radius.value=selected.kind==="button"?ensureButtonStyle(selected).radius:(selected.id==="surface"?theme.cards.radius:theme.buttons.radius);
     $("pmEditorModeSelect").value=mode;
   }
   function mount(){
@@ -117,7 +170,29 @@
       '<div class="pm-editor-history"><button type="button" id="pmEditorUndo" disabled>↶ Undo</button><button type="button" id="pmEditorRedo" disabled>↷ Redo</button><span id="pmEditorState">Draft changes</span></div>'+
       '<section class="pm-editor-section"><label for="pmEditorModeSelect">Theme Mode</label><select id="pmEditorModeSelect"><option value="dark">Dark</option><option value="light">Light</option></select></section>'+
       '<section class="pm-editor-section" id="pmEditorSettingsSection" hidden><label for="pmEditorSectionSelect">Settings Section</label><select id="pmEditorSectionSelect">'+descriptors.map(d=>'<option value="'+d.id+'">'+d.label+'</option>').join('')+'</select></section>'+
-      '<section class="pm-editor-section"><h3 id="pmEditorSelectionTitle">কোনো Element নির্বাচন করা হয়নি</h3><p id="pmEditorSelectionDesc">Visual Mode-এ ওয়েবসাইটের কোনো অংশে ক্লিক করুন, অথবা Settings Mode থেকে Section নির্বাচন করুন।</p><p id="pmEditorEmpty">এডিট করার জন্য একটি Element নির্বাচন করুন।</p><div id="pmEditorControls" hidden><label for="pmEditorColor">Color</label><div class="pm-editor-color-row"><input id="pmEditorColor" type="color" value="#ed394b"><code id="pmEditorColorValue">#ed394b</code></div><div id="pmEditorRadiusWrap"><label for="pmEditorRadius">Corner Radius <output id="pmEditorRadiusValue">10 px</output></label><input id="pmEditorRadius" type="range" min="0" max="32" value="10"></div><div id="pmEditorFontWrap" hidden><label for="pmEditorFont">Heading Font</label><select id="pmEditorFont"><option>Rajdhani</option><option>Hind Siliguri</option><option>Arial</option><option>system-ui</option><option>Georgia</option></select></div></div></section>'+
+      '<section class="pm-editor-section"><h3 id="pmEditorSelectionTitle">কোনো Element নির্বাচন করা হয়নি</h3><p id="pmEditorSelectionDesc">Visual Mode-এ ওয়েবসাইটের কোনো অংশে ক্লিক করুন, অথবা Settings Mode থেকে Section নির্বাচন করুন।</p><p id="pmEditorEmpty">এডিট করার জন্য একটি Element নির্বাচন করুন।</p><div id="pmEditorControls" hidden>'+
+      '<div id="pmEditorColorWrap"><label for="pmEditorColor">Background Color</label><div class="pm-editor-color-row"><input id="pmEditorColor" type="color" value="#ed394b"><code id="pmEditorColorValue">#ed394b</code></div></div>'+
+      '<div id="pmEditorRadiusWrap"><label for="pmEditorRadius">Corner Radius <output id="pmEditorRadiusValue">10 px</output></label><input id="pmEditorRadius" type="range" min="0" max="32" value="10"></div>'+
+      '<div id="pmEditorButtonControls" hidden>'+
+      '<div id="pmEditorGlobalButtonControls" hidden><p class="pm-editor-help">এখানকার পরিবর্তন ওয়েবসাইটের সাধারণ বাটনগুলোর Global Shape ও Size-এ প্রয়োগ হবে। আলাদা বাটনের রং Visual Editing-এ বাটন নির্বাচন করে বদলাতে পারবেন।</p>'+
+      '<div class="pm-editor-control"><label for="pmEditorGlobalRadius">Global Corner Radius <output id="pmEditorGlobalRadiusValue">10 px</output></label><input id="pmEditorGlobalRadius" type="range" min="0" max="28" value="10"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorGlobalHeight">Global Button Height <output id="pmEditorGlobalHeightValue">44 px</output></label><input id="pmEditorGlobalHeight" type="range" min="32" max="72" value="44"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorGlobalPaddingX">Horizontal Padding <output id="pmEditorGlobalPaddingXValue">18 px</output></label><input id="pmEditorGlobalPaddingX" type="range" min="6" max="36" value="18"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorGlobalPaddingY">Vertical Padding <output id="pmEditorGlobalPaddingYValue">10 px</output></label><input id="pmEditorGlobalPaddingY" type="range" min="4" max="24" value="10"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorGlobalBorderWidth">Global Border Width <output id="pmEditorGlobalBorderWidthValue">1 px</output></label><input id="pmEditorGlobalBorderWidth" type="range" min="0" max="4" value="1"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorGlobalTextScale">Global Text Size <output id="pmEditorGlobalTextScaleValue">1.00×</output></label><input id="pmEditorGlobalTextScale" type="range" min="0.8" max="1.4" step="0.05" value="1"></div>'+
+      '<label class="pm-editor-checkbox"><span>Global Button Shadow</span><input id="pmEditorGlobalShadow" type="checkbox" checked></label>'+
+      '<label class="pm-editor-checkbox"><span>Gradient Background</span><input id="pmEditorGlobalGradient" type="checkbox" checked></label></div>'+
+      '<div id="pmEditorIndividualButtonControls" hidden><p class="pm-editor-help">এই পরিবর্তন শুধু বর্তমানে নির্বাচিত বাটনে প্রয়োগ হবে।</p>'+
+      '<div class="pm-editor-control"><label for="pmEditorAppearance">Button Appearance</label><select id="pmEditorAppearance"><option value="solid">Solid</option><option value="outline">Outline</option><option value="ghost">Ghost</option><option value="gradient">Gradient</option></select></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorHeight">Button Height <output id="pmEditorHeightValue">44 px</output></label><input id="pmEditorHeight" type="range" min="28" max="80" value="44"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorPaddingX">Horizontal Padding <output id="pmEditorPaddingXValue">18 px</output></label><input id="pmEditorPaddingX" type="range" min="0" max="40" value="18"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorPaddingY">Vertical Padding <output id="pmEditorPaddingYValue">10 px</output></label><input id="pmEditorPaddingY" type="range" min="4" max="32" value="10"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorFontSize">Text Size <output id="pmEditorFontSizeValue">14 px</output></label><input id="pmEditorFontSize" type="range" min="10" max="24" value="14"></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorFontWeight">Text Weight</label><select id="pmEditorFontWeight"><option value="400">400 · Regular</option><option value="500">500 · Medium</option><option value="600">600 · Semi-bold</option><option value="700">700 · Bold</option><option value="800">800 · Extra-bold</option></select></div>'+
+      '<div class="pm-editor-control"><label for="pmEditorBorderWidth">Border Width <output id="pmEditorBorderWidthValue">1 px</output></label><input id="pmEditorBorderWidth" type="range" min="0" max="4" value="1"></div>'+
+      '<label class="pm-editor-checkbox"><span>Button Shadow</span><input id="pmEditorShadow" type="checkbox" checked></label></div></div>'+
+      '<div id="pmEditorFontWrap" hidden><label for="pmEditorFont">Heading Font</label><select id="pmEditorFont"><option>Rajdhani</option><option>Hind Siliguri</option><option>Arial</option><option>system-ui</option><option>Georgia</option></select></div></div></section>'+
       '<div class="pm-editor-footer"><button type="button" id="pmEditorApply">Apply Changes</button><button type="button" id="pmEditorSave">Save Draft</button><a href="./admin.html">Theme Studio ↗</a><small id="pmEditorMessage" role="status">পরিবর্তনগুলো এখন শুধু এই Preview-তে আছে।</small></div>';
     document.body.appendChild(panel);
     panel.addEventListener("click",event=>{const modeButton=event.target.closest("[data-pm-editor-mode]");if(modeButton){activeMode=modeButton.dataset.pmEditorMode;document.body.dataset.pmEditorMode=activeMode;renderControls()}});
@@ -128,6 +203,13 @@
     $("pmEditorSectionSelect").addEventListener("change",event=>{const d=descriptors.find(x=>x.id===event.target.value);if(d)selectElement(null,d)});
     $("pmEditorColor").addEventListener("input",event=>{changeColor(event.target.value);$("pmEditorColorValue").textContent=event.target.value.toUpperCase();pushHistory()});
     $("pmEditorRadius").addEventListener("input",event=>{applyRadius(event.target.value);$("pmEditorRadiusValue").textContent=event.target.value+" px";pushHistory()});
+    bindButtonRange("pmEditorGlobalRadius","radius");
+    [["pmEditorGlobalHeight","height"],["pmEditorGlobalPaddingX","paddingX"],["pmEditorGlobalPaddingY","paddingY"],["pmEditorGlobalBorderWidth","borderWidth"],["pmEditorGlobalTextScale","textScale"],["pmEditorHeight","height"],["pmEditorPaddingX","paddingX"],["pmEditorPaddingY","paddingY"],["pmEditorFontSize","fontSize"],["pmEditorBorderWidth","borderWidth"]].forEach(([id,property])=>bindButtonRange(id,property));
+    $("pmEditorGlobalShadow").addEventListener("change",event=>{updateButtonProperty("shadow",event.target.checked);pushHistory()});
+    $("pmEditorGlobalGradient").addEventListener("change",event=>{updateButtonProperty("gradient",event.target.checked);pushHistory()});
+    $("pmEditorAppearance").addEventListener("change",event=>{updateButtonProperty("appearance",event.target.value);pushHistory()});
+    $("pmEditorFontWeight").addEventListener("change",event=>{updateButtonProperty("fontWeight",Number(event.target.value));pushHistory()});
+    $("pmEditorShadow").addEventListener("change",event=>{updateButtonProperty("shadow",event.target.checked);pushHistory()});
     $("pmEditorApply").addEventListener("click",()=>{$("pmEditorMessage").textContent="পরিবর্তন Preview-তে প্রয়োগ হয়েছে।"});
     $("pmEditorSave").addEventListener("click",async()=>{const button=$("pmEditorSave");button.disabled=true;$("pmEditorMessage").textContent="Draft সংরক্ষণ হচ্ছে...";try{await api.saveDraft();$("pmEditorMessage").textContent="Draft Theme সফলভাবে সংরক্ষণ হয়েছে। Publish না করা পর্যন্ত Customer Website বদলাবে না।"}catch(error){$("pmEditorMessage").textContent="Draft সংরক্ষণ হয়নি: "+(error.message||String(error))}finally{button.disabled=false}});
     $("pmEditorFont").addEventListener("change",event=>{theme.typography.headingFont=event.target.value;commit();pushHistory()});

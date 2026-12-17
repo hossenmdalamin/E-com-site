@@ -39,3 +39,15 @@ body[data-pm-editor-device=mobile] .site-header{position:relative}
 body.pm-editor-open{padding-right:380px}
 @media(max-width:760px){#pmLiveEditor{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:min(72vh,620px);border-radius:15px}body.pm-editor-open{padding-right:0}#pmEditorReopen{bottom:calc(72vh + 18px)}}
 @media(prefers-reduced-motion:reduce){#pmLiveEditor *{transition:none!important}}
+
+.pm-editor-help{margin:0;color:#aab6c6;font-size:11px;line-height:1.6}
+.pm-editor-control{display:grid;gap:6px}
+.pm-editor-control>label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pm-editor-control input[type=range]{width:100%;margin:0;accent-color:#ff6578}
+.pm-editor-checkbox{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;color:#cbd5e1;font-size:12px;font-weight:700}
+.pm-editor-checkbox input{width:18px;height:18px;margin:0;accent-color:#ff6578}
+#pmEditorButtonControls{display:grid;gap:10px}
+#pmEditorGlobalButtonControls,#pmEditorIndividualButtonControls{display:grid;gap:10px}
+#pmEditorGlobalButtonControls[hidden],#pmEditorIndividualButtonControls[hidden]{display:none!important}
+
+#pmEditorRadiusWrap[hidden],#pmEditorButtonControls[hidden],#pmEditorControls[hidden],#pmEditorGlobalButtonControls[hidden],#pmEditorIndividualButtonControls[hidden]{display:none!important}
