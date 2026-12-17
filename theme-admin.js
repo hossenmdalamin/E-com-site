@@ -786,6 +786,8 @@
   });
   $("themeDeleteSaved").addEventListener("click",async()=>{
     const id=$("themeSavedSelect").value;if(!id)return;
+    const saved=config.savedThemes.find(x=>x.id===id);if(!saved)return;
+    if(!confirm('আপনি কি "'+saved.name+'" Saved Theme-টি Delete করতে চান?'))return;
     config.savedThemes=config.savedThemes.filter(x=>x.id!==id);
     try{await persistConfig("Saved Theme মুছে ফেলা হয়েছে।");renderSavedThemes()}
     catch(error){setStatus("Theme মুছতে সমস্যা: "+(error.message||String(error)),"error")}
