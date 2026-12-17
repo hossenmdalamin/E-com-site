@@ -197,7 +197,7 @@ async function deleteCategory(name){
    const {data:children,error:childError}=await db.from("categories").select("name").eq("parent_name",name);
    if(childError){toast(childError.message);return}
    const childNames=(children||[]).map(c=>c.name),names=[name,...childNames];
-   const message=childNames.length?'"'+name+'" এবং এর '+childNames.length+'টি Sub-category মুছবেন? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য ডিলিট হবে না।':'"'+name+'" ক্যাটাগরি মুছবেন? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য ডিলিট হবে না।';
+   const message=childNames.length?'আপনি কি "'+name+'" Category এবং এর '+childNames.length+'টি Sub-category Delete করতে চান? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য Delete হবে না।':'আপনি কি "'+name+'" Category-টি Delete করতে চান? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য Delete হবে না।'; কোনো পণ্য ডিলিট হবে না।':'"'+name+'" ক্যাটাগরি মুছবেন? সংশ্লিষ্ট পণ্য Uncategorized হবে; কোনো পণ্য ডিলিট হবে না।';
    if(!confirm(message))return;
    const {error:moveError}=await db.from("products").update({category:""}).in("category",names);
    if(moveError){toast("পণ্যের ক্যাটাগরি খালি করা যায়নি: "+moveError.message);return}
@@ -381,7 +381,7 @@ async function saveBikeSelectorBrand(e){
  resetBikeBrandForm();await refreshBikeSelectorData();$("bikeBrandMessage").textContent="Filter সেভ হয়েছে।";
 }
 async function deleteBikeSelectorBrand(id){
- const brand=bikeSelectorBrands.find(x=>String(x.id)===String(id));if(!brand||!confirm('"'+brand.name+'" Filter মুছবেন? এর মডেলগুলো "অন্যান্য" Filter-এ সরানো হবে।'))return;
+ const brand=bikeSelectorBrands.find(x=>String(x.id)===String(id));if(!brand||!confirm('আপনি কি "'+brand.name+'" Filter-টি Delete করতে চান? এর মডেলগুলো "অন্যান্য" Filter-এ সরানো হবে.'))return;
  let other=bikeSelectorBrands.find(x=>x.name==="অন্যান্য");
  if(!other){const {data,error}=await db.from("bike_brands").insert({name:"অন্যান্য"}).select("id,name").single();if(error){toast("অন্যান্য Filter তৈরি হয়নি: "+error.message);return}other=data}
  const {error:moveError}=await db.from("bike_models").update({brand:other.name}).eq("brand",brand.name);
@@ -420,7 +420,7 @@ async function saveBikeSelectorModel(e){
  resetBikeInlineModelForm();await loadProducts();$("bikeModelInlineMessage").textContent="Bike Model সেভ হয়েছে।";
 }
 async function deleteBikeSelectorModel(id){
- const model=bikeSelectorModels.find(x=>String(x.id)===String(id));if(!model||!confirm('"'+model.name+'" মুছে ফেলবেন? সংশ্লিষ্ট পণ্যের Compatibility থেকে শুধু এই মডেলটি সরানো হবে।'))return;
+ const model=bikeSelectorModels.find(x=>String(x.id)===String(id));if(!model||!confirm('আপনি কি "'+model.name+'" Bike Model-টি Delete করতে চান? সংশ্লিষ্ট পণ্যের Compatibility থেকে শুধু এই মডেলটি সরানো হবে.'))return;
  try{await updateBikeModelProductReferences(model.name,null)}catch(err){toast("পণ্যের Compatibility আপডেট হয়নি: "+err.message);return}
  const {error}=await db.from("bike_models").delete().eq("id",id);
  if(error){toast("মডেল ডিলিট হয়নি: "+error.message);return}
@@ -807,7 +807,9 @@ function ensureProductColorField(){
 }
 function editProduct(p){ensureProductColorField();const f=$("productForm");["id","name","price","stock","category","compatibility","description"].forEach(k=>f.elements[k].value=p[k]??"");f.elements.colors.value=(p.colors||[]).join(", ");$("productMessage").textContent="এডিট মোড";renderCategoryOptions(p.category)}
 async function deleteProduct(id){
- if(!confirm("এই পণ্যটি মুছে ফেলতে চান?"))return;
+ const product=products.find(item=>String(item.id)===String(id));
+ if(!product)return toast("প্রোডাক্টটি পাওয়া যাচ্ছে না।");
+ if(!confirm('আপনি কি "'+product.name+'" প্রোডাক্টটি Delete করতে চান? এই কাজটি Undo করা যাবে না।'))return;
  const previous=await db.from("products").select("*").eq("id",id).maybeSingle();
  if(previous.error)return toast("প্রোডাক্টের তথ্য যাচাই করা যায়নি: "+previous.error.message);
  if(!previous.data)return toast("প্রোডাক্টটি আর পাওয়া যাচ্ছে না।");
