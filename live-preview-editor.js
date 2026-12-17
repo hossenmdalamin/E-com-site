@@ -106,8 +106,8 @@
   function clearHighlight(){document.querySelectorAll(".pm-editor-selected").forEach(el=>el.classList.remove("pm-editor-selected"))}
   function selectElement(element,descriptor){
     selected=descriptor;clearHighlight();
-    const matched=descriptor.id==="page"?[document.body]:[...document.querySelectorAll(descriptor.selector)].slice(0,1);
-    const actual=element&&descriptor.id!=="page"?(element.matches(descriptor.selector)?element:element.closest(descriptor.selector)):matched[0];
+    const matched=descriptor.id==="buttons-global"?[]:(descriptor.id==="page"?[document.body]:[...document.querySelectorAll(descriptor.selector)].slice(0,1));
+    const actual=element&&descriptor.id!=="page"&&descriptor.id!=="buttons-global"?(element.matches(descriptor.selector)?element:element.closest(descriptor.selector)):matched[0];
     highlight=actual||matched[0]||null;if(highlight)highlight.classList.add("pm-editor-selected");
     renderControls();
   }

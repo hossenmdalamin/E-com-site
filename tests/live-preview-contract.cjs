@@ -75,6 +75,8 @@ for (const marker of [
   "function updateButtonProperty", "function bindButtonRange"
 ]) assert.ok(previewEditor.includes(marker), "Missing Live Preview button shape/size control: " + marker);
 assert.ok(previewCss.includes(".pm-editor-control"), "Live Preview range controls need dedicated styling");
+assert.ok(previewCss.includes("#pmEditorButtonControls[hidden]"), "Hidden button controls must remain hidden");
+assert.ok(previewEditor.includes('descriptor.id==="buttons-global"?[]:'), "Global button settings must not query an empty CSS selector");
 assert.ok(previewHtml.includes("theme-live-preview-v2"), "Live Preview assets must use a new cache version");
 assert.ok(previewCss.includes("pm-editor-selected"));
 assert.ok(headers.includes("/live-preview\n  Cache-Control: no-store"));

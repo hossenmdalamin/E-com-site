@@ -49,3 +49,5 @@ body.pm-editor-open{padding-right:380px}
 #pmEditorButtonControls{display:grid;gap:10px}
 #pmEditorGlobalButtonControls,#pmEditorIndividualButtonControls{display:grid;gap:10px}
 #pmEditorGlobalButtonControls[hidden],#pmEditorIndividualButtonControls[hidden]{display:none!important}
+
+#pmEditorRadiusWrap[hidden],#pmEditorButtonControls[hidden],#pmEditorControls[hidden],#pmEditorGlobalButtonControls[hidden],#pmEditorIndividualButtonControls[hidden]{display:none!important}
