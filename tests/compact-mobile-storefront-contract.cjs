@@ -90,7 +90,7 @@ assert.deepEqual(sortedIds("oldest"),["older","newer","no-date","range"]);
 assert.deepEqual(sortedIds("name-asc"),["range","no-date","newer","older"]);
 assert.deepEqual(sortedIds("name-desc"),["older","newer","no-date","range"]);
 assert.deepEqual(sortFixtures.map(product=>product.id),["older","no-date","range","newer"],"Sorting must not mutate the source catalogue.");
-assert.match(sw,/parts-market-pwa-theme-center-v13/);
+assert.match(sw,/parts-market-pwa-theme-center-v14/);
 assert.match(index,/styles\.css\?v=impeccable-polish-v1/);
 assert.ok(index.includes("app.js?v=product-delete-fix-v1"));
 assert.ok(index.includes("sw.js?v=theme-center-v2"));
