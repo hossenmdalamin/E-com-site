@@ -16,6 +16,10 @@ const track = read("track.js");
 const migration = read("supabase/migrations/20261214043342_store_theme_settings.sql");
 const publicMigration = read("supabase/migrations/20261214043748_separate_public_theme_config.sql");
 const sw = read("sw.js");
+const ticker = read("ticker.js");
+const storefrontCss = read("styles.css");
+const previewCss = read("live-preview.css");
+const storefrontHtml = read("index.html");
 
 assert.match(admin, /id="page-settings"/);
 assert.match(admin, /id="themeCenter"/);
@@ -106,12 +110,24 @@ const readButtonTargets = source => {
 };
 const engineTargets = readButtonTargets(engine);
 const editorTargets = readButtonTargets(editor);
-assert.equal(engineTargets.length, 20, "expected 20 explicit storefront button targets");
+assert.equal(engineTargets.length, 23, "expected 23 explicit storefront button targets including the three contact actions");
 assert.deepEqual(editorTargets, engineTargets, "admin registry and storefront engine selectors must stay aligned");
 assert.match(engine, /buttonStyles:\s*\{\}/, "legacy theme defaults must remain valid without individual styles");
 assert.match(engine, /normalizeIndividualButtonStyle/);
 assert.match(engine, /applyIndividualButtonStyles/);
+for (const id of ["contact-whatsapp", "contact-messenger", "contact-call"]) {
+  assert.ok(engineTargets.some(target => target.id === id), "Missing storefront contact target: " + id);
+  assert.ok(editorTargets.some(target => target.id === id), "Missing Theme Studio contact target: " + id);
+}
 assert.match(engine, /data-pm-button-theme/);
+assert.ok(ticker.includes('news-ticker-label">UPDATES</span>'), "ticker label must be UPDATES");
+assert.ok(!ticker.includes('news-ticker-label">NEWS</span>'), "ticker must not retain NEWS label");
+assert.ok(storefrontCss.includes(".topline{background:transparent"), "delivery strip must retain text without red background");
+assert.ok(previewCss.includes("background:rgba(16,23,34,.5)"), "live editor popup must be 50% transparent");
+assert.ok(previewCss.includes("width:min(310px"), "live editor popup must be compact");
+assert.ok(storefrontHtml.includes('id="bikeSelectorBrandSelect"'));
+assert.ok(storefrontHtml.includes('id="bikeSelectorModelSelect"'));
+for (const selector of [".contact-whatsapp", ".contact-messenger", ".contact-call"]) assert.ok(engine.includes(selector), "missing independently themed contact action " + selector);
 assert.match(editor, /function renderButtonDesigner/);
 assert.match(editor, /function updateIndividualButtonPreview/);
 assert.match(admin, /data-theme-button-preview-state="loading"/);

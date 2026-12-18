@@ -18,7 +18,7 @@ body[data-pm-theme="true"] #pmLivePreviewBanner{background:#24132b;color:#fff}
 @media(prefers-reduced-motion:reduce){#pmLivePreviewBanner *{transition:none!important;animation:none!important}}
 
 /* Live Preview Editor shell */
-#pmLiveEditor{position:fixed;z-index:2147482000;top:52px;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));overflow:auto;padding:16px;border:1px solid #465367;border-radius:16px;background:#101722;color:#f4f6fa;box-shadow:0 18px 60px #0009;font:14px "Hind Siliguri",sans-serif}
+#pmLiveEditor{position:fixed;z-index:2147482000;top:54px;right:12px;bottom:auto;width:min(310px,calc(100vw - 24px));max-height:min(68vh,560px);overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.55);border-radius:14px;background:rgba(16,23,34,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f4f6fa;box-shadow:0 14px 42px rgba(0,0,0,.28);font:13px "Hind Siliguri",sans-serif}
 #pmLiveEditor[hidden]{display:none!important}
 .pm-editor-head,.pm-editor-toolbar,.pm-editor-device,.pm-editor-history,.pm-editor-color-row{display:flex;align-items:center;gap:8px}
 .pm-editor-head{justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #344052}
@@ -36,8 +36,8 @@ body[data-pm-theme="true"] #pmLivePreviewBanner{background:#24132b;color:#fff}
 .pm-editor-selected{outline:3px solid #ff6578!important;outline-offset:3px!important;box-shadow:0 0 0 6px #ff657833!important;cursor:crosshair!important}
 body[data-pm-editor-device=mobile]>*:not(#pmLiveEditor):not(#pmEditorReopen):not(#pmLivePreviewBanner):not(#pmLivePreviewGate){max-width:390px!important;margin-left:auto!important;margin-right:auto!important}
 body[data-pm-editor-device=mobile] .site-header{position:relative}
-body.pm-editor-open{padding-right:380px}
-@media(max-width:760px){#pmLiveEditor{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:min(72vh,620px);border-radius:15px}body.pm-editor-open{padding-right:0}#pmEditorReopen{bottom:calc(72vh + 18px)}}
+body.pm-editor-open{padding-right:330px}
+@media(max-width:760px){#pmLiveEditor{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:min(58vh,460px);border-radius:14px;padding:11px}body.pm-editor-open{padding-right:0}#pmEditorReopen{bottom:calc(58vh + 18px)}}
 @media(prefers-reduced-motion:reduce){#pmLiveEditor *{transition:none!important}}
 
 .pm-editor-help{margin:0;color:#aab6c6;font-size:11px;line-height:1.6}
