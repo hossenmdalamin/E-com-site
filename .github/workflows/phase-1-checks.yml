@@ -16,6 +16,8 @@ on:
       - "supabase/migrations/20261214043748_separate_public_theme_config.sql"
       - "tests/theme-settings-contract.cjs"
       - "index.html"
+      - "back-button-handler.js"
+      - "tests/back-button-handler-contract.cjs"
       - "styles.css"
       - "tests/compact-mobile-storefront-contract.cjs"
       - "tests/admin-nav-scroll-contract.cjs"
@@ -64,6 +66,8 @@ on:
       - "supabase/migrations/20261214043748_separate_public_theme_config.sql"
       - "tests/theme-settings-contract.cjs"
       - "index.html"
+      - "back-button-handler.js"
+      - "tests/back-button-handler-contract.cjs"
       - "styles.css"
       - "tests/compact-mobile-storefront-contract.cjs"
       - "tests/admin-nav-scroll-contract.cjs"
@@ -115,6 +119,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check back-button-handler.js
           node --check live-preview.js
           node --check live-preview-editor.js
           node --check product.js
@@ -133,6 +138,8 @@ jobs:
           node --input-type=module --check < functions/api/[[path]].js
           node --input-type=module --check < functions/api/resolve-facebook.js
           node --input-type=module --check < functions/api/resolve-tiktok.js
+      - name: Run global Android/browser Back overlay contract checks
+        run: node tests/back-button-handler-contract.cjs
       - name: Run theme customization contract checks
         run: node tests/theme-settings-contract.cjs
       - name: Run Theme Studio and Live Preview contract checks
