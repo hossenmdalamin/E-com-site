@@ -15,7 +15,6 @@ fun CartScreen(navController: androidx.navigation.NavController) {
         modifier = Modifier.fillMaxSize().padding(16.dp)
     ) {
         Text(text = stringResource(id = com.parts.market.R.string.cart), style = MaterialTheme.typography.titleLarge)
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(text = "Cart items will appear here", style = MaterialTheme.typography.bodyMedium)
+        Text(text = "Cart will appear here", style = MaterialTheme.typography.bodyMedium)
     }
 }

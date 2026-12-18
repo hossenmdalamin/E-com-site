@@ -14,14 +14,7 @@ fun ProductDetailScreen(navController: androidx.navigation.NavController, produc
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp)
     ) {
-        Text(
-            text = "Product Detail: $productId",
-            style = androidx.compose.material3.MaterialTheme.typography.titleLarge
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "Product details will appear here",
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Text(text = stringResource(id = com.parts.market.R.string.product_name), style = MaterialTheme.typography.titleLarge)
+        Text(text = "Product ID: $productId", style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -14,14 +14,7 @@ fun HomeScreen(navController: androidx.navigation.NavController) {
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp)
     ) {
-        Text(
-            text = stringResource(id = com.parts.market.R.string.home),
-            style = MaterialTheme.typography.titleLarge
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(id = com.parts.market.R.string.shop),
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Text(text = stringResource(id = com.parts.market.R.string.home), style = MaterialTheme.typography.titleLarge)
+        Text(text = stringResource(id = com.parts.market.R.string.shop), style = MaterialTheme.typography.bodyMedium)
     }
 }

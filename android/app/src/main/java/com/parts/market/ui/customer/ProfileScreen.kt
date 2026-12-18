@@ -14,14 +14,7 @@ fun ProfileScreen(navController: androidx.navigation.NavController) {
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp)
     ) {
-        Text(
-            text = stringResource(id = com.parts.market.R.string.profile),
-            style = MaterialTheme.typography.titleLarge
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "Profile screen will appear here",
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Text(text = stringResource(id = com.parts.market.R.string.profile), style = MaterialTheme.typography.titleLarge)
+        Text(text = "Profile will appear here", style = MaterialTheme.typography.bodyMedium)
     }
 }

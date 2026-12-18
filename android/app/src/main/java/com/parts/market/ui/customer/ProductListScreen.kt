@@ -14,14 +14,7 @@ fun ProductListScreen(navController: androidx.navigation.NavController) {
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp)
     ) {
-        Text(
-            text = stringResource(id = com.parts.market.R.string.products),
-            style = MaterialTheme.typography.titleLarge
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "Product list will appear here",
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Text(text = stringResource(id = com.parts.market.R.string.all_products), style = MaterialTheme.typography.titleLarge)
+        Text(text = "Product list will appear here", style = MaterialTheme.typography.bodyMedium)
     }
 }
