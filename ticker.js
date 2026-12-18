@@ -11,7 +11,7 @@
     const message=String(data?.ticker_message||"").trim();
     if(error||!data?.ticker_enabled||!message){host.hidden=true;return}
     const safe=message.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    host.innerHTML='<span class="news-ticker-label">NEWS</span><div class="news-ticker-track"><div class="news-ticker-content"><span>'+safe+'</span><span aria-hidden="true">'+safe+'</span></div></div>';
+    host.innerHTML='<span class="news-ticker-label">UPDATES</span><div class="news-ticker-track"><div class="news-ticker-content"><span>'+safe+'</span><span aria-hidden="true">'+safe+'</span></div></div>';
     host.hidden=false;
   }catch(error){console.warn("News ticker could not be loaded:",error);host.hidden=true}
 })();
