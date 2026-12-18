@@ -82,7 +82,7 @@ assert.match(migration, /for select to anon, authenticated/i);
 assert.match(migration, /has_admin_permission\('settings\.manage'::text\)/);
 assert.match(app, /PMThemeStore\.setCustomerMode/);
 assert.match(sw, /theme-engine\.js/);
-assert.match(sw, /theme-customization\.css/);
+assert.match(sw, /theme-customization\.css\?v=topline-background-fix-v1/);
 
 assert.match(publicMigration, /store_theme_public/);
 assert.match(publicMigration, /revoke select on public\.store_theme_settings from anon/i);
@@ -123,6 +123,12 @@ assert.match(engine, /data-pm-button-theme/);
 assert.ok(ticker.includes('news-ticker-label">UPDATES</span>'), "ticker label must be UPDATES");
 assert.ok(!ticker.includes('news-ticker-label">NEWS</span>'), "ticker must not retain NEWS label");
 assert.ok(storefrontCss.includes(".topline{background:transparent"), "delivery strip must retain text without red background");
+const themedToplineRule = css.match(/body\[data-pm-theme="true"\]\s+\.topline\s*\{([^}]*)\}/);
+assert.ok(themedToplineRule, "published theme must define a dedicated Top Bar rule");
+assert.match(themedToplineRule[1], /background:\s*transparent\s*!important/, "published theme must not repaint the Top Bar");
+assert.match(themedToplineRule[1], /background-image:\s*none\s*!important/, "published theme must not add a Top Bar background image");
+assert.match(themedToplineRule[1], /border:\s*0\s*!important/, "published theme must remove the colored Top Bar border");
+assert.doesNotMatch(themedToplineRule[1], /var\(--pm-primary\)/, "published theme primary color must not be applied to the Top Bar");
 assert.ok(previewCss.includes("background:rgba(16,23,34,.5)"), "live editor popup must be 50% transparent");
 assert.ok(previewCss.includes("width:min(310px"), "live editor popup must be compact");
 assert.ok(storefrontHtml.includes('id="bikeSelectorBrandSelect"'));
@@ -146,7 +152,7 @@ assert.match(css, /--pm-i-shadow/);
 for (const page of ["index.html", "product.html", "track.html"]) {
   const html = read(page);
   assert.match(html, /theme-engine\.js\?v=individual-button-studio-v1/);
-  assert.match(html, /theme-customization\.css\?v=individual-button-studio-v1/);
+  assert.match(html, /theme-customization\.css\?v=topline-background-fix-v1/);
 }
 
 console.log("Theme settings and individual button designer contract checks passed.");

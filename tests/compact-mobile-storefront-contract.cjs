@@ -116,7 +116,7 @@ assert.deepEqual(variantPriceGroups,[
 ],"Colors with equal numeric prices must share one group, preserving their original order.");
 assert.equal(sortContext.groupVariantPricesByPrice([{name:"Red",price:200},{name:"Blue",price:200}]).length,1,"Equal-priced colors must remain one group.");
 assert.match(app,/variantPriceGroups\.map\(group=>`<span class="variant-price-group">/,"Each distinct price group must render as its own display line.");
-assert.match(sw,/parts-market-pwa-theme-center-v16/);
+assert.match(sw,/parts-market-pwa-theme-center-v17/);
 assert.match(index,/styles\.css\?v=impeccable-polish-v1/);
 assert.ok(index.includes("app.js?v=storefront-pagination-v1"));
 assert.ok(index.includes("sw.js?v=global-back-v2"));
