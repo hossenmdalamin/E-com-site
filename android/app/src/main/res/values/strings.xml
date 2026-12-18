@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- English (default) translations -->
+    <string name="app_name">Parts Market</string>
+    <string name="home">Home</string>
+    <string name="shop">Shop</string>
+    <string name="all_products">All Products</string>
+    <string name="categories">Categories</string>
+    <string name="track_order">Track Order</string>
+    <string name="cart">Cart</string>
+    <string name="search">Search</string>
+    <string name="wishlist">Wishlist</string>
+    <string name="orders">Orders</string>
+    <string name="login">Login</string>
+    <string name="logout">Logout</string>
+    <string name="add_product">Add Product</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="product_management">Product Management</string>
+    <string name="store_settings">Settings</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="name">Name</string>
+    <string name="phone">Phone</string>
+    <string name="address">Address</string>
+    <string name="description">Description</string>
+    <string name="price">Price</string>
+    <string name="stock">Stock</string>
+    <string name="product_name">Product Name</string>
+    <string name="product_image">Product Image</string>
+    <string name="checkout">Checkout</string>
+    <string name="order_now">Order Now</string>
+    <string name="track">Track</string>
+    <string name="products">Products</string>
+    <string name="profile">Profile</string>
+</resources>

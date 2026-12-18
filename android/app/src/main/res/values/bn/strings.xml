@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bengali translations (from i18n.js) -->
+    <string name="app_name">Parts Market</string>
+    <string name="home">হোম</string>
+    <string name="shop">শপ</string>
+    <string name="all_products">সব পণ্য</string>
+    <string name="categories">ক্যাটাগরি</string>
+    <string name="track_order">অর্ডার ট্র্যাক</string>
+    <string name="cart">কার্ট</string>
+    <string name="search">খুঁজুন</string>
+    <string name="wishlist">পছন্দের পণ্য</string>
+    <string name="orders">অর্ডার</string>
+    <string name="login">লগইন</string>
+    <string name="logout">লগআউট</string>
+    <string name="add_product">পণ্য যোগ করুন</string>
+    <string name="edit">এডিট</string>
+    <string name="delete">মুছুন</string>
+    <string name="save">সেভ</string>
+    <string name="cancel">বাতিল</string>
+    <string name="dashboard">ড্যাশবোর্ড</string>
+    <string name="product_management">পণ্য ব্যবস্থাপনা</string>
+    <string name="store_settings">সেটিংস</string>
+    <string name="email">ইমেইল</string>
+    <string name="password">পাসওয়ার্ড</string>
+    <string name="name">নাম</string>
+    <string name="phone">ফোন</string>
+    <string name="address">ঠিকানা</string>
+    <string name="description">বিবরণ</string>
+    <string name="price">দাম</string>
+    <string name="stock">স্টক</string>
+    <string name="product_name">পণ্যের নাম</string>
+    <string name="product_image">পণ্যের ছবি</string>
+    <string name="checkout">চেকআউট</string>
+    <string name="order_now">সরাসরি অর্ডার করুন</string>
+    <string name="track">ট্র্যাক করুন</string>
+    <string name="products">পণ্য</string>
+    <string name="profile">অ্যাডমিন</string>
+</resources>
