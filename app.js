@@ -316,7 +316,7 @@ async function syncStoredProductReferences(){
  if(!db){
   productReferenceCache=byId;
  }else{
-  const missingIds=savedIds;
+  const missingIds=savedIds.filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
   let lookupFailed=false;
   const rows=[];
   for(let offset=0;offset<missingIds.length;offset+=100){
