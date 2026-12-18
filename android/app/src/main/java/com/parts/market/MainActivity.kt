@@ -161,7 +161,7 @@ private fun PartsMarketWebApp() {
 
             if (pageLoading && !loadFailed) {
                 LinearProgressIndicator(
-                    progress = { loadingProgress.coerceIn(0, 100) / 100f },
+                    progress = loadingProgress.coerceIn(0, 100) / 100f,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
