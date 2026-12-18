@@ -105,7 +105,7 @@ async function main() {
 
     // Real-browser regression: Back must invoke the Photo Editor's real close function.
     await page.goto(BASE + "/admin.html", { waitUntil: "domcontentloaded" });
-    await page.locator("#photoEditorModal").waitFor();
+    await page.locator("#photoEditorModal").waitFor({ state: "attached" });
     await page.evaluate(() => {
       const editor = document.getElementById("photoEditorModal");
       if (typeof closePhotoEditor !== "function") throw new Error("Photo Editor close routine is unavailable");
