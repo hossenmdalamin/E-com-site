@@ -413,15 +413,14 @@ function renderBikeSelectorOptions(){
  const dynamicBrands=bikeSelectorBrands.map(x=>x.name);
  const brands=["সব",...(dynamicBrands.length?dynamicBrands:[...new Set(models.map(bikeBrandOf))])];
  if(!brands.includes(bikeSelectorBrand))bikeSelectorBrand="সব";
+ const selected=$("bikeFilter")?.value||"";selectedBikeModel=selected;
  const brandSelect=$("bikeSelectorBrandSelect"),modelSelect=$("bikeSelectorModelSelect");
  if(brandSelect){brandSelect.innerHTML=brands.map(b=>'<option value="'+esc(b)+'">'+esc(b==='সব'?'সব ব্র্যান্ড':b)+'</option>').join("");brandSelect.value=bikeSelectorBrand;}
  const q=bikeSelectorQuery.trim().toLocaleLowerCase();
  const modelChoices=models.filter(m=>(bikeSelectorBrand!=="সব"&&bikeBrandOf(m)===bikeSelectorBrand)&&m.toLocaleLowerCase().includes(q));
- if(modelSelect){modelSelect.disabled=bikeSelectorBrand==="সব";modelSelect.innerHTML=bikeSelectorBrand==="সব"?'<option value="">আগে ব্র্যান্ড নির্বাচন করুন</option>':('<option value="">মডেল নির্বাচন করুন</option>'+modelChoices.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join(""));modelSelect.value=selectedBikeModel;}
+ if(modelSelect){modelSelect.disabled=bikeSelectorBrand==="সব";modelSelect.innerHTML=bikeSelectorBrand==="সব"?'<option value="">আগে ব্র্যান্ড নির্বাচন করুন</option>':('<option value="">মডেল নির্বাচন করুন</option>'+modelChoices.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join(""));modelSelect.value=modelChoices.includes(selectedBikeModel)?selectedBikeModel:"";}
  $("bikeSelectorBrands").innerHTML=brands.map(b=>'<button type="button" class="bike-brand-chip '+(bikeSelectorBrand===b?'active':'')+'" data-bike-brand="'+esc(b)+'">'+esc(b)+'</button>').join("");
- const q=bikeSelectorQuery.trim().toLocaleLowerCase();
  const filtered=models.filter(m=>(bikeSelectorBrand==="সব"||bikeBrandOf(m)===bikeSelectorBrand)&&m.toLocaleLowerCase().includes(q));
- const selected=$("bikeFilter")?.value||"";selectedBikeModel=selected;
  $("bikeSelectorCount").textContent=filtered.length+"টি মডেল";
  const rows=filtered.map(m=>'<button type="button" class="bike-selector-option '+(selected===m?'selected':'')+'" data-bike-choice="'+esc(m)+'"><span><b>'+esc(m)+'</b><small>'+esc(bikeBrandOf(m))+'</small></span><i>'+(selected===m?'✓':'')+'</i></button>').join("");
  host.innerHTML='<button type="button" class="bike-selector-option '+(!selected?'selected':'')+'" data-bike-choice=""><span><b>সব বাইকের পার্টস</b><small>কোনো নির্দিষ্ট মডেল নয়</small></span><i>'+(!selected?'✓':'')+'</i></button>'+(rows||'<p class="bike-selector-empty">কোনো বাইক পাওয়া যায়নি। অন্য নামে খুঁজুন।</p>');
