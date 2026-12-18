@@ -120,15 +120,14 @@ for (const id of ["contact-whatsapp", "contact-messenger", "contact-call"]) {
   assert.ok(editorTargets.some(target => target.id === id), "Missing Theme Studio contact target: " + id);
 }
 assert.match(engine, /data-pm-button-theme/);
-assert.match(ticker, /UPDATES/);
-assert.doesNotMatch(ticker, /news-ticker-label\\\">NEWS/);
-assert.match(storefrontCss, /\.topline\\{background:transparent/);
-assert.match(previewCss, /background:rgba\\(16,23,34,\\.5\\)/);
-assert.match(previewCss, /width:min\\(310px/);
-assert.match(storefrontHtml, /id="bikeSelectorBrandSelect"/);
-assert.match(storefrontHtml, /id="bikeSelectorModelSelect"/);
+assert.ok(ticker.includes('news-ticker-label">UPDATES</span>'), "ticker label must be UPDATES");
+assert.ok(!ticker.includes('news-ticker-label">NEWS</span>'), "ticker must not retain NEWS label");
+assert.ok(storefrontCss.includes(".topline{background:transparent"), "delivery strip must retain text without red background");
+assert.ok(previewCss.includes("background:rgba(16,23,34,.5)"), "live editor popup must be 50% transparent");
+assert.ok(previewCss.includes("width:min(310px"), "live editor popup must be compact");
+assert.ok(storefrontHtml.includes('id="bikeSelectorBrandSelect"'));
+assert.ok(storefrontHtml.includes('id="bikeSelectorModelSelect"'));
 for (const selector of [".contact-whatsapp", ".contact-messenger", ".contact-call"]) assert.ok(engine.includes(selector), "missing independently themed contact action " + selector);
-assert.match(ticker, /UPDATES/);
 assert.match(editor, /function renderButtonDesigner/);
 assert.match(editor, /function updateIndividualButtonPreview/);
 assert.match(admin, /data-theme-button-preview-state="loading"/);
