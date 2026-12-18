@@ -2,10 +2,10 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select plan(13);
+select plan(14);
 
-insert into public.bike_models(id, name, brand)
-values (990000001, 'Pagination Test Bike', 'Honda')
+insert into public.bike_models(name, brand)
+values ('Pagination Test Bike', 'Honda')
 on conflict do nothing;
 
 insert into public.products(id, name, price, category, stock, compatibility, active, variants, created_at)
@@ -49,7 +49,7 @@ select is(
 
 select is(
   (public.get_storefront_products_page(
-    p_search => 'Fixture Search', p_bike_model_id => 990000001, p_bike_model_name => 'Pagination Test Bike'
+    p_search => 'Fixture Search', p_bike_model_id => (select id from public.bike_models where name = 'Pagination Test Bike'), p_bike_model_name => 'Pagination Test Bike'
   )->>'total_count')::integer,
   2,
   'bike-model filter also preserves Universal compatibility'
@@ -61,6 +61,16 @@ select is(
   )->>'total_count')::integer,
   1,
   'Universal-only filter returns only Universal compatible products'
+);
+
+select is(
+  (public.get_storefront_products_page(
+    p_search => 'Fixture Search',
+    p_wishlist_only => true,
+    p_wishlist_ids => ARRAY['50000000-0000-4000-8000-000000000002']::uuid[]
+  )->>'total_count')::integer,
+  1,
+  'wishlist-only filter uses only saved product identifiers'
 );
 
 select is(
