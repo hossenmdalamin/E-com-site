@@ -40,7 +40,7 @@ assert.ok(previewHtml.includes('id="cartDrawer"'));
 assert.ok(previewHtml.includes("window.PM_LIVE_PREVIEW=true"));
 assert.ok(previewHtml.includes("live-preview.js"));
 assert.ok(previewHtml.includes("live-preview-editor.js"));
-assert.ok(previewHtml.includes("app.js?v=theme-live-preview-v1"));
+assert.ok(previewHtml.includes("app.js?v=theme-live-preview-pagination-v1"));
 assert.ok(!previewHtml.includes("serviceWorker.register"));
 assert.ok(!previewHtml.includes("growth-storefront.js"));
 assert.ok(!previewHtml.includes("store-growth.js"));

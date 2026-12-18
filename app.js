@@ -50,6 +50,10 @@ if (isDirectCheckoutRoute) {
 function checkoutItems(){ return isDirectCheckoutRoute ? (Array.isArray(directOrderItems) ? directOrderItems : []) : cart; }
 let products = [], categories = [], cart = readStoredArray("pm_cart"), activeCategory = "সব", currentUser = null, wishlistIds = readStoredArray("pm_wishlist"), wishlistMode = false, productLoadError = "";
 let productSort = "default";
+const STOREFRONT_PRODUCT_PAGE_SIZE = 24;
+const STOREFRONT_PRODUCT_COLUMNS = "id,name,price,category,stock,compatibility,description,image_url,images,variants,created_at";
+let productPage = 1, productTotalCount = 0, productRequestSequence = 0;
+let productReferenceCache = new Map(), categoryStatsCache = new Map(), categoryStatsLoaded = false;
 let compareIds = readStoredArray("pm_compare").map(String).slice(0,3);
 const $ = (id) => document.getElementById(id);
 const money = (n) => "৳" + Number(n || 0).toLocaleString("en-BD");
@@ -103,13 +107,19 @@ function categoryVisual(name){
 function getCategoryChildren(name){return categories.filter(c=>c.parent_name===name)}
 function getCategoryDescendants(name,includeSelf=true,seen=new Set()){const out=includeSelf?[name]:[];if(seen.has(name))return out;seen.add(name);for(const c of getCategoryChildren(name))out.push(...getCategoryDescendants(c.name,true,seen));return out}
 function getCategoryPath(name){const path=[],seen=new Set();let c=categories.find(x=>x.name===name);while(c&&!seen.has(c.name)){seen.add(c.name);path.unshift(c.name);c=categories.find(x=>x.name===c.parent_name)}return path}
-function categoryPhoto(root,children=[]){const names=[root.name,...children.flatMap(c=>getCategoryDescendants(c.name))];const p=products.find(x=>names.includes(x.category)&&(x.image_url||x.image));return p?(p.image_url||p.image):""}
+function categoryPhoto(root,children=[]){
+ const names=[root.name,...children.flatMap(c=>getCategoryDescendants(c.name))];
+ for(const name of names){const image=categoryStatsCache.get(name)?.image_url;if(image)return image}
+ const p=products.find(x=>names.includes(x.category)&&(x.image_url||x.image));
+ return p?(p.image_url||p.image):"";
+}
 function renderCategories(){
  const grid=$("categoryGrid");if(!grid)return;const roots=categories.filter(c=>!c.parent_name),activePath=activeCategory==="সব"?[]:getCategoryPath(activeCategory);
  const childrenByParent=new Map();
  for(const c of categories){const parent=c.parent_name||"";if(!childrenByParent.has(parent))childrenByParent.set(parent,[]);childrenByParent.get(parent).push(c)}
  const directCounts=new Map();
- for(const p of products){directCounts.set(p.category,(directCounts.get(p.category)||0)+1)}
+ if(categoryStatsCache.size){for(const [name,stats] of categoryStatsCache)directCounts.set(name,stats.count)}
+ else{for(const p of products)directCounts.set(p.category,(directCounts.get(p.category)||0)+1)}
  const totalCounts=new Map();
  const countCategory=(name,seen=new Set())=>{if(totalCounts.has(name))return totalCounts.get(name);if(seen.has(name))return 0;seen.add(name);let sum=directCounts.get(name)||0;for(const child of childrenByParent.get(name)||[])sum+=countCategory(child.name,seen);totalCounts.set(name,sum);return sum};
  const tree=(parent,depth=0,seen=new Set())=>(childrenByParent.get(parent)||[]).filter(c=>!seen.has(c.name)).map(c=>{const next=new Set(seen);next.add(c.name);const children=childrenByParent.get(c.name)||[],expanded=window.expandedCategory===c.name||activePath.includes(c.name),count=countCategory(c.name);return '<div class="pm-category-node"><div class="pm-category-node-row"><button type="button" class="pm-category-expand" data-cat-expand="'+esc(c.name)+'" aria-expanded="'+expanded+'"><span class="pm-category-icon">'+categoryVisual(c.name)+'</span><span class="pm-category-name">'+esc(c.name)+'</span><small>'+count+'</small><span class="pm-category-chevron">'+(children.length?(expanded?'−':'+'):'›')+'</span></button><button type="button" class="pm-category-view" data-category="'+esc(c.name)+'">দেখুন</button></div>'+(expanded&&children.length?'<div class="pm-category-children">'+tree(c.name,depth+1,next)+'</div>':'')+'</div>'}).join("");
@@ -125,7 +135,7 @@ roots.map(root=>'<button type="button" data-quick-category="'+esc(root.name)+'" 
   if(categoryButton){
    activeCategory=categoryButton.dataset.quickCategory||"সব";
    renderCategories();
-   renderProducts();
+   loadProducts({resetPage:true});
    $("products")?.scrollIntoView({behavior:"smooth",block:"start"});
    return;
   }
@@ -149,7 +159,7 @@ roots.map(root=>'<button type="button" data-quick-category="'+esc(root.name)+'" 
  window.pmCloseCategoryDialogFromHistory=()=>setOpen(false,true);
  window.pmCloseCategoryDialogIfOpen=()=>{const d=$("pmCategoryDialog");if(d&&!d.hidden)setOpen(false)};
  $("pmCategoryOpen").onclick=()=>setOpen(true);$("pmCategoryBack").onclick=()=>setOpen(false);
- $("pmCategoryDialog").onclick=e=>{const x=e.target.closest("[data-cat-expand]");if(x){window.expandedCategory=window.expandedCategory===x.dataset.catExpand?"":x.dataset.catExpand;renderCategories();const d=$("pmCategoryDialog");if(d){d.hidden=false;window.requestAnimationFrame(()=>d.classList.add("is-open"));}document.body.classList.add("pm-category-active");$("pmCategoryOpen")?.setAttribute("aria-expanded","true");return}const y=e.target.closest("[data-category]");if(y){activeCategory=y.dataset.category;setOpen(false);renderCategories();renderProducts();$("products")?.scrollIntoView({behavior:"smooth",block:"start"})}};
+ $("pmCategoryDialog").onclick=e=>{const x=e.target.closest("[data-cat-expand]");if(x){window.expandedCategory=window.expandedCategory===x.dataset.catExpand?"":x.dataset.catExpand;renderCategories();const d=$("pmCategoryDialog");if(d){d.hidden=false;window.requestAnimationFrame(()=>d.classList.add("is-open"));}document.body.classList.add("pm-category-active");$("pmCategoryOpen")?.setAttribute("aria-expanded","true");return}const y=e.target.closest("[data-category]");if(y){activeCategory=y.dataset.category;setOpen(false);renderCategories();loadProducts({resetPage:true});$("products")?.scrollIntoView({behavior:"smooth",block:"start"})}};
 }
 function renderCategoryOptions(selected=""){const select=$("productCategory");if(!select)return;select.innerHTML='<option value="">ক্যাটাগরি নেই (Uncategorized)</option>'+categories.map(c=>'<option value="'+esc(c.name)+'">'+esc(getCategoryPath(c.name).join(" / "))+'</option>').join("");if(selected&&categories.some(c=>c.name===selected))select.value=selected}
 function renderCategoryParentOptions(selected="",exclude=""){
@@ -191,7 +201,7 @@ async function saveCategory(e){
     const {error}=await db.from("categories").insert({name,parent_name});
     if(error){$("categoryMessage").textContent=error.message;return}
   }
-  f.reset();f.elements.old_name.value="";renderCategoryParentOptions();$("categoryMessage").textContent="ক্যাটাগরি সেভ হয়েছে";await refreshCategoryManager();await loadProducts();
+  f.reset();f.elements.old_name.value="";renderCategoryParentOptions();$("categoryMessage").textContent="ক্যাটাগরি সেভ হয়েছে";await refreshCategoryManager();categoryStatsLoaded=false;await loadProducts();
 }
 async function deleteCategory(name){
    const {data:children,error:childError}=await db.from("categories").select("name").eq("parent_name",name);
@@ -205,58 +215,141 @@ async function deleteCategory(name){
    const {error}=await db.from("categories").delete().eq("name",name);
    if(error){toast("পণ্য Uncategorized হয়েছে, কিন্তু ক্যাটাগরি মুছতে সমস্যা: "+error.message);return}
    if(names.includes(activeCategory))activeCategory="সব";
-   toast("ক্যাটাগরি মুছে ফেলা হয়েছে। পণ্য All Products-এ থাকবে।");await refreshCategoryManager();await loadProducts();
+   toast("ক্যাটাগরি মুছে ফেলা হয়েছে। পণ্য All Products-এ থাকবে।");await refreshCategoryManager();categoryStatsLoaded=false;await loadProducts();
  }
 let bikeModelOptions=[],bikeSelectorModels=[],bikeSelectorBrands=[],bikeSelectorAdmin=false,bikeSelectorSchemaReady=false,bikeSelectorBrand="সব",bikeSelectorQuery="";
-async function loadProducts(){
- let productCatalogLoaded=false;
+async function loadStorefrontCategoryStats(){
+ if(!db||categoryStatsLoaded)return;
+ const {data,error}=await db.rpc("get_storefront_category_stats");
+ if(error){console.warn("Storefront category statistics unavailable:",error);return}
+ categoryStatsCache=new Map((Array.isArray(data)?data:[]).map(row=>[String(row.category||""),{
+  count:Number(row.product_count)||0,
+  image_url:row.image_url||""
+ }]));
+ categoryStatsLoaded=true;
+}
+function getStorefrontProductById(id){
+ const key=String(id);
+ return products.find(product=>String(product.id)===key)||productReferenceCache.get(key)||null;
+}
+function renderProductPagination(){
+ const nav=$("productPagination");if(!nav)return;
+ const pageCount=Math.max(1,Math.ceil(productTotalCount/STOREFRONT_PRODUCT_PAGE_SIZE));
+ nav.hidden=!db||productTotalCount<=STOREFRONT_PRODUCT_PAGE_SIZE;
+ if(nav.hidden){nav.innerHTML="";return}
+ nav.innerHTML=
+  '<button type="button" class="pm-page-button" data-product-page="'+Math.max(1,productPage-1)+'" '+(productPage<=1?'disabled':'')+' aria-label="আগের পৃষ্ঠা">← আগের</button>'+
+  '<span class="pm-page-status" aria-live="polite">পৃষ্ঠা '+productPage+' / '+pageCount+'</span>'+
+  '<button type="button" class="pm-page-button" data-product-page="'+Math.min(pageCount,productPage+1)+'" '+(productPage>=pageCount?'disabled':'')+' aria-label="পরের পৃষ্ঠা">পরের →</button>';
+}
+async function loadProducts({resetPage=false}={}){
+ if(resetPage)productPage=1;
+ const requestId=++productRequestSequence;
  const grid=$("productGrid");
  if(grid)grid.innerHTML='<div class="loading">পণ্য লোড হচ্ছে...</div>';
  if(db){
-  const [{data,error}]=await Promise.all([
-   db.from("products").select("*").eq("active",true).order("created_at",{ascending:false}),
-   loadBikeSelectorData()
-  ]);
-  if(!error){products=data||[];productLoadError="";productCatalogLoaded=true;}
-  else{console.error("Product load:",error);products=[];productLoadError="পণ্যগুলো এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"}
+  await Promise.all([loadBikeSelectorData(),loadStorefrontCategoryStats()]);
+  if(requestId!==productRequestSequence)return;
+  const bikeName=$("bikeFilter")?.value||"";
+  const bikeModel=bikeName&&bikeName.toLocaleLowerCase()!=="universal"
+   ?bikeSelectorModels.find(model=>String(model.name||"").toLocaleLowerCase()===bikeName.toLocaleLowerCase())
+   :null;
+  const selectedCategories=activeCategory==="সব"?null:getCategoryDescendants(activeCategory);
+  const safeWishlistIds=[...new Set(wishlistIds.map(String).filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)))];
+  const {data,error}=await db.rpc("get_storefront_products_page",{
+   p_search:$("search")?.value?.trim()||"",
+   p_categories:selectedCategories,
+   p_bike_model_id:bikeModel?Number(bikeModel.id):null,
+   p_bike_model_name:bikeName&&bikeName.toLocaleLowerCase()!=="universal"?bikeName:null,
+   p_universal_only:bikeName.toLocaleLowerCase()==="universal",
+   p_wishlist_only:wishlistMode,
+   p_wishlist_ids:safeWishlistIds,
+   p_sort:productSort,
+   p_page:productPage,
+   p_page_size:STOREFRONT_PRODUCT_PAGE_SIZE
+  });
+  if(requestId!==productRequestSequence)return;
+  if(error){
+   console.error("Product page load:",error);
+   products=[];productTotalCount=0;
+   productLoadError="পণ্যগুলো এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
+  }else{
+   const result=data&&typeof data==="object"&&!Array.isArray(data)?data:{};
+   productTotalCount=Math.max(0,Number(result.total_count)||0);
+   const lastPage=Math.max(1,Math.ceil(productTotalCount/STOREFRONT_PRODUCT_PAGE_SIZE));
+   if(productPage>lastPage){productPage=lastPage;return loadProducts()}
+   products=Array.isArray(result.products)?result.products:[];
+   productLoadError="";
+   productPage=Math.max(1,Number(result.page)||productPage);
+  }
   const fromProducts=[...new Set(products.flatMap(p=>String(p.compatibility||"").split(/[,/|;]+/).map(x=>x.trim()).filter(Boolean)))];
   bikeModelOptions=bikeSelectorModels.length?bikeSelectorModels.map(x=>x.name):fromProducts;
   if(!bikeSelectorBrands.length&&bikeModelOptions.length){
    bikeSelectorBrands=[...new Set(bikeModelOptions.map(bikeBrandOf))].map((name,i)=>({id:"fallback-"+i,name}));
   }
- }else{
-  products=fallbackProducts();
-  bikeSelectorModels=[];
-  bikeSelectorBrands=[];
-  bikeSelectorSchemaReady=false;
-  bikeModelOptions=[...new Set(products.flatMap(p=>String(p.compatibility||"").split(/[,/|;]+/).map(x=>x.trim()).filter(Boolean)))];
+  renderCompatibilityOptions();
+  renderCategories();
+  renderProducts();
+  await syncStoredProductReferences();
+  return;
  }
- if(productCatalogLoaded)syncStoredProductReferences();
- renderCompatibilityOptions();
- renderCategories();
- renderProducts();
- renderRecentlyViewed();
+ products=fallbackProducts();
+ productTotalCount=products.length;
+ productPage=1;
+ bikeSelectorModels=[];bikeSelectorBrands=[];bikeSelectorSchemaReady=false;
+ bikeModelOptions=[...new Set(products.flatMap(p=>String(p.compatibility||"").split(/[,/|;]+/).map(x=>x.trim()).filter(Boolean)))];
+ productLoadError="";
+ productReferenceCache=new Map(products.map(product=>[String(product.id),product]));
+ renderCompatibilityOptions();renderCategories();renderProducts();renderRecentlyViewed();
 }
-function syncStoredProductReferences(){
+async function syncStoredProductReferences(){
+ const recentIds=(()=>{try{const value=JSON.parse(localStorage.getItem(previewStorageKey("pm_recently_viewed"))||"[]");return Array.isArray(value)?value.map(String):[]}catch{return []}})();
+ const savedIds=[...new Set([
+  ...cart.map(item=>String(item?.id||"")),
+  ...wishlistIds.map(String),
+  ...compareIds.map(String),
+  ...recentIds,
+  ...(Array.isArray(directOrderItems)?directOrderItems.map(item=>String(item?.id||"")):[])
+ ].filter(Boolean))];
+ const previousCache=productReferenceCache;
  const byId=new Map(products.map(product=>[String(product.id),product]));
- const syncItems=items=>(Array.isArray(items)?items:[]).flatMap(item=>{
-  const product=byId.get(String(item?.id));if(!product)return [];
-  const variants=Array.isArray(product.variants)?product.variants:[];
-  const selected=variants.find(variant=>String(variant.name||"").toLocaleLowerCase()===String(item.color||"").toLocaleLowerCase());
-  if(variants.length&&!selected)return [];
-  const image=(selected?.images||[]).find(Boolean)||product.image_url||product.image||(product.images||[]).find(Boolean)||"";
-  return [{...item,name:product.name,image}];
- });
- cart=syncItems(cart);writeStoredValue("pm_cart",cart);renderCart();
- wishlistIds=wishlistIds.map(String).filter(id=>byId.has(id));writeStoredValue("pm_wishlist",wishlistIds);
- compareIds=compareIds.map(String).filter(id=>byId.has(id)).slice(0,3);writeStoredValue("pm_compare",compareIds);
- let recent=[];try{recent=JSON.parse(localStorage.getItem(previewStorageKey("pm_recently_viewed"))||"[]").map(String)}catch{}
- recent=[...new Set(recent.filter(id=>byId.has(id)))].slice(0,8);writeStoredValue("pm_recently_viewed",recent);
- if(Array.isArray(directOrderItems)){
-  directOrderItems=syncItems(directOrderItems);
-  if(directOrderItems.length)writeStoredValue("pm_direct_order",directOrderItems,"session");
-  else{directOrderItems=[];removeStoredValue("pm_direct_order","session")}
+ if(!db){
+  productReferenceCache=byId;
+ }else{
+  const missingIds=savedIds.filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
+  let lookupFailed=false;
+  const rows=[];
+  for(let offset=0;offset<missingIds.length;offset+=100){
+   const ids=missingIds.slice(offset,offset+100);
+   const {data,error}=await db.from("products").select(STOREFRONT_PRODUCT_COLUMNS).eq("active",true).in("id",ids);
+   if(error){lookupFailed=true;console.warn("Saved product lookup skipped:",error);break}
+   rows.push(...(data||[]));
+  }
+  for(const product of rows)byId.set(String(product.id),product);
+  for(const product of products)byId.set(String(product.id),product);
+  productReferenceCache=lookupFailed?new Map([...previousCache,...byId]):byId;
+  if(!lookupFailed){
+   const syncItems=items=>(Array.isArray(items)?items:[]).flatMap(item=>{
+    const product=byId.get(String(item?.id));if(!product)return [];
+    const variants=Array.isArray(product.variants)?product.variants:[];
+    const selected=variants.find(variant=>String(variant.name||"").toLocaleLowerCase()===String(item.color||"").toLocaleLowerCase());
+    if(variants.length&&!selected)return [];
+    const image=(selected?.images||[]).find(Boolean)||product.image_url||product.image||(product.images||[]).find(Boolean)||"";
+    return [{...item,name:product.name,image}];
+   });
+   cart=syncItems(cart);writeStoredValue("pm_cart",cart);renderCart();
+   wishlistIds=wishlistIds.map(String).filter(id=>byId.has(id));writeStoredValue("pm_wishlist",wishlistIds);
+   compareIds=compareIds.map(String).filter(id=>byId.has(id)).slice(0,3);writeStoredValue("pm_compare",compareIds);
+   const recent=[...new Set(recentIds.filter(id=>byId.has(id)))].slice(0,8);
+   writeStoredValue("pm_recently_viewed",recent);
+   if(Array.isArray(directOrderItems)){
+    directOrderItems=syncItems(directOrderItems);
+    if(directOrderItems.length)writeStoredValue("pm_direct_order",directOrderItems,"session");
+    else{directOrderItems=[];removeStoredValue("pm_direct_order","session")}
+   }
+  }
  }
+ renderCompareTray();renderRecentlyViewed();updateWishlistButton();
 }
 function renderCompatibilityOptions(){
  const select=$("bikeFilter");if(!select)return;
@@ -327,7 +420,7 @@ function renderBikeSelectorOptions(){
  $("bikeSelectorCount").textContent=filtered.length+"টি মডেল";
  const rows=filtered.map(m=>'<button type="button" class="bike-selector-option '+(selected===m?'selected':'')+'" data-bike-choice="'+esc(m)+'"><span><b>'+esc(m)+'</b><small>'+esc(bikeBrandOf(m))+'</small></span><i>'+(selected===m?'✓':'')+'</i></button>').join("");
  host.innerHTML='<button type="button" class="bike-selector-option '+(!selected?'selected':'')+'" data-bike-choice=""><span><b>সব বাইকের পার্টস</b><small>কোনো নির্দিষ্ট মডেল নয়</small></span><i>'+(!selected?'✓':'')+'</i></button>'+(rows||'<p class="bike-selector-empty">কোনো বাইক পাওয়া যায়নি। অন্য নামে খুঁজুন।</p>');
- host.querySelectorAll("[data-bike-choice]").forEach(b=>b.onclick=()=>{$("bikeFilter").value=b.dataset.bikeChoice;try{if(b.dataset.bikeChoice)localStorage.setItem(previewStorageKey("pm_selected_bike"),b.dataset.bikeChoice);else localStorage.removeItem(previewStorageKey("pm_selected_bike"))}catch{}$("bikeSelectorCurrent").textContent=b.dataset.bikeChoice||"সব বাইকের পার্টস";renderProducts();closeBikeSelector()});
+ host.querySelectorAll("[data-bike-choice]").forEach(b=>b.onclick=()=>{$("bikeFilter").value=b.dataset.bikeChoice;try{if(b.dataset.bikeChoice)localStorage.setItem(previewStorageKey("pm_selected_bike"),b.dataset.bikeChoice);else localStorage.removeItem(previewStorageKey("pm_selected_bike"))}catch{}$("bikeSelectorCurrent").textContent=b.dataset.bikeChoice||"সব বাইকের পার্টস";loadProducts({resetPage:true});closeBikeSelector()});
  $("bikeSelectorBrands").querySelectorAll("[data-bike-brand]").forEach(b=>b.onclick=()=>{bikeSelectorBrand=b.dataset.bikeBrand;renderBikeSelectorOptions()});
  if(bikeSelectorAdmin&&$("bikeSelectorAdminTools")&&!$("bikeSelectorAdminTools").hidden)renderBikeSelectorManagers();
 }
@@ -432,9 +525,9 @@ function toggleWishlist(id){
  wishlistIds=wishlistIds.map(String);
  wishlistIds=wishlistIds.includes(key)?wishlistIds.filter(x=>x!==key):[...wishlistIds,key];
  writeStoredValue("pm_wishlist",wishlistIds);
- updateWishlistButton();renderProducts();
+ updateWishlistButton();loadProducts({resetPage:true});
 }
-function clearWishlist(){if(!wishlistIds.length)return;if(!confirm("সব পছন্দের পণ্য তালিকা থেকে সরাবেন?"))return;wishlistIds=[];removeStoredValue("pm_wishlist");wishlistMode=false;updateWishlistButton();renderProducts();toast("পছন্দের তালিকা খালি করা হয়েছে");}
+function clearWishlist(){if(!wishlistIds.length)return;if(!confirm("সব পছন্দের পণ্য তালিকা থেকে সরাবেন?"))return;wishlistIds=[];removeStoredValue("pm_wishlist");wishlistMode=false;updateWishlistButton();loadProducts({resetPage:true});toast("পছন্দের তালিকা খালি করা হয়েছে");}
 function toggleCompare(id){
  const key=String(id);
  if(compareIds.includes(key)) compareIds=compareIds.filter(x=>x!==key);
@@ -444,11 +537,11 @@ function toggleCompare(id){
 }
 function renderCompareTray(){
  const tray=$("compareTray");if(!tray)return;
- const chosen=compareIds.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
+ const chosen=compareIds.map(getStorefrontProductById).filter(Boolean);
  tray.hidden=!chosen.length;$("compareTrayItems").textContent=chosen.map(p=>p.name).join(" · ");$("compareOpen").disabled=chosen.length<2;
 }
 function openCompare(){
- const chosen=compareIds.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
+ const chosen=compareIds.map(getStorefrontProductById).filter(Boolean);
  if(chosen.length<2){toast("তুলনা করতে অন্তত ২টি পণ্য নির্বাচন করুন");return}
  const fields=[["পণ্যের নাম",p=>esc(p.name)],["দাম",p=>money(p.price)],["স্টক",p=>Number(p.stock)>0?"ইন স্টক":"স্টক আউট"],["বাইক মডেল",p=>esc(p.compatibility||"উল্লেখ নেই")],["ক্যাটাগরি",p=>esc(p.category||"উল্লেখ নেই")],["বিবরণ",p=>esc(p.description||"—")]];
  $("compareTable").innerHTML="<table class=compare-table><tbody>"+fields.map(([label,render])=>"<tr><th>"+label+"</th>"+chosen.map(p=>"<td>"+render(p)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
@@ -457,7 +550,7 @@ function openCompare(){
 function renderRecentlyViewed(){
  const section=$("recentlyViewedSection");if(!section)return;
  let ids=[];try{ids=JSON.parse(localStorage.getItem(previewStorageKey("pm_recently_viewed"))||"[]").map(String)}catch{}
- const recent=ids.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean).slice(0,8);
+ const recent=ids.map(getStorefrontProductById).filter(Boolean).slice(0,8);
  section.hidden=!recent.length;
  $("recentlyViewedGrid").innerHTML=recent.map(p=>"<a class=recent-product href=./product.html?id="+encodeURIComponent(p.id)+"><span class=recent-product-image>"+((p.image_url||p.image)?'<img src="'+esc(p.image_url||p.image)+'" alt="" width="200" height="200" loading="lazy" decoding="async">':"⚙")+"</span><b>"+esc(p.name)+"</b><strong>"+money(p.price)+"</strong></a>").join("");
 }
@@ -517,6 +610,7 @@ function renderProducts(){
  const grid=$("productGrid");if(!grid)return;
  if(productLoadError){
   $("productCount").textContent="—";
+  const pagination=$("productPagination");if(pagination){pagination.hidden=true;pagination.innerHTML="";}
   grid.innerHTML='<div class="empty" role="status"><p>'+esc(productLoadError)+'</p><button type="button" class="ghost" data-retry-products>আবার চেষ্টা করুন</button></div>';
   return;
  }
@@ -526,10 +620,10 @@ function renderProducts(){
   const compatibility=String(p.compatibility||"").split(/[,/|;]+/).map(x=>x.trim().toLocaleLowerCase()).filter(Boolean);
   const isUniversal=compatibility.some(x=>x==="universal");
   const bikeMatches=!bike||(bike.toLocaleLowerCase()==="universal"?isUniversal:(isUniversal||compatibility.includes(bike.toLocaleLowerCase())));
-  return (!selectedCategories||selectedCategories.includes(p.category))&&bikeMatches&&(!wishlistMode||wishlistIds.includes(String(p.id)))&&(`${p.name} ${p.category} ${p.compatibility||""}`.toLowerCase().includes(term));
+  return (!selectedCategories||selectedCategories.includes(p.category))&&bikeMatches&&(!wishlistMode||wishlistIds.includes(String(p.id)))&&((String(p.name||"")+" "+String(p.category||"")+" "+String(p.compatibility||"")).toLowerCase().includes(term));
  });
- const list=sortProductsForStore(filteredProducts,productSort);
- $("productCount").textContent=`${list.length}টি পণ্য`;
+ const list=db?[...products]:sortProductsForStore(filteredProducts,productSort);
+ $("productCount").textContent=String(db?productTotalCount:list.length)+"টি পণ্য";
  grid.innerHTML=list.length?list.map(p=>{
   const saved=wishlistIds.includes(String(p.id));
   // Match the product detail gallery when the primary URL is stored in images[].
@@ -541,6 +635,7 @@ function renderProducts(){
  }).join(""):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>';
  renderCompareTray();
  updateWishlistButton();
+ renderProductPagination();
 }
 $("productGrid")?.addEventListener("click",e=>{
  const retry=e.target.closest("[data-retry-products]");
@@ -551,7 +646,17 @@ $("productGrid")?.addEventListener("click",e=>{
  if(compare){toggleCompare(compare.dataset.compare);return}
  const img=e.target.closest(".product-image img");
  if(img){e.preventDefault();e.stopPropagation();openProductImageViewer(img.currentSrc||img.src,img.alt||"পণ্যের ছবি")}
-});function cartKey(x){return String(x.id)+"::"+(x.color||"")}
+});
+$("productPagination")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-product-page]");
+ if(!button||button.disabled)return;
+ const nextPage=Number(button.dataset.productPage);
+ if(!Number.isInteger(nextPage)||nextPage<1||nextPage===productPage)return;
+ productPage=nextPage;
+ loadProducts();
+ $("products")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
+function cartKey(x){return String(x.id)+"::"+(x.color||"")}
 function addToCart(id,color=""){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const variants=Array.isArray(p.variants)?p.variants:[];
@@ -807,12 +912,11 @@ function ensureProductColorField(){
 }
 function editProduct(p){ensureProductColorField();const f=$("productForm");["id","name","price","stock","category","compatibility","description"].forEach(k=>f.elements[k].value=p[k]??"");f.elements.colors.value=(p.colors||[]).join(", ");$("productMessage").textContent="এডিট মোড";renderCategoryOptions(p.category)}
 async function deleteProduct(id){
- const product=products.find(item=>String(item.id)===String(id));
- if(!product)return toast("প্রোডাক্টটি পাওয়া যাচ্ছে না।");
- if(!confirm('আপনি কি "'+product.name+'" প্রোডাক্টটি Delete করতে চান? এই কাজটি Undo করা যাবে না।'))return;
  const previous=await db.from("products").select("*").eq("id",id).maybeSingle();
  if(previous.error)return toast("প্রোডাক্টের তথ্য যাচাই করা যায়নি: "+previous.error.message);
  if(!previous.data)return toast("প্রোডাক্টটি আর পাওয়া যাচ্ছে না।");
+ const product=previous.data;
+ if(!confirm('আপনি কি "'+product.name+'" প্রোডাক্টটি Delete করতে চান? এই কাজটি Undo করা যাবে না।'))return;
  const removed=await db.from("products").delete().eq("id",id).select("id");
  if(removed.error)return toast("প্রোডাক্ট ডিলিট হয়নি: "+removed.error.message);
  if(!removed.data?.length)return toast("প্রোডাক্ট ডিলিট হয়নি। আপনার Admin permission অথবা Database RLS policy পরীক্ষা করুন।");
@@ -822,7 +926,7 @@ async function deleteProduct(id){
   try{const result=await mediaCleanup.removeUnreferencedUrls(db,mediaCleanup.collectProductMediaUrls(previous.data),CFG.SUPABASE_URL);if(result.failures.length)warning=" কিছু পুরোনো ছবি Storage-এ রয়ে গেছে; পরে Cleanup tool চালান।"}
   catch(error){console.warn("Deleted product media cleanup deferred:",error);warning=" পণ্য ডিলিট হয়েছে, তবে ছবির ব্যবহার যাচাই করা যায়নি; Storage-এর ছবি মুছিনি।"}
  }else warning=" পণ্য ডিলিট হয়েছে; ছবি পরিষ্কারের মডিউল লোড হয়নি, তাই Storage-এর ছবি মুছিনি।";
- toast("পণ্য মুছে ফেলা হয়েছে।"+warning);await refreshAdmin();await loadProducts();
+ toast("পণ্য মুছে ফেলা হয়েছে।"+warning);await refreshAdmin();categoryStatsLoaded=false;await loadProducts();
 }
 async function optimizeProductImage(file){
  const optimizer=window.PMImageOptimizer;
@@ -858,7 +962,7 @@ async function saveProduct(e){
   const obsolete=mediaCleanup.collectProductMediaUrls(previousProduct).filter(url=>!nextUrls.has(url));
   let cleanupWarning="";
   if(obsolete.length){try{const result=await mediaCleanup.removeUnreferencedUrls(db,obsolete,CFG.SUPABASE_URL);if(result.failures.length)cleanupWarning=" কিছু পুরোনো ছবি Storage-এ রয়ে গেছে; পরে Cleanup tool চালান।"}catch(error){console.warn("Legacy product image cleanup deferred:",error);cleanupWarning=" পুরোনো ছবির ব্যবহার যাচাই করা যায়নি; নিরাপত্তার জন্য মুছিনি।"}}
-  $("productMessage").textContent="সফলভাবে সেভ হয়েছে"+cleanupWarning;f.reset();f.elements.id.value="";$("productForm").hidden=true;await refreshAdmin();await loadProducts();
+  $("productMessage").textContent="সফলভাবে সেভ হয়েছে"+cleanupWarning;f.reset();f.elements.id.value="";$("productForm").hidden=true;await refreshAdmin();categoryStatsLoaded=false;await loadProducts();
  }catch(error){
   if(!saved&&uploadedUrl){try{await mediaCleanup.removeUnreferencedUrls(db,[uploadedUrl],CFG.SUPABASE_URL)}catch(cleanupError){console.warn("Failed product upload cleanup deferred:",cleanupError)}}
   $("productMessage").textContent="সেভ হয়নি: "+(error.message||String(error));
@@ -876,10 +980,10 @@ async function updateAdminView(){
  if(error||!["admin","main_admin"].includes(profile?.role)){await db.auth.signOut();currentUser=null;$("loginMessage").textContent="এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।";$("adminAuth").hidden=false;$("adminPanel").hidden=true;await syncBikeSelectorAdminAccess();return}
  $("adminAuth").hidden=true;$("adminPanel").hidden=false;await syncBikeSelectorAdminAccess();setAdminTab("dashboard");await refreshAdmin();
 }
-let searchDebounceTimer=null;$("search").addEventListener("input",()=>{clearTimeout(searchDebounceTimer);searchDebounceTimer=setTimeout(renderProducts,120)});$("searchBtn").onclick=()=>{clearTimeout(searchDebounceTimer);renderProducts()};$("productSort")?.addEventListener("change",event=>{productSort=event.currentTarget.value;renderProducts()});$("bikeFilter")?.addEventListener("change",()=>{try{if($("bikeFilter").value)localStorage.setItem(previewStorageKey("pm_selected_bike"),$("bikeFilter").value);else localStorage.removeItem(previewStorageKey("pm_selected_bike"))}catch{}if($("bikeSelectorCurrent"))$("bikeSelectorCurrent").textContent=$("bikeFilter").value||"সব বাইকের পার্টস";renderProducts()});
+let searchDebounceTimer=null;$("search").addEventListener("input",()=>{clearTimeout(searchDebounceTimer);searchDebounceTimer=setTimeout(()=>loadProducts({resetPage:true}),180)});$("searchBtn").onclick=()=>{clearTimeout(searchDebounceTimer);loadProducts({resetPage:true})};$("productSort")?.addEventListener("change",event=>{productSort=event.currentTarget.value;loadProducts({resetPage:true})});$("bikeFilter")?.addEventListener("change",()=>{try{if($("bikeFilter").value)localStorage.setItem(previewStorageKey("pm_selected_bike"),$("bikeFilter").value);else localStorage.removeItem(previewStorageKey("pm_selected_bike"))}catch{}if($("bikeSelectorCurrent"))$("bikeSelectorCurrent").textContent=$("bikeFilter").value||"সব বাইকের পার্টস";loadProducts({resetPage:true})});
 try{const savedBike=localStorage.getItem(previewStorageKey("pm_selected_bike"));if(savedBike&&$("bikeFilter")){$("bikeFilter").value=savedBike;if($("bikeSelectorCurrent"))$("bikeSelectorCurrent").textContent=savedBike}}catch{}
-$("bikeSelectorOpen")?.addEventListener("click",openBikeSelector);$("bikeSelectorBack")?.addEventListener("click",closeBikeSelector);$("bikeSelectorManageOpen")?.addEventListener("click",openBikeSelectorManagers);$("bikeSelectorManageClose")?.addEventListener("click",closeBikeSelectorManagers);$("bikeBrandForm")?.addEventListener("submit",saveBikeSelectorBrand);$("bikeModelInlineForm")?.addEventListener("submit",saveBikeSelectorModel);$("bikeBrandReset")?.addEventListener("click",resetBikeBrandForm);$("bikeModelInlineReset")?.addEventListener("click",resetBikeInlineModelForm);$("bikeSelectorSearch")?.addEventListener("input",e=>{bikeSelectorQuery=e.target.value;$("bikeSelectorClear").hidden=!bikeSelectorQuery;renderBikeSelectorOptions()});$("bikeSelectorClear")?.addEventListener("click",()=>{$("bikeSelectorSearch").value="";bikeSelectorQuery="";$("bikeSelectorClear").hidden=true;renderBikeSelectorOptions();$("bikeSelectorSearch").focus()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("bikeSelectorScreen")?.hidden)closeBikeSelector();else window.pmCloseCategoryDialogIfOpen?.()}});$("wishlistToggle")?.addEventListener("click",()=>{wishlistMode=!wishlistMode;updateWishlistButton();renderProducts();$("products").scrollIntoView({behavior:"smooth"})});
-document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.category;document.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
+$("bikeSelectorOpen")?.addEventListener("click",openBikeSelector);$("bikeSelectorBack")?.addEventListener("click",closeBikeSelector);$("bikeSelectorManageOpen")?.addEventListener("click",openBikeSelectorManagers);$("bikeSelectorManageClose")?.addEventListener("click",closeBikeSelectorManagers);$("bikeBrandForm")?.addEventListener("submit",saveBikeSelectorBrand);$("bikeModelInlineForm")?.addEventListener("submit",saveBikeSelectorModel);$("bikeBrandReset")?.addEventListener("click",resetBikeBrandForm);$("bikeModelInlineReset")?.addEventListener("click",resetBikeInlineModelForm);$("bikeSelectorSearch")?.addEventListener("input",e=>{bikeSelectorQuery=e.target.value;$("bikeSelectorClear").hidden=!bikeSelectorQuery;renderBikeSelectorOptions()});$("bikeSelectorClear")?.addEventListener("click",()=>{$("bikeSelectorSearch").value="";bikeSelectorQuery="";$("bikeSelectorClear").hidden=true;renderBikeSelectorOptions();$("bikeSelectorSearch").focus()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("bikeSelectorScreen")?.hidden)closeBikeSelector();else window.pmCloseCategoryDialogIfOpen?.()}});$("wishlistToggle")?.addEventListener("click",()=>{wishlistMode=!wishlistMode;updateWishlistButton();loadProducts({resetPage:true});$("products").scrollIntoView({behavior:"smooth"})});
+document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.category;document.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("active",x===b));loadProducts({resetPage:true})});
 $("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("overlay").onclick=()=>{closeCart();document.querySelectorAll(".modal.show").forEach(m=>hideModal(m.id))};
 $("checkoutOpen").onclick=()=>{if(!checkoutItems().length){toast("কার্ট খালি");return}showModal("checkoutModal")};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>hideModal(b.dataset.close));
