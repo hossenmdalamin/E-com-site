@@ -77,7 +77,8 @@
     <header class="bike-selector-header"><button type="button" id="bikeSelectorBack" aria-label="ফিরে যান">←</button><h2 id="bikeSelectorTitle">বাইক নির্বাচন</h2><span class="bike-selector-header-mark">PARTS MARKET</span></header>
     <div class="bike-selector-content">
       <label class="bike-selector-search"><span aria-hidden="true">⌕</span><input id="bikeSelectorSearch" type="search" placeholder="বাইকের নাম লিখুন..." autocomplete="off"><button type="button" id="bikeSelectorClear" aria-label="সার্চ মুছুন" hidden>✕</button></label>
-      <div id="bikeSelectorBrands" class="bike-selector-brands" aria-label="ব্র্যান্ড ফিল্টার"></div>
+      <div class="bike-selector-dual" aria-label="মোটরসাইকেল ব্র্যান্ড ও মডেল নির্বাচন"><div class="bike-selector-field"><label for="bikeSelectorBrandSelect">Motorcycle Brand</label><select id="bikeSelectorBrandSelect"><option value="সব">সব ব্র্যান্ড</option></select></div><div class="bike-selector-field"><label for="bikeSelectorModelSelect">Motorcycle Model</label><select id="bikeSelectorModelSelect" disabled><option value="">আগে ব্র্যান্ড নির্বাচন করুন</option></select></div></div>
+      <div id="bikeSelectorBrands" class="bike-selector-brands" aria-label="ব্র্যান্ড ফিল্টার" hidden></div>
       <button type="button" id="bikeSelectorManageOpen" class="bike-selector-manage-open" hidden>⚙ Filter ও Model ম্যানেজ করুন</button>
       <section id="bikeSelectorAdminTools" class="bike-selector-admin-tools" hidden aria-label="Bike filter ও model management">
         <div class="bike-selector-admin-heading"><div><b>Bike Selector Management</b><small>এখান থেকেই Filter ও Bike Model পরিচালনা করুন</small></div><button type="button" id="bikeSelectorManageClose" aria-label="ম্যানেজমেন্ট বন্ধ করুন">✕</button></div>
