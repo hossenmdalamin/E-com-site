@@ -7,7 +7,7 @@ const appSource = fs.readFileSync("app.js", "utf8");
 const workerSource = fs.readFileSync("sw.js", "utf8");
 
 function makeClassList(initial = "") {
-  const values = new Set(initial.split(/\\s+/).filter(Boolean));
+  const values = new Set(initial.split(" ").filter(Boolean));
   return {
     contains(value) { return values.has(value); },
     add(value) { values.add(value); },
@@ -22,7 +22,7 @@ function makeElement({ id, className = "", hidden = false } = {}) {
     isConnected: true,
     classList: makeClassList(className),
     style: {},
-    getAttribute(name) { return name === "aria-hidden" ? null : null; },
+    getAttribute() { return null; },
     matches(selector) {
       if (selector === ".modal") return this.classList.contains("modal");
       if (selector === "dialog[open]") return this.tagName === "DIALOG" && this.open === true;
@@ -36,8 +36,7 @@ function makeElement({ id, className = "", hidden = false } = {}) {
 function createHarness(elements, extraWindow = {}) {
   const listeners = {};
   let observerCallback = null;
-  const bodyClasses = makeClassList("");
-  const body = { classList: bodyClasses, style: {} };
+  const body = { classList: makeClassList(""), style: {} };
   const byId = new Map(elements.filter(element => element.id).map(element => [element.id, element]));
   const document = {
     body,
@@ -73,24 +72,22 @@ function createHarness(elements, extraWindow = {}) {
     constructor(callback) { observerCallback = callback; }
     observe() {}
   }
-  const context = {
+  vm.runInNewContext(handlerSource, {
     window,
     document,
     history,
     location: { href: "https://parts-market.pages.dev/" },
     MutationObserver: FakeMutationObserver,
     Date
-  };
-  vm.runInNewContext(handlerSource, context);
+  });
   return {
-    history,
     sync() { observerCallback?.(); },
     back() { history.back(); },
     getHistoryLength() { return entries.length; }
   };
 }
 
-// Product image viewer: Android/browser Back must run its real dismiss routine.
+// Product image viewer: Back must run its real dismissal routine.
 {
   const viewer = makeElement({ id: "productImageViewer", className: "product-image-viewer" });
   let dismissCalls = 0;
@@ -103,7 +100,7 @@ function createHarness(elements, extraWindow = {}) {
   harness.sync();
   assert.equal(harness.getHistoryLength(), 2, "opening the image viewer must add an in-page history entry");
   harness.back();
-  assert.equal(dismissCalls, 1, "Back must call the image viewer's cleanup routine");
+  assert.equal(dismissCalls, 1, "Back must call the image viewer cleanup routine");
   assert.equal(viewer.isConnected, false, "Back must close the image viewer");
   assert.equal(harness.getHistoryLength(), 1, "closing the image viewer must stay on the current page");
 }
@@ -123,7 +120,7 @@ function createHarness(elements, extraWindow = {}) {
   harness.back();
   assert.equal(closeCalls, 1, "Back must call closePhotoEditor()");
   assert.equal(editor.hidden, true, "Back must hide Photo Editor");
-  assert.equal(harness.getHistoryLength(), 1, "closing Photo Editor must not add a page navigation");
+  assert.equal(harness.getHistoryLength(), 1, "closing Photo Editor must not navigate away");
 }
 
 // Nested overlays: close only the most recently opened overlay on each Back.
@@ -146,13 +143,13 @@ function createHarness(elements, extraWindow = {}) {
   harness.back();
   assert.equal(editorCloseCalls, 1, "the topmost nested overlay must close first");
   assert.equal(parent.hidden, false, "the underlying modal must remain open");
-  assert.equal(harness.getHistoryLength(), 2, "the remaining overlay must retain its own back step");
+  assert.equal(harness.getHistoryLength(), 2, "the remaining overlay must retain its Back step");
   harness.back();
   assert.equal(parent.hidden, true, "the underlying modal must close on the next Back");
-  assert.equal(harness.getHistoryLength(), 1, "all overlay history entries must be cleared after closing");
+  assert.equal(harness.getHistoryLength(), 1, "all overlay history entries must be cleared");
 }
 
-// No overlay: the handler must not create or consume a same-page history entry.
+// With no overlay, the handler must not create a same-page history entry.
 {
   const harness = createHarness([]);
   assert.equal(harness.getHistoryLength(), 1);
@@ -160,18 +157,19 @@ function createHarness(elements, extraWindow = {}) {
   assert.equal(harness.getHistoryLength(), 1);
 }
 
-// Contract checks for the storefront dismiss cleanup and PWA cache-busting.
-assert.match(appSource, /window\\.pmCloseProductImageViewer\\s*=\\s*dismiss/);
-assert.match(appSource, /document\\.body\\.style\\.overflow\\s*=\\s*previousBodyOverflow/);
-assert.match(handlerSource, /\\.product-image-viewer:not\\(\\[hidden\\]\\)/);
-assert.match(handlerSource, /\\.photo-editor-modal:not\\(\\[hidden\\]\\)/);
-assert.match(handlerSource, /#pmLiveEditor:not\\(\\[hidden\\]\\)/);
-assert.match(workerSource, /parts-market-pwa-theme-center-v16/);
-assert.match(workerSource, /back-button-handler\\.js\\?v=global-back-v2/);
+// The storefront cleanup and cache-busting contract must stay connected.
+assert.ok(appSource.includes("window.pmCloseProductImageViewer=dismiss"));
+assert.ok(appSource.includes("document.body.style.overflow=previousBodyOverflow"));
+assert.ok(handlerSource.includes('".product-image-viewer:not([hidden])"'));
+assert.ok(handlerSource.includes('".photo-editor-modal:not([hidden])"'));
+assert.ok(handlerSource.includes('"#pmLiveEditor:not([hidden])"'));
+assert.ok(workerSource.includes('parts-market-pwa-theme-center-v16'));
+assert.ok(workerSource.includes('back-button-handler.js?v=global-back-v2'));
 
 for (const file of ["index.html", "admin.html", "product.html", "track.html", "live-preview.html"]) {
   const html = fs.readFileSync(file, "utf8");
-  assert.ok(html.includes("back-button-handler.js?v=global-back-v2"), file + " must load the new Back handler version");
+  assert.ok(html.includes("back-button-handler.js?v=global-back-v2"),
+    file + " must load the updated Back handler");
 }
 
 console.log("Global Back overlay contract tests passed.");
