@@ -13,15 +13,22 @@
   function getActiveItems() {
     const items = [];
     const selector = [
-      ".modal.show",
+      ".modal.show:not([hidden])",
       ".compare-modal:not([hidden])",
       ".photo-editor-modal:not([hidden])",
+      ".product-image-viewer:not([hidden])",
+      "dialog[open]",
       '[role="dialog"][aria-modal="true"]:not([hidden])',
-      "#bikeSelectorAdminTools:not([hidden])"
+      '[data-pm-back-overlay]:not([hidden])',
+      "#bikeSelectorAdminTools:not([hidden])",
+      "#pmLiveEditor:not([hidden])"
     ].join(",");
 
     document.querySelectorAll(selector).forEach((element) => {
+      if (!element || !element.isConnected || element.hidden) return;
+      if (element.getAttribute?.("aria-hidden") === "true") return;
       if (element.id === "pmCategoryDialog" || element.id === "cartDrawer") return;
+      if (element.matches(".modal") && !element.classList.contains("show")) return;
       items.push({ key: element.id || element, element });
     });
 
@@ -29,14 +36,6 @@
       items.push({ key: "admin-sidebar-menu", adminMenu: true });
     }
     return items;
-  }
-
-  function isActive(item) {
-    if (item.adminMenu) return document.body.classList.contains("admin-menu-open");
-    const element = item.element;
-    if (!element || !element.isConnected || element.hidden) return false;
-    if (element.matches(".modal")) return element.classList.contains("show");
-    return true;
   }
 
   function closeItem(item) {
@@ -52,8 +51,25 @@
 
     const element = item.element;
     if (!element || !element.isConnected) return;
-    if (element.id === "photoEditorModal" && typeof window.closePhotoEditor === "function") {
-      window.closePhotoEditor();
+
+    if (element.classList.contains("product-image-viewer")) {
+      if (typeof window.pmCloseProductImageViewer === "function") {
+        window.pmCloseProductImageViewer();
+      } else {
+        element.remove();
+        document.body.style.overflow = "";
+      }
+      return;
+    }
+    if (element.id === "photoEditorModal") {
+      if (typeof window.closePhotoEditor === "function") window.closePhotoEditor();
+      else element.hidden = true;
+      return;
+    }
+    if (element.id === "pmLiveEditor") {
+      const closeButton = document.getElementById("pmEditorClose");
+      if (closeButton) closeButton.click();
+      else element.hidden = true;
       return;
     }
     if (element.id === "bikeSelectorAdminTools" && typeof window.closeBikeSelectorManagers === "function") {
@@ -66,6 +82,16 @@
     }
     if (element.classList.contains("modal") && typeof window.hideModal === "function") {
       window.hideModal(element.id);
+      return;
+    }
+    if (element.matches("dialog[open]") && typeof element.close === "function") {
+      element.close();
+      return;
+    }
+
+    const customClose = element.querySelector?.("[data-pm-back-close]");
+    if (customClose) {
+      customClose.click();
       return;
     }
 
@@ -146,7 +172,7 @@
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ["class", "hidden", "aria-hidden"]
+    attributeFilter: ["class", "hidden", "aria-hidden", "open"]
   });
 
   syncOverlays();

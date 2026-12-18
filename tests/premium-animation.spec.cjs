@@ -87,6 +87,35 @@ async function main() {
     assert(reducedDurations.every(value => value <= 0.1),
       "reduced-motion preference should shorten animation duration to 0.1ms or less");
 
+    // Real-browser regression: Android/browser Back must dismiss the open product image first.
+    await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
+    const storefrontUrl = page.url();
+    const originalBodyOverflow = await page.locator("body").evaluate(element => element.style.overflow);
+    await page.evaluate(() => {
+      if (typeof openProductImageViewer !== "function") throw new Error("Product image viewer is unavailable");
+      openProductImageViewer("data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=", "Back button regression test");
+    });
+    await page.locator("#productImageViewer").waitFor();
+    await page.waitForFunction(() => Boolean(history.state && history.state.pmOverlayBack));
+    await page.evaluate(() => history.back());
+    await page.waitForFunction(() => !document.querySelector("#productImageViewer"));
+    assert.equal(page.url(), storefrontUrl, "Back should close the image viewer without leaving the storefront");
+    assert.equal(await page.locator("body").evaluate(element => element.style.overflow), originalBodyOverflow,
+      "Closing the image viewer should restore the previous body scroll state");
+
+    // Real-browser regression: Back must invoke the Photo Editor's real close function.
+    await page.goto(BASE + "/admin.html", { waitUntil: "domcontentloaded" });
+    await page.locator("#photoEditorModal").waitFor({ state: "attached" });
+    await page.evaluate(() => {
+      const editor = document.getElementById("photoEditorModal");
+      if (typeof closePhotoEditor !== "function") throw new Error("Photo Editor close routine is unavailable");
+      editor.hidden = false;
+    });
+    await page.waitForFunction(() => Boolean(history.state && history.state.pmOverlayBack));
+    await page.evaluate(() => history.back());
+    await page.waitForFunction(() => document.getElementById("photoEditorModal").hidden);
+    assert.equal(page.url(), BASE + "/admin.html", "Back should close Photo Editor without leaving the admin page");
+
     assert.deepEqual(failures, [], "pages should not throw uncaught JavaScript errors");
     console.log("PASS: desktop pages, mobile layout hooks, animation selectors and reduced-motion behavior.");
   } finally {

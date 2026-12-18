@@ -568,7 +568,40 @@ function updateWishlistButton(){
  b.classList.toggle("active",wishlistMode);
  const clear=$("wishlistClear");if(clear)clear.hidden=!wishlistMode||!wishlistIds.length;
 }
-function openProductImageViewer(src,alt="পণ্যের ছবি"){const old=document.getElementById("productImageViewer");if(old)old.remove();const viewer=document.createElement("div");viewer.id="productImageViewer";viewer.className="product-image-viewer";const close=document.createElement("button");close.type="button";close.className="product-image-viewer-close";close.textContent="✕";close.setAttribute("aria-label","ছবি বন্ধ করুন");const img=document.createElement("img");img.src=src;img.alt=alt;viewer.append(close,img);document.body.appendChild(viewer);document.body.style.overflow="hidden";const dismiss=()=>{viewer.remove();document.body.style.overflow="";document.removeEventListener("keydown",onKey)};const onKey=e=>{if(e.key==="Escape")dismiss()};close.onclick=dismiss;viewer.addEventListener("click",e=>{if(e.target===viewer)dismiss()});document.addEventListener("keydown",onKey)}
+function openProductImageViewer(src,alt="পণ্যের ছবি"){
+ const existing=document.getElementById("productImageViewer");
+ if(existing){
+  if(typeof window.pmCloseProductImageViewer==="function")window.pmCloseProductImageViewer();
+  else existing.remove();
+ }
+ const previousBodyOverflow=document.body.style.overflow;
+ const viewer=document.createElement("div");
+ viewer.id="productImageViewer";
+ viewer.className="product-image-viewer";
+ const close=document.createElement("button");
+ close.type="button";
+ close.className="product-image-viewer-close";
+ close.textContent="✕";
+ close.setAttribute("aria-label","ছবি বন্ধ করুন");
+ const img=document.createElement("img");
+ img.src=src;
+ img.alt=alt;
+ viewer.append(close,img);
+ document.body.appendChild(viewer);
+ document.body.style.overflow="hidden";
+ const dismiss=()=>{
+  if(!viewer.isConnected)return;
+  viewer.remove();
+  document.body.style.overflow=previousBodyOverflow;
+  document.removeEventListener("keydown",onKey);
+  if(window.pmCloseProductImageViewer===dismiss)window.pmCloseProductImageViewer=null;
+ };
+ const onKey=e=>{if(e.key==="Escape")dismiss()};
+ window.pmCloseProductImageViewer=dismiss;
+ close.onclick=dismiss;
+ viewer.addEventListener("click",e=>{if(e.target===viewer)dismiss()});
+ document.addEventListener("keydown",onKey);
+}
 function getProductPriceRangeForSort(product){
   const variants=Array.isArray(product?.variants)?product.variants:[];
   const variantPrices=variants

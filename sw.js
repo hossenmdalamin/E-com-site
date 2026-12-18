@@ -1,10 +1,10 @@
-const CACHE_NAME = "parts-market-pwa-theme-center-v15";
+const CACHE_NAME = "parts-market-pwa-theme-center-v16";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
   "./styles.css?v=impeccable-polish-v1",
   "./app.js?v=storefront-pagination-v1",
-  "./back-button-handler.js?v=global-back-v1",
+  "./back-button-handler.js?v=global-back-v2",
   "./manifest.json",
   "./icon.svg",
   "./i18n.js?v=bilingual-stable-v3",

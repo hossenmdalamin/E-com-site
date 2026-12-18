@@ -12,7 +12,7 @@ for (const page of pages) {
 }
 
 const sw = fs.readFileSync("sw.js", "utf8");
-assert.match(sw, /parts-market-pwa-theme-center-v15/);
+assert.match(sw, /parts-market-pwa-theme-center-v16/);
 assert.match(sw, /i18n\.js\?v=bilingual-stable-v3/);
 assert.match(sw, /language\.css/);
 assert.match(sw, /image-optimizer\.js\?v=image-opt-v2/);
