@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - main
+      - fix/android-apk-ci-build-20261218-clean
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
