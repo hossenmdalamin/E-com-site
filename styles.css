@@ -2017,7 +2017,7 @@ footer{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 /* Server-side storefront pagination */
 .pm-product-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:24px auto 0;padding:10px;min-height:48px}
 .pm-product-pagination[hidden]{display:none!important}
-.pm-page-button{min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 13px inherit;cursor:pointer;transition:border-color .18s,background .18s,opacity .18s}
+.pm-page-button{min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .18s,background .18s,opacity .18s}
 .pm-page-button:not(:disabled):hover{border-color:var(--accent,#e63946);background:var(--surface-hover,var(--surface))}
 .pm-page-button:disabled{opacity:.42;cursor:not-allowed}
 .pm-page-status{min-width:92px;text-align:center;color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
