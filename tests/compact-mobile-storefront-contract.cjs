@@ -68,6 +68,14 @@ for(const value of ["default","price-asc","price-desc","newest","oldest","name-a
   assert.ok(index.includes('<option value="'+value+'">'),"Missing product sort option: "+value);
 }
 assert.ok(app.includes("const filteredProducts=products.filter(p=>{"));
+assert.ok(app.includes('const STOREFRONT_PRODUCT_PAGE_SIZE = 24;'),"Storefront must request a bounded 24-product page.");
+assert.ok(app.includes('db.rpc("get_storefront_products_page"'),"Storefront filters and pagination must be applied by the database RPC.");
+assert.ok(app.includes('db.rpc("get_storefront_category_stats"'),"Category counts must not be inferred from the current product page.");
+assert.ok(app.includes('id="productPagination"')===false,"Pagination markup belongs in the storefront HTML, not dynamically injected script text.");
+assert.ok(index.includes('id="productPagination"')&&fs.readFileSync("live-preview.html","utf8").includes('id="productPagination"'),"Storefront and Live Preview must both expose pagination controls.");
+assert.ok(app.includes('select(STOREFRONT_PRODUCT_COLUMNS)')&&app.includes('const missingIds=savedIds;'),"Saved cart, wishlist, compare and recently viewed product references must be looked up independently of the current page.");
+assert.ok(app.includes('if(requestId!==productRequestSequence)return;'),"Out-of-order product responses must be ignored.");
+assert.doesNotMatch(app.slice(app.indexOf("async function loadProducts"),app.indexOf("function renderCompatibilityOptions")),/\.from\("products"\)\.select\("\*"\)/,"Storefront page loading must not SELECT all product columns or rows.");
 assert.ok(app.includes("sortProductsForStore(filteredProducts,productSort)"));
 assert.ok(app.includes('$("productSort")?.addEventListener("change"'));
 const helperStart=app.indexOf("function getProductPriceRangeForSort(");
