@@ -2,7 +2,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select plan(14);
+select plan(15);
 
 insert into public.bike_models(name, brand)
 values ('Pagination Test Bike', 'Honda')
@@ -10,11 +10,11 @@ on conflict do nothing;
 
 insert into public.products(id, name, price, category, stock, compatibility, active, variants, created_at)
 values
- ('50000000-0000-4000-8000-000000000001','Fixture Search Variant','700','Pagination Test',5,'Pagination Test Bike',true,
+ ('50000000-0000-4000-8000-000000000001','Fixture Search Part 10','700','Pagination Test',5,'Pagination Test Bike',true,
   '[{"name":"Low","price":1200,"stock":2},{"name":"High","price":1500,"stock":3}]'::jsonb,'2026-12-15T00:00:00Z'),
- ('50000000-0000-4000-8000-000000000002','Fixture Search Standard','700','Pagination Test',5,'Universal',true,
+ ('50000000-0000-4000-8000-000000000002','Fixture Search Part 2','700','Pagination Test',5,'Universal',true,
   '[]'::jsonb,'2026-12-16T00:00:00Z'),
- ('50000000-0000-4000-8000-000000000003','Fixture Search Third','500','Pagination Other',5,'',true,
+ ('50000000-0000-4000-8000-000000000003','Fixture Search Part 3','500','Pagination Other',5,'',true,
   '[]'::jsonb,'2026-12-17T00:00:00Z');
 
 select is(
@@ -87,6 +87,14 @@ select is(
   )->'products'->0->>'id',
   '50000000-0000-4000-8000-000000000001',
   'descending variant price sort uses the highest named variant price'
+);
+
+select is(
+  public.get_storefront_products_page(
+    p_search => 'Fixture Search', p_sort => 'name-asc'
+  )->'products'->0->>'id',
+  '50000000-0000-4000-8000-000000000002',
+  'name sorting preserves natural numeric order (Part 2 before Part 10)'
 );
 
 select is(
