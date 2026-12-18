@@ -172,7 +172,7 @@
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ["class", "hidden", "aria-hidden", "style", "open"]
+    attributeFilter: ["class", "hidden", "aria-hidden", "open"]
   });
 
   syncOverlays();
