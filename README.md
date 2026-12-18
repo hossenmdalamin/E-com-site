@@ -1,6 +1,6 @@
-# Parts Market
+# E-com-site
 
-Parts Market is an e-commerce project for motorcycle parts and accessories.
+E-com-site is an e-commerce project for motorcycle parts and accessories.
 
 ## License
 
