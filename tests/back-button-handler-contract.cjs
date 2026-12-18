@@ -83,7 +83,8 @@ function createHarness(elements, extraWindow = {}) {
   return {
     sync() { observerCallback?.(); },
     back() { history.back(); },
-    getHistoryLength() { return entries.length; }
+    getCurrentIndex() { return position; },
+    getCurrentState() { return history.state; }
   };
 }
 
@@ -98,11 +99,12 @@ function createHarness(elements, extraWindow = {}) {
     }
   });
   harness.sync();
-  assert.equal(harness.getHistoryLength(), 2, "opening the image viewer must add an in-page history entry");
+  assert.equal(harness.getCurrentIndex(), 1, "opening the image viewer must add an in-page history entry");
   harness.back();
   assert.equal(dismissCalls, 1, "Back must call the image viewer cleanup routine");
   assert.equal(viewer.isConnected, false, "Back must close the image viewer");
-  assert.equal(harness.getHistoryLength(), 1, "closing the image viewer must stay on the current page");
+  assert.equal(harness.getCurrentIndex(), 0, "closing the image viewer must stay on the current page");
+  assert.equal(harness.getCurrentState().page, "storefront");
 }
 
 // Photo Editor: Back must close the editor instead of leaving the admin page.
@@ -116,11 +118,12 @@ function createHarness(elements, extraWindow = {}) {
     }
   });
   harness.sync();
-  assert.equal(harness.getHistoryLength(), 2, "opening Photo Editor must add an in-page history entry");
+  assert.equal(harness.getCurrentIndex(), 1, "opening Photo Editor must add an in-page history entry");
   harness.back();
   assert.equal(closeCalls, 1, "Back must call closePhotoEditor()");
   assert.equal(editor.hidden, true, "Back must hide Photo Editor");
-  assert.equal(harness.getHistoryLength(), 1, "closing Photo Editor must not navigate away");
+  assert.equal(harness.getCurrentIndex(), 0, "closing Photo Editor must not navigate away");
+  assert.equal(harness.getCurrentState().page, "storefront");
 }
 
 // Nested overlays: close only the most recently opened overlay on each Back.
@@ -143,16 +146,16 @@ function createHarness(elements, extraWindow = {}) {
   harness.back();
   assert.equal(editorCloseCalls, 1, "the topmost nested overlay must close first");
   assert.equal(parent.hidden, false, "the underlying modal must remain open");
-  assert.equal(harness.getHistoryLength(), 2, "the remaining overlay must retain its Back step");
+  assert.equal(harness.getCurrentIndex(), 1, "the remaining overlay must retain its Back step");
   harness.back();
   assert.equal(parent.hidden, true, "the underlying modal must close on the next Back");
-  assert.equal(harness.getHistoryLength(), 1, "all overlay history entries must be cleared");
+  assert.equal(harness.getCurrentIndex(), 0, "all overlay history entries must be cleared");
 }
 
 // With no overlay, the handler must not create a same-page history entry.
 {
   const harness = createHarness([]);
-  assert.equal(harness.getHistoryLength(), 1);
+  assert.equal(harness.getCurrentIndex(), 0);
   harness.back();
   assert.equal(harness.getHistoryLength(), 1);
 }
