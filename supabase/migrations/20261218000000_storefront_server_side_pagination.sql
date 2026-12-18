@@ -2,6 +2,9 @@
 -- SECURITY INVOKER keeps the caller's existing products/RLS visibility.
 -- This migration is committed for review and is not applied to the hosted project.
 
+CREATE COLLATION IF NOT EXISTS public.storefront_name_numeric
+  (provider = icu, locale = 'en-u-kn-true-ks-level1', deterministic = false);
+
 CREATE INDEX IF NOT EXISTS products_active_storefront_created_idx
   ON public.products (created_at DESC, id)
   WHERE active IS TRUE;
@@ -144,8 +147,8 @@ AS $function$
       END DESC NULLS LAST,
       CASE WHEN args.sort_mode = 'oldest' THEN filtered.created_at END ASC NULLS LAST,
       CASE WHEN args.sort_mode IN ('default', 'newest', 'oldest') THEN filtered.created_at END DESC NULLS LAST,
-      CASE WHEN args.sort_mode = 'name-asc' THEN lower(coalesce(filtered.name, '')) END ASC NULLS LAST,
-      CASE WHEN args.sort_mode = 'name-desc' THEN lower(coalesce(filtered.name, '')) END DESC NULLS LAST,
+      CASE WHEN args.sort_mode = 'name-asc' THEN coalesce(filtered.name, '') COLLATE public.storefront_name_numeric END ASC NULLS LAST,
+      CASE WHEN args.sort_mode = 'name-desc' THEN coalesce(filtered.name, '') COLLATE public.storefront_name_numeric END DESC NULLS LAST,
       filtered.created_at DESC NULLS LAST,
       filtered.id ASC
     LIMIT (SELECT page_size FROM args)
@@ -183,8 +186,8 @@ AS $function$
             END DESC NULLS LAST,
             CASE WHEN args.sort_mode = 'oldest' THEN page_rows.created_at END ASC NULLS LAST,
             CASE WHEN args.sort_mode IN ('default', 'newest', 'oldest') THEN page_rows.created_at END DESC NULLS LAST,
-            CASE WHEN args.sort_mode = 'name-asc' THEN lower(coalesce(page_rows.name, '')) END ASC NULLS LAST,
-            CASE WHEN args.sort_mode = 'name-desc' THEN lower(coalesce(page_rows.name, '')) END DESC NULLS LAST,
+            CASE WHEN args.sort_mode = 'name-asc' THEN coalesce(page_rows.name, '') COLLATE public.storefront_name_numeric END ASC NULLS LAST,
+            CASE WHEN args.sort_mode = 'name-desc' THEN coalesce(page_rows.name, '') COLLATE public.storefront_name_numeric END DESC NULLS LAST,
             page_rows.created_at DESC NULLS LAST,
             page_rows.id ASC
         )
