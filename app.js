@@ -912,12 +912,11 @@ function ensureProductColorField(){
 }
 function editProduct(p){ensureProductColorField();const f=$("productForm");["id","name","price","stock","category","compatibility","description"].forEach(k=>f.elements[k].value=p[k]??"");f.elements.colors.value=(p.colors||[]).join(", ");$("productMessage").textContent="এডিট মোড";renderCategoryOptions(p.category)}
 async function deleteProduct(id){
- const product=products.find(item=>String(item.id)===String(id));
- if(!product)return toast("প্রোডাক্টটি পাওয়া যাচ্ছে না।");
- if(!confirm('আপনি কি "'+product.name+'" প্রোডাক্টটি Delete করতে চান? এই কাজটি Undo করা যাবে না।'))return;
  const previous=await db.from("products").select("*").eq("id",id).maybeSingle();
  if(previous.error)return toast("প্রোডাক্টের তথ্য যাচাই করা যায়নি: "+previous.error.message);
  if(!previous.data)return toast("প্রোডাক্টটি আর পাওয়া যাচ্ছে না।");
+ const product=previous.data;
+ if(!confirm('আপনি কি "'+product.name+'" প্রোডাক্টটি Delete করতে চান? এই কাজটি Undo করা যাবে না।'))return;
  const removed=await db.from("products").delete().eq("id",id).select("id");
  if(removed.error)return toast("প্রোডাক্ট ডিলিট হয়নি: "+removed.error.message);
  if(!removed.data?.length)return toast("প্রোডাক্ট ডিলিট হয়নি। আপনার Admin permission অথবা Database RLS policy পরীক্ষা করুন।");
