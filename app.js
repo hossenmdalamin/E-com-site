@@ -217,7 +217,7 @@ async function deleteCategory(name){
    if(names.includes(activeCategory))activeCategory="সব";
    toast("ক্যাটাগরি মুছে ফেলা হয়েছে। পণ্য All Products-এ থাকবে।");await refreshCategoryManager();categoryStatsLoaded=false;await loadProducts();
  }
-let bikeModelOptions=[],bikeSelectorModels=[],bikeSelectorBrands=[],bikeSelectorAdmin=false,bikeSelectorSchemaReady=false,bikeSelectorBrand="সব",bikeSelectorQuery="";
+let selectedBikeModel="",bikeModelOptions=[],bikeSelectorModels=[],bikeSelectorBrands=[],bikeSelectorAdmin=false,bikeSelectorSchemaReady=false,bikeSelectorBrand="সব",bikeSelectorQuery="";
 async function loadStorefrontCategoryStats(){
  if(!db||categoryStatsLoaded)return;
  const {data,error}=await db.rpc("get_storefront_category_stats");
@@ -413,15 +413,22 @@ function renderBikeSelectorOptions(){
  const dynamicBrands=bikeSelectorBrands.map(x=>x.name);
  const brands=["সব",...(dynamicBrands.length?dynamicBrands:[...new Set(models.map(bikeBrandOf))])];
  if(!brands.includes(bikeSelectorBrand))bikeSelectorBrand="সব";
+ const brandSelect=$("bikeSelectorBrandSelect"),modelSelect=$("bikeSelectorModelSelect");
+ if(brandSelect){brandSelect.innerHTML=brands.map(b=>'<option value="'+esc(b)+'">'+esc(b==='সব'?'সব ব্র্যান্ড':b)+'</option>').join("");brandSelect.value=bikeSelectorBrand;}
+ const q=bikeSelectorQuery.trim().toLocaleLowerCase();
+ const modelChoices=models.filter(m=>(bikeSelectorBrand!=="সব"&&bikeBrandOf(m)===bikeSelectorBrand)&&m.toLocaleLowerCase().includes(q));
+ if(modelSelect){modelSelect.disabled=bikeSelectorBrand==="সব";modelSelect.innerHTML=bikeSelectorBrand==="সব"?'<option value="">আগে ব্র্যান্ড নির্বাচন করুন</option>':('<option value="">মডেল নির্বাচন করুন</option>'+modelChoices.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join(""));modelSelect.value=selectedBikeModel;}
  $("bikeSelectorBrands").innerHTML=brands.map(b=>'<button type="button" class="bike-brand-chip '+(bikeSelectorBrand===b?'active':'')+'" data-bike-brand="'+esc(b)+'">'+esc(b)+'</button>').join("");
  const q=bikeSelectorQuery.trim().toLocaleLowerCase();
  const filtered=models.filter(m=>(bikeSelectorBrand==="সব"||bikeBrandOf(m)===bikeSelectorBrand)&&m.toLocaleLowerCase().includes(q));
- const selected=$("bikeFilter")?.value||"";
+ const selected=$("bikeFilter")?.value||"";selectedBikeModel=selected;
  $("bikeSelectorCount").textContent=filtered.length+"টি মডেল";
  const rows=filtered.map(m=>'<button type="button" class="bike-selector-option '+(selected===m?'selected':'')+'" data-bike-choice="'+esc(m)+'"><span><b>'+esc(m)+'</b><small>'+esc(bikeBrandOf(m))+'</small></span><i>'+(selected===m?'✓':'')+'</i></button>').join("");
  host.innerHTML='<button type="button" class="bike-selector-option '+(!selected?'selected':'')+'" data-bike-choice=""><span><b>সব বাইকের পার্টস</b><small>কোনো নির্দিষ্ট মডেল নয়</small></span><i>'+(!selected?'✓':'')+'</i></button>'+(rows||'<p class="bike-selector-empty">কোনো বাইক পাওয়া যায়নি। অন্য নামে খুঁজুন।</p>');
  host.querySelectorAll("[data-bike-choice]").forEach(b=>b.onclick=()=>{$("bikeFilter").value=b.dataset.bikeChoice;try{if(b.dataset.bikeChoice)localStorage.setItem(previewStorageKey("pm_selected_bike"),b.dataset.bikeChoice);else localStorage.removeItem(previewStorageKey("pm_selected_bike"))}catch{}$("bikeSelectorCurrent").textContent=b.dataset.bikeChoice||"সব বাইকের পার্টস";loadProducts({resetPage:true});closeBikeSelector()});
  $("bikeSelectorBrands").querySelectorAll("[data-bike-brand]").forEach(b=>b.onclick=()=>{bikeSelectorBrand=b.dataset.bikeBrand;renderBikeSelectorOptions()});
+ if(brandSelect&&!brandSelect.dataset.bound){brandSelect.dataset.bound="true";brandSelect.addEventListener("change",()=>{bikeSelectorBrand=brandSelect.value;selectedBikeModel="";renderBikeSelectorOptions()});}
+ if(modelSelect&&!modelSelect.dataset.bound){modelSelect.dataset.bound="true";modelSelect.addEventListener("change",()=>{const choice=modelSelect.value;if(!choice)return;const filter=$("bikeFilter");if(filter)filter.value=choice;try{localStorage.setItem(previewStorageKey("pm_selected_bike"),choice)}catch{}$("bikeSelectorCurrent").textContent=choice;loadProducts({resetPage:true});closeBikeSelector()});}
  if(bikeSelectorAdmin&&$("bikeSelectorAdminTools")&&!$("bikeSelectorAdminTools").hidden)renderBikeSelectorManagers();
 }
 function openBikeSelectorManagers(){
