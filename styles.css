@@ -2022,3 +2022,18 @@ footer{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 .pm-page-button:disabled{opacity:.42;cursor:not-allowed}
 .pm-page-status{min-width:92px;text-align:center;color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.pm-product-pagination{gap:8px;padding-inline:0}.pm-page-button{min-height:38px;padding:7px 11px;font-size:12px}.pm-page-status{min-width:76px;font-size:12px}}
+
+
+/* Advanced Theme Studio: remove the red delivery strip while retaining its message. */
+.topline{background:transparent;color:#cbd2dc;border:0;border-bottom:1px solid rgba(255,255,255,.07);padding:7px 12px;font-weight:500}
+.topline-message{display:inline-block}
+.top-contact-strip{padding-top:6px}
+.contact-action-links{align-items:stretch}
+.contact-action-link{min-width:0;transition:background-color .18s,border-color .18s,color .18s,transform .18s}
+.contact-action-link svg{flex:0 0 auto}
+.bike-selector-dual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.bike-selector-field{display:grid;gap:7px;min-width:0}
+.bike-selector-field label{font-size:12px;font-weight:700;color:#cbd5e1}
+.bike-selector-field select{width:100%;min-width:0;min-height:44px;padding:9px 34px 9px 12px;border:1px solid #394555;border-radius:10px;background:#18212c;color:#f5f6f8;font:600 13px 'Hind Siliguri',sans-serif}
+.bike-selector-field select:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){.bike-selector-dual{gap:8px}.bike-selector-field label{font-size:11px}.bike-selector-field select{font-size:12px;padding-left:8px}}
