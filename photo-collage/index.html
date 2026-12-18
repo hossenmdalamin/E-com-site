@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef">
+  <title>ছবিঘর — ফটো কোলাজ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#" aria-label="ছবিঘর হোম"><span class="brand-mark">ছ</span><span>ছবিঘর</span></a><span class="top-note">তোমার মুহূর্ত, তোমার ডিজাইন</span></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">ফটো কোলাজ স্টুডিও</p><h1>মুহূর্তগুলো সাজাও,<br><em>নিজের মতো করে।</em></h1><p class="intro-copy">ছবি বেছে নাও, লেআউট ঠিক করো, তারপর কোলাজ ডাউনলোড করো।</p></div><div class="intro-art" aria-hidden="true"><span class="art-card card-one">✿</span><span class="art-card card-two">☼</span><span class="art-card card-three">♡</span></div></section>
+    <section class="workspace" aria-label="কোলাজ এডিটর">
+      <aside class="tools">
+        <div class="tool-heading"><span class="step">১</span><div><h2>ছবি বেছে নাও</h2><p>সর্বোচ্চ ৯টি ছবি</p></div></div>
+        <label class="upload" for="photo-input"><span class="upload-icon">＋</span><strong>ছবি যোগ করো</strong><small>JPG, PNG বা WebP</small></label>
+        <input id="photo-input" type="file" accept="image/*" multiple hidden>
+        <div id="photo-list" class="photo-list" aria-live="polite"><span class="empty-photos">এখনো কোনো ছবি যোগ করা হয়নি</span></div>
+        <div class="divider"></div>
+        <div class="tool-heading"><span class="step">২</span><div><h2>লেআউট</h2><p>ছবির সংখ্যা অনুযায়ী সাজানো হবে</p></div></div>
+        <div class="layout-options" role="group" aria-label="কোলাজ লেআউট">
+          <button class="layout active" data-layout="grid" aria-pressed="true"><span class="layout-icon grid-icon"><i></i><i></i><i></i><i></i></span><span>গ্রিড</span></button>
+          <button class="layout" data-layout="columns" aria-pressed="false"><span class="layout-icon columns-icon"><i></i><i></i></span><span>পাশাপাশি</span></button>
+          <button class="layout" data-layout="featured" aria-pressed="false"><span class="layout-icon featured-icon"><i></i><i></i><i></i></span><span>ফিচার</span></button>
+        </div>
+        <div class="divider"></div>
+        <div class="setting"><label for="spacing">ছবির ফাঁক <output id="spacing-value">১২</output></label><input id="spacing" type="range" min="0" max="36" value="12"></div>
+        <div class="setting"><label for="rounding">কোণার বক্রতা <output id="rounding-value">১৮</output></label><input id="rounding" type="range" min="0" max="48" value="18"></div>
+        <div class="setting"><label for="filter">রঙের ধরন</label><select id="filter"><option value="none">স্বাভাবিক</option><option value="warm">উষ্ণ</option><option value="mono">সাদাকালো</option><option value="soft">নরম</option></select></div>
+        <button id="clear" class="clear-button" type="button">সব ছবি সরাও</button>
+      </aside>
+      <section class="preview-area"><div class="preview-head"><div><span class="step">৩</span><strong>প্রিভিউ</strong></div><span id="photo-count" class="count">০টি ছবি</span></div><div class="preview-wrap"><div class="canvas-frame"><canvas id="canvas" width="1200" height="1200" aria-label="তোমার কোলাজের প্রিভিউ"></canvas><div id="empty-state" class="empty-state"><span class="empty-spark">✳</span><strong>তোমার কোলাজ এখানে দেখা যাবে</strong><span>শুরু করতে বাম পাশ থেকে ছবি যোগ করো</span></div></div></div><div class="export-row"><p id="status" aria-live="polite">উচ্চ মানে PNG হিসেবে সেভ হবে</p><button id="download" class="download-button" type="button" disabled><span>↓</span> কোলাজ ডাউনলোড</button></div></section>
+    </section>
+  </main>
+  <footer>ছবিঘর · তোমার ছবি তোমার ডিভাইসেই থাকে</footer>
+  <script src="app.js"></script>
+</body>
+</html>
