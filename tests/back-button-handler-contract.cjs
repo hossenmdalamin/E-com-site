@@ -166,7 +166,7 @@ assert.ok(appSource.includes("document.body.style.overflow=previousBodyOverflow"
 assert.ok(handlerSource.includes('".product-image-viewer:not([hidden])"'));
 assert.ok(handlerSource.includes('".photo-editor-modal:not([hidden])"'));
 assert.ok(handlerSource.includes('"#pmLiveEditor:not([hidden])"'));
-assert.ok(workerSource.includes('parts-market-pwa-theme-center-v16'));
+assert.ok(workerSource.includes('parts-market-pwa-theme-center-v17'));
 assert.ok(workerSource.includes('back-button-handler.js?v=global-back-v2'));
 
 for (const file of ["index.html", "admin.html", "product.html", "track.html", "live-preview.html"]) {
