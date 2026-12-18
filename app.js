@@ -639,6 +639,16 @@ function sortProductsForStore(items,sortMode){
   });
   return list;
 }
+function groupVariantPricesByPrice(variants){
+  const groups=new Map();
+  for(const variant of Array.isArray(variants)?variants:[]){
+    const name=String(variant?.name||"").trim(),price=Number(variant?.price);
+    if(!name||!Number.isFinite(price))continue;
+    if(!groups.has(price))groups.set(price,[]);
+    groups.get(price).push(name);
+  }
+  return Array.from(groups,([price,names])=>({price,names}));
+}
 function renderProducts(){
  const grid=$("productGrid");if(!grid)return;
  if(productLoadError){
@@ -661,9 +671,9 @@ function renderProducts(){
   const saved=wishlistIds.includes(String(p.id));
   // Match the product detail gallery when the primary URL is stored in images[].
   const cardImage=p.image_url||p.image||(Array.isArray(p.images)?p.images.find(Boolean):"");
-  const pricedVariants=(Array.isArray(p.variants)?p.variants:[]).filter(v=>v&&String(v.name||"").trim()!==""&&Number.isFinite(Number(v.price)));
-  const distinctVariantPrices=new Set(pricedVariants.map(v=>Number(v.price))).size>1;
-  const cardPrice=distinctVariantPrices?pricedVariants.map(v=>`${esc(v.name)} — ${money(v.price)}`).join(", "):money(p.price);
+  const variantPriceGroups=groupVariantPricesByPrice(p.variants);
+  const distinctVariantPrices=variantPriceGroups.length>1;
+  const cardPrice=distinctVariantPrices?variantPriceGroups.map(group=>`<span class="variant-price-group">${group.names.map(esc).join(", ")} — ${money(group.price)}</span>`).join(""):money(p.price);
   return `<article class="product-card"><a class="product-card-link" href="./product.html?id=${encodeURIComponent(p.id)}" aria-label="${esc(p.name)} বিস্তারিত দেখুন"><div class="product-image">${cardImage?`<img src="${esc(cardImage)}" alt="${esc(p.name)}" width="600" height="600" loading="lazy" decoding="async">`:'<span class="placeholder">⚙</span>'}</div></a><div class="product-action-row"><b class="price${distinctVariantPrices?" variant-price-list":""}">${cardPrice}</b><div class="product-actions"><button type="button" class="compare-toggle ${compareIds.includes(String(p.id))?"selected":""}" data-compare="${esc(p.id)}" aria-label="তুলনা করুন">${compareIds.includes(String(p.id))?"✓ তুলনা":"＋ তুলনা"}</button><button type="button" class="wishlist-heart ${saved?"saved":""}" data-wishlist="${esc(p.id)}" aria-label="পছন্দের তালিকায় ${saved?"আছে":"যোগ করুন"}">${saved?"♥":"♡"}</button></div></div><div class="product-info"><div class="product-meta"><small data-no-translate>${esc(p.category||"OTHER")}</small><span class="product-stock ${Number(p.stock)>0?"in-stock":"out-of-stock"}">${Number(p.stock)>0?"ইন স্টক":"স্টক আউট"}</span></div><h3>${esc(p.name)}</h3><p>${esc(p.compatibility||p.description||"")}</p><a class="add-btn product-details-link" href="./product.html?id=${encodeURIComponent(p.id)}">View বিস্তারিত →</a></div></article>`;
  }).join(""):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>';
  renderCompareTray();
