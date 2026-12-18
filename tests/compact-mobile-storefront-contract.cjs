@@ -86,7 +86,7 @@ const helperStart=app.indexOf("function getProductPriceRangeForSort(");
 const helperEnd=app.indexOf("function renderProducts(",helperStart);
 assert.ok(helperStart>=0&&helperEnd>helperStart,"Product sorting helpers must be defined before renderProducts.");
 const sortContext={};
-vm.runInNewContext(app.slice(helperStart,helperEnd)+"\nthis.sortProductsForStore=sortProductsForStore;",sortContext);
+vm.runInNewContext(app.slice(helperStart,helperEnd)+"\nthis.sortProductsForStore=sortProductsForStore; this.groupVariantPricesByPrice=groupVariantPricesByPrice;",sortContext);
 const sortFixtures=[
   {id:"older",name:"Part 10",price:1200,created_at:"2025-01-01T00:00:00.000Z"},
   {id:"no-date",name:"Part 2",price:1500},
@@ -102,6 +102,20 @@ assert.deepEqual(sortedIds("oldest"),["older","newer","no-date","range"]);
 assert.deepEqual(sortedIds("name-asc"),["range","no-date","newer","older"]);
 assert.deepEqual(sortedIds("name-desc"),["older","newer","no-date","range"]);
 assert.deepEqual(sortFixtures.map(product=>product.id),["older","no-date","range","newer"],"Sorting must not mutate the source catalogue.");
+const variantPriceGroups=Array.from(sortContext.groupVariantPricesByPrice([
+  {name:"লাল",price:200},
+  {name:"ব্লু",price:"200.00"},
+  {name:"নীল",price:200},
+  {name:"মাল্টি কালার",price:250},
+  {name:"  ",price:250},
+  {name:"অজানা দাম",price:"not-a-number"}
+]),group=>({price:group.price,names:Array.from(group.names)}));
+assert.deepEqual(variantPriceGroups,[
+  {price:200,names:["লাল","ব্লু","নীল"]},
+  {price:250,names:["মাল্টি কালার"]}
+],"Colors with equal numeric prices must share one group, preserving their original order.");
+assert.equal(sortContext.groupVariantPricesByPrice([{name:"Red",price:200},{name:"Blue",price:200}]).length,1,"Equal-priced colors must remain one group.");
+assert.match(app,/variantPriceGroups\.map\(group=>`<span class="variant-price-group">/,"Each distinct price group must render as its own display line.");
 assert.match(sw,/parts-market-pwa-theme-center-v16/);
 assert.match(index,/styles\.css\?v=impeccable-polish-v1/);
 assert.ok(index.includes("app.js?v=storefront-pagination-v1"));
