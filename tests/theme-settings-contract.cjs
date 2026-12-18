@@ -28,6 +28,12 @@ assert.match(admin, /id="themeRgbR"/);
 assert.match(admin, /id="themeRgbG"/);
 assert.match(admin, /id="themeRgbB"/);
 assert.match(admin, /id="themeSaveDraft"/);
+assert.match(admin, /id="themeFloatingPreviewToggle"/);
+assert.match(admin, /id="themeFloatingPreviewWindow"/);
+assert.match(admin, /id="themeFloatingPreviewClose"/);
+assert.match(editor, /pointerdown/);
+assert.match(editor, /setPointerCapture/);
+assert.match(editor, /is-floating-window/);
 assert.match(admin, /theme-admin\.css/);
 assert.match(admin, /theme-admin\.js/);
 for (const page of ["index.html", "product.html", "track.html"]) {

@@ -155,6 +155,27 @@
 .theme-preview-price{display:block;color:var(--preview-primary);font-weight:700}
 @media (max-width: 980px){.theme-quick-grid,.theme-layout-row{grid-template-columns:1fr}}
 
+/* Floating Live Preview: desktop and mobile toggle window. */
+.theme-center .theme-floating-preview-toggle{
+  position:fixed;right:20px;bottom:20px;z-index:70;display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:10px 14px;border:1px solid var(--pm-primary,var(--red));border-radius:999px;
+  background:var(--pm-primary,var(--red));color:var(--pm-primary-text,#fff);box-shadow:0 10px 30px rgba(0,0,0,.32);font-weight:800
+}
+.theme-center .theme-floating-preview-toggle[aria-expanded="true"]{background:var(--panel2);color:var(--white);border-color:var(--line)}
+.theme-center .theme-v2-preview.is-floating-window{
+  position:fixed;right:20px;bottom:76px;z-index:69;width:min(420px,calc(100vw - 40px));max-height:min(72vh,680px);overflow:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.45);cursor:default
+}
+.theme-center .theme-v2-preview.is-floating-window .theme-center-head{cursor:move;touch-action:none}
+.theme-center .theme-floating-preview-close{
+  position:fixed;z-index:71;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel2);color:var(--white);font-size:20px;line-height:1
+}
+.theme-center .theme-floating-preview-close[hidden]{display:none}
+@media(max-width:620px){
+  .theme-center .theme-floating-preview-toggle{right:12px;bottom:12px;min-height:48px}
+  .theme-center .theme-v2-preview.is-floating-window{left:8px;right:8px;bottom:70px;width:auto;max-height:68vh}
+}
+
 /* Advanced theme center v2 (2026-12): easy/advanced modes, sticky preview + publish bar. */
 .theme-mode-row{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:12px 0 4px}
 .theme-mode-toggle{display:inline-flex;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px}
