@@ -42,7 +42,6 @@ body[data-pm-theme="true"] .product-detail-card {
 }
 
 body[data-pm-theme="true"] .brand-mark,
-body[data-pm-theme="true"] .topline,
 body[data-pm-theme="true"] .search-wrap button,
 body[data-pm-theme="true"] .btn-red,
 body[data-pm-theme="true"] .cart-open,
@@ -235,8 +234,11 @@ body[data-pm-theme="true"] .benefits > div {
   color: var(--white);
 }
 body[data-pm-theme="true"] .topline {
-  background: var(--pm-primary);
-  color: var(--pm-primary-text);
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--white, var(--pm-primary-text, #f4f6fa));
 }
 body[data-pm-theme="true"] .site-header nav a,
 body[data-pm-theme="true"] .brand b,
