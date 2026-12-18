@@ -311,11 +311,12 @@ async function syncStoredProductReferences(){
   ...recentIds,
   ...(Array.isArray(directOrderItems)?directOrderItems.map(item=>String(item?.id||"")):[])
  ].filter(Boolean))];
- const byId=new Map([...productReferenceCache,...products.map(product=>[String(product.id),product])]);
+ const previousCache=productReferenceCache;
+ const byId=new Map(products.map(product=>[String(product.id),product]));
  if(!db){
   productReferenceCache=byId;
  }else{
-  const missingIds=savedIds.filter(id=>!byId.has(id));
+  const missingIds=savedIds;
   let lookupFailed=false;
   const rows=[];
   for(let offset=0;offset<missingIds.length;offset+=100){
@@ -326,7 +327,7 @@ async function syncStoredProductReferences(){
   }
   for(const product of rows)byId.set(String(product.id),product);
   for(const product of products)byId.set(String(product.id),product);
-  productReferenceCache=byId;
+  productReferenceCache=lookupFailed?new Map([...previousCache,...byId]):byId;
   if(!lookupFailed){
    const syncItems=items=>(Array.isArray(items)?items:[]).flatMap(item=>{
     const product=byId.get(String(item?.id));if(!product)return [];
@@ -609,6 +610,7 @@ function renderProducts(){
  const grid=$("productGrid");if(!grid)return;
  if(productLoadError){
   $("productCount").textContent="—";
+  const pagination=$("productPagination");if(pagination){pagination.hidden=true;pagination.innerHTML="";}
   grid.innerHTML='<div class="empty" role="status"><p>'+esc(productLoadError)+'</p><button type="button" class="ghost" data-retry-products>আবার চেষ্টা করুন</button></div>';
   return;
  }
