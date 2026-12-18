@@ -201,7 +201,7 @@ async function saveCategory(e){
     const {error}=await db.from("categories").insert({name,parent_name});
     if(error){$("categoryMessage").textContent=error.message;return}
   }
-  f.reset();f.elements.old_name.value="";renderCategoryParentOptions();$("categoryMessage").textContent="ক্যাটাগরি সেভ হয়েছে";await refreshCategoryManager();await loadProducts();
+  f.reset();f.elements.old_name.value="";renderCategoryParentOptions();$("categoryMessage").textContent="ক্যাটাগরি সেভ হয়েছে";await refreshCategoryManager();categoryStatsLoaded=false;await loadProducts();
 }
 async function deleteCategory(name){
    const {data:children,error:childError}=await db.from("categories").select("name").eq("parent_name",name);
@@ -215,7 +215,7 @@ async function deleteCategory(name){
    const {error}=await db.from("categories").delete().eq("name",name);
    if(error){toast("পণ্য Uncategorized হয়েছে, কিন্তু ক্যাটাগরি মুছতে সমস্যা: "+error.message);return}
    if(names.includes(activeCategory))activeCategory="সব";
-   toast("ক্যাটাগরি মুছে ফেলা হয়েছে। পণ্য All Products-এ থাকবে।");await refreshCategoryManager();await loadProducts();
+   toast("ক্যাটাগরি মুছে ফেলা হয়েছে। পণ্য All Products-এ থাকবে।");await refreshCategoryManager();categoryStatsLoaded=false;await loadProducts();
  }
 let bikeModelOptions=[],bikeSelectorModels=[],bikeSelectorBrands=[],bikeSelectorAdmin=false,bikeSelectorSchemaReady=false,bikeSelectorBrand="সব",bikeSelectorQuery="";
 async function loadStorefrontCategoryStats(){
@@ -926,7 +926,7 @@ async function deleteProduct(id){
   try{const result=await mediaCleanup.removeUnreferencedUrls(db,mediaCleanup.collectProductMediaUrls(previous.data),CFG.SUPABASE_URL);if(result.failures.length)warning=" কিছু পুরোনো ছবি Storage-এ রয়ে গেছে; পরে Cleanup tool চালান।"}
   catch(error){console.warn("Deleted product media cleanup deferred:",error);warning=" পণ্য ডিলিট হয়েছে, তবে ছবির ব্যবহার যাচাই করা যায়নি; Storage-এর ছবি মুছিনি।"}
  }else warning=" পণ্য ডিলিট হয়েছে; ছবি পরিষ্কারের মডিউল লোড হয়নি, তাই Storage-এর ছবি মুছিনি।";
- toast("পণ্য মুছে ফেলা হয়েছে।"+warning);await refreshAdmin();await loadProducts();
+ toast("পণ্য মুছে ফেলা হয়েছে।"+warning);await refreshAdmin();categoryStatsLoaded=false;await loadProducts();
 }
 async function optimizeProductImage(file){
  const optimizer=window.PMImageOptimizer;
@@ -962,7 +962,7 @@ async function saveProduct(e){
   const obsolete=mediaCleanup.collectProductMediaUrls(previousProduct).filter(url=>!nextUrls.has(url));
   let cleanupWarning="";
   if(obsolete.length){try{const result=await mediaCleanup.removeUnreferencedUrls(db,obsolete,CFG.SUPABASE_URL);if(result.failures.length)cleanupWarning=" কিছু পুরোনো ছবি Storage-এ রয়ে গেছে; পরে Cleanup tool চালান।"}catch(error){console.warn("Legacy product image cleanup deferred:",error);cleanupWarning=" পুরোনো ছবির ব্যবহার যাচাই করা যায়নি; নিরাপত্তার জন্য মুছিনি।"}}
-  $("productMessage").textContent="সফলভাবে সেভ হয়েছে"+cleanupWarning;f.reset();f.elements.id.value="";$("productForm").hidden=true;await refreshAdmin();await loadProducts();
+  $("productMessage").textContent="সফলভাবে সেভ হয়েছে"+cleanupWarning;f.reset();f.elements.id.value="";$("productForm").hidden=true;await refreshAdmin();categoryStatsLoaded=false;await loadProducts();
  }catch(error){
   if(!saved&&uploadedUrl){try{await mediaCleanup.removeUnreferencedUrls(db,[uploadedUrl],CFG.SUPABASE_URL)}catch(cleanupError){console.warn("Failed product upload cleanup deferred:",cleanupError)}}
   $("productMessage").textContent="সেভ হয়নি: "+(error.message||String(error));
