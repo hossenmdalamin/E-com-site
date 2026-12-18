@@ -69,6 +69,11 @@ for(const value of ["default","price-asc","price-desc","newest","oldest","name-a
 }
 assert.ok(app.includes("const filteredProducts=products.filter(p=>{"));
 assert.ok(app.includes('const STOREFRONT_PRODUCT_PAGE_SIZE = 24;'),"Storefront must request a bounded 24-product page.");
+const deleteProductStart=app.indexOf("async function deleteProduct(id){");
+const deleteProductEnd=app.indexOf("async function optimizeProductImage",deleteProductStart);
+assert.ok(deleteProductStart>=0&&deleteProductEnd>deleteProductStart,"Embedded Admin product deletion function must exist.");
+assert.match(app.slice(deleteProductStart,deleteProductEnd),/db\.from\("products"\)\.select\("\*"\)\.eq\("id",id\)\.maybeSingle\(\)/,"Admin deletion must fetch the product directly by ID instead of assuming it is on the current storefront page.");
+assert.doesNotMatch(app.slice(deleteProductStart,deleteProductEnd),/products\.find\(/,"Admin deletion must not depend on the paginated storefront product array.");
 assert.ok(app.includes('db.rpc("get_storefront_products_page"'),"Storefront filters and pagination must be applied by the database RPC.");
 assert.ok(app.includes('db.rpc("get_storefront_category_stats"'),"Category counts must not be inferred from the current product page.");
 assert.ok(index.includes('id="productPagination"')&&fs.readFileSync("live-preview.html","utf8").includes('id="productPagination"'),"Storefront and Live Preview must both expose pagination controls.");
