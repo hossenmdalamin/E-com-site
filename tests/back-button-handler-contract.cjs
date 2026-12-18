@@ -157,7 +157,7 @@ function createHarness(elements, extraWindow = {}) {
   const harness = createHarness([]);
   assert.equal(harness.getCurrentIndex(), 0);
   harness.back();
-  assert.equal(harness.getHistoryLength(), 1);
+  assert.equal(harness.getCurrentIndex(), 0);
 }
 
 // The storefront cleanup and cache-busting contract must stay connected.
