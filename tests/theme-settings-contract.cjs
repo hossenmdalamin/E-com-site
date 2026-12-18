@@ -106,11 +106,15 @@ const readButtonTargets = source => {
 };
 const engineTargets = readButtonTargets(engine);
 const editorTargets = readButtonTargets(editor);
-assert.equal(engineTargets.length, 20, "expected 20 explicit storefront button targets");
+assert.equal(engineTargets.length, 23, "expected 23 explicit storefront button targets including the three contact actions");
 assert.deepEqual(editorTargets, engineTargets, "admin registry and storefront engine selectors must stay aligned");
 assert.match(engine, /buttonStyles:\s*\{\}/, "legacy theme defaults must remain valid without individual styles");
 assert.match(engine, /normalizeIndividualButtonStyle/);
 assert.match(engine, /applyIndividualButtonStyles/);
+for (const id of ["contact-whatsapp", "contact-messenger", "contact-call"]) {
+  assert.ok(engineTargets.some(target => target.id === id), "Missing storefront contact target: " + id);
+  assert.ok(editorTargets.some(target => target.id === id), "Missing Theme Studio contact target: " + id);
+}
 assert.match(engine, /data-pm-button-theme/);
 assert.match(editor, /function renderButtonDesigner/);
 assert.match(editor, /function updateIndividualButtonPreview/);
