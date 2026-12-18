@@ -2,7 +2,6 @@ package com.parts.market
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.WebChromeClient
@@ -17,6 +16,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,7 +24,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,18 +59,6 @@ private fun PartsMarketWebApp() {
 
     BackHandler(enabled = webView?.canGoBack() == true) {
         webView?.goBack()
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            webView?.apply {
-                stopLoading()
-                webChromeClient = null
-                webViewClient = WebViewClient()
-                destroy()
-            }
-            webView = null
-        }
     }
 
     Surface(
@@ -177,7 +164,7 @@ private fun PartsMarketWebApp() {
                     progress = { loadingProgress.coerceIn(0, 100) / 100f },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .fillMaxSize()
+                        .fillMaxWidth()
                 )
             }
 
