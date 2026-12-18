@@ -101,7 +101,7 @@ AS $function$
         )
       )
       AND (
-        p_bike_model_id IS NULL
+        (p_bike_model_id IS NULL AND args.bike_model_name = '')
         OR EXISTS (
           SELECT 1
           FROM public.product_bike_compatibility AS compatibility
