@@ -2043,3 +2043,8 @@ h1,h2,h3,h4{line-height:1.15;text-wrap:balance}
 p,li{line-height:1.65}
 ::selection{background:var(--pm-accent,var(--red,#e63946));color:#fff}
 :where(a,button,input,select,textarea,[role="button"]):focus-visible{outline:2px solid var(--pm-accent,var(--red,#e63946));outline-offset:3px}
+
+/* Site design cleanup: key customer controls meet the 44px guidance. */
+.wishlist-heart{width:44px;height:44px}
+.product-action-row .wishlist-heart{width:44px;height:44px;min-width:44px}
+.compare-toggle{min-height:44px}

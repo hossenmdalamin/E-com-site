@@ -2,7 +2,7 @@ const CACHE_NAME = "parts-market-pwa-theme-center-v17";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
-  "./styles.css?v=impeccable-polish-v1",
+  "./styles.css?v=impeccable-polish-v1&cleanup=1",
   "./app.js?v=storefront-pagination-v1",
   "./back-button-handler.js?v=global-back-v2",
   "./manifest.json",

@@ -312,3 +312,7 @@
 .theme-product-layout-panel{margin-bottom:14px}
 .theme-product-layout-panel .theme-layout-row{margin:8px 0 0}
 @media(max-width:620px){.theme-page-scope-nav{margin-inline:-3px}.theme-page-scope-nav button{min-height:38px;padding:7px 10px}}
+
+/* Site design cleanup: reachable Theme Studio actions. */
+.theme-center .theme-top-actions button{min-height:44px;padding:8px 12px}
+.theme-center .theme-full-preview-link{min-height:48px}

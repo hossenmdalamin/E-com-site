@@ -245,3 +245,6 @@ h1,h2,h3,h4{line-height:1.15;text-wrap:balance}
 p,li{line-height:1.6}
 ::selection{background:var(--pm-accent,var(--red,#e63946));color:#fff}
 :where(a,button,input,select,textarea,[role="button"]):focus-visible{outline:2px solid var(--pm-accent,var(--red,#e63946))!important;outline-offset:3px!important}
+
+/* Site design cleanup: language switcher stays tappable on small screens. */
+body .admin-language-host #pmLanguageSwitcher button{min-height:32px!important;height:32px!important;font-size:11px!important}
