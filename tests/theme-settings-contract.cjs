@@ -23,7 +23,7 @@ const storefrontHtml = read("index.html");
 
 assert.match(admin, /id="page-settings"/);
 assert.match(admin, /id="themeCenter"/);
-assert.match(admin, /id="themePreviewCanvas"/);
+assert.doesNotMatch(admin, /id="themePreviewCanvas"/);
 assert.match(admin, /id="themeRgbR"/);
 assert.match(admin, /id="themeRgbG"/);
 assert.match(admin, /id="themeRgbB"/);
@@ -35,12 +35,11 @@ for (const category of ["overview", "colors", "buttons", "typography", "cards", 
 assert.match(admin, /id="themeColorAdvanced"/);
 assert.doesNotMatch(admin, /data-theme-scope=/);
 assert.doesNotMatch(admin, /data-theme-mode=/);
-assert.match(admin, /id="themeFloatingPreviewToggle"/);
-assert.match(admin, /id="themeFloatingPreviewWindow"/);
-assert.match(admin, /id="themeFloatingPreviewClose"/);
-assert.match(editor, /pointerdown/);
-assert.match(editor, /setPointerCapture/);
-assert.match(editor, /is-floating-window/);
+assert.doesNotMatch(admin, /id="themeFloatingPreviewToggle"/);
+assert.doesNotMatch(admin, /id="themeFloatingPreviewWindow"/);
+assert.doesNotMatch(admin, /id="themeFloatingPreviewClose"/);
+assert.doesNotMatch(admin, /id="themePreviewDevice"/);
+assert.match(admin, /id="themeOpenLivePreview"[^>]*href="\.\/live-preview"[^>]*target="_blank"/);
 assert.match(admin, /theme-admin\.css/);
 assert.match(admin, /theme-admin\.js/);
 for (const page of ["index.html", "product.html", "track.html"]) {
@@ -109,7 +108,7 @@ for (const id of [
   "themeButtonCategory", "themeButtonSearch", "themeButtonTargetList",
   "themeButtonOverride", "themeButtonMode", "themeButtonState",
   "themeButtonAppearance", "themeButtonStyleFields", "themeButtonReset",
-  "themeButtonPreviewButton", "themePreviewDevice",
+  "themeButtonPreviewButton",
   "themeButtonIndividualBorderWidth", "themeButtonIndividualShadow"
 ]) assert.match(admin, new RegExp('id="' + id + '"'));
 

@@ -197,6 +197,7 @@
   }
   function updatePreview(){
     syncLivePreviewDraft();
+    updateIndividualButtonPreview();
     const canvas=$("themePreviewCanvas");if(!canvas)return;
     const requested=$("themePreviewMode").value;
     let mode=requested;
@@ -661,55 +662,6 @@
     updateIndividualButtonPreview();
     document.querySelectorAll("[data-theme-button-preview-state]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
   }));
-  $("themePreviewDevice").addEventListener("change",event=>{
-    $("themePreviewCanvas").dataset.device=event.target.value;
-  });
-
-  const floatingPreviewToggle=$("themeFloatingPreviewToggle");
-  const floatingPreviewWindow=$("themeFloatingPreviewWindow");
-  const floatingPreviewClose=$("themeFloatingPreviewClose");
-  let floatingPreviewOpen=false;
-  function positionFloatingPreviewClose(){
-    if(!floatingPreviewOpen||!floatingPreviewClose||!floatingPreviewWindow)return;
-    const rect=floatingPreviewWindow.getBoundingClientRect();
-    floatingPreviewClose.style.left=(rect.right-14)+"px";
-    floatingPreviewClose.style.top=(rect.top-14)+"px";
-  }
-  function setFloatingPreview(open){
-    floatingPreviewOpen=!!open;
-    if(!floatingPreviewWindow||!floatingPreviewToggle)return;
-    floatingPreviewWindow.classList.toggle("is-floating-window",floatingPreviewOpen);
-    floatingPreviewToggle.setAttribute("aria-expanded",String(floatingPreviewOpen));
-    floatingPreviewToggle.querySelector("span:last-child").textContent=floatingPreviewOpen?"Preview খুলেছে":"Live Preview";
-    if(floatingPreviewClose)floatingPreviewClose.hidden=!floatingPreviewOpen;
-    if(floatingPreviewOpen)setTimeout(positionFloatingPreviewClose,0);
-  }
-  if(floatingPreviewToggle)floatingPreviewToggle.addEventListener("click",()=>setFloatingPreview(!floatingPreviewOpen));
-  if(floatingPreviewClose)floatingPreviewClose.addEventListener("click",()=>setFloatingPreview(false));
-  window.addEventListener("resize",positionFloatingPreviewClose);
-
-  const floatingPreviewHeader=floatingPreviewWindow&&floatingPreviewWindow.querySelector(".theme-center-head");
-  if(floatingPreviewHeader&&floatingPreviewWindow){
-    let dragging=false,startX=0,startY=0,startLeft=0,startTop=0;
-    floatingPreviewHeader.addEventListener("pointerdown",event=>{
-      if(!floatingPreviewOpen||event.pointerType==="mouse"&&event.button!==0)return;
-      const rect=floatingPreviewWindow.getBoundingClientRect();
-      dragging=true;startX=event.clientX;startY=event.clientY;startLeft=rect.left;startTop=rect.top;
-      floatingPreviewWindow.style.left=startLeft+"px";floatingPreviewWindow.style.top=startTop+"px";floatingPreviewWindow.style.right="auto";floatingPreviewWindow.style.bottom="auto";
-      floatingPreviewHeader.setPointerCapture(event.pointerId);
-    });
-    floatingPreviewHeader.addEventListener("pointermove",event=>{
-      if(!dragging)return;
-      const maxLeft=Math.max(8,window.innerWidth-floatingPreviewWindow.offsetWidth-8);
-      const maxTop=Math.max(8,window.innerHeight-floatingPreviewWindow.offsetHeight-8);
-      const left=Math.min(maxLeft,Math.max(8,startLeft+(event.clientX-startX)));
-      const top=Math.min(maxTop,Math.max(8,startTop+(event.clientY-startY)));
-      floatingPreviewWindow.style.left=left+"px";floatingPreviewWindow.style.top=top+"px";positionFloatingPreviewClose();
-    });
-    floatingPreviewHeader.addEventListener("pointerup",()=>{dragging=false});
-    floatingPreviewHeader.addEventListener("pointercancel",()=>{dragging=false});
-  }
-
   const bhm=$("themeButtonHeightMirror"); if(bhm) bhm.addEventListener("input",e=>{markCustom();draft.buttons.height=+e.target.value;renderControls();updatePreview();queueHistory();});
   const fsm=$("themeFontScaleMirror"); if(fsm) fsm.addEventListener("input",e=>{markCustom();draft.typography.scale=+e.target.value/100;renderControls();updatePreview();queueHistory();});
   bindRange("themeButtonBorder",v=>draft.buttons.borderWidth=v);

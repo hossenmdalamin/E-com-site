@@ -30,6 +30,10 @@ assert.ok(admin.includes('href="./live-preview" target="_blank" rel="noopener no
 assert.ok(admin.includes('id="themeProductLayoutHost"'), "Product Details action layout must have a dedicated panel");
 assert.ok(themeAdmin.includes("setThemeCategory(\"overview\")"), "Overview category must be initially selected");
 assert.ok(themeAdmin.includes("function setThemeCategory"), "Category panel controller is missing");
+assert.ok(!admin.includes('id="themePreviewCanvas"'), "Miniature in-admin preview must be removed");
+assert.ok(themeAdmin.includes("function updateButtonStyle"), "Individual button style updater is missing");
+const updateButtonStyleBody = themeAdmin.slice(themeAdmin.indexOf("function updateButtonStyle"), themeAdmin.indexOf("function renderButtonTargetList"));
+assert.ok(updateButtonStyleBody.includes("updatePreview()"), "Individual button edits must sync draft to the full preview");
 assert.ok(themeAdmin.includes("function syncLivePreviewDraft()"), "Draft sync function is missing");
 const updatePreviewAt = themeAdmin.indexOf("function updatePreview()");
 assert.ok(updatePreviewAt >= 0);
