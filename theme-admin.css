@@ -169,15 +169,13 @@
 .theme-color-advanced{margin:12px 0;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
 .theme-color-advanced summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:700}
 .theme-color-advanced[open] summary{color:var(--white)}
-.theme-color-advanced ~ .theme-toolbar,
-.theme-color-advanced ~ .theme-color-selection,
+.theme-center .theme-color-simple{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;margin:12px 0;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+.theme-center .theme-color-simple label{display:flex;align-items:center;gap:10px;margin:0;font-weight:700}
+.theme-center .theme-color-simple input[type="color"]{width:54px;height:44px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:pointer}
+.theme-center .theme-color-simple .theme-help{flex:1;min-width:180px;margin:0}
 .theme-color-advanced ~ .theme-color-layout,
 .theme-color-advanced ~ .theme-color-fields{display:none}
-.theme-color-advanced[open] ~ .theme-toolbar,
-.theme-color-advanced[open] ~ .theme-color-selection,
 .theme-color-advanced[open] ~ .theme-color-layout,
-.theme-color-advanced[open] ~ .theme-color-fields{display:flex}
-.theme-color-advanced[open] ~ .theme-color-layout{display:grid}
 .theme-color-advanced[open] ~ .theme-color-fields{display:grid}
 [data-theme-category-panel][hidden]{display:none!important}
 @media(max-width:1100px){

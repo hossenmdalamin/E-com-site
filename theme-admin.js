@@ -58,16 +58,6 @@
     { id:"restock-submit", name:"Restock · Notify Me", category:"Cart & Checkout", description:"স্টক ফিরে এলে জানানোর বাটন", selector:".pm-restock-form button[type='submit']", colorRole:"success", previewLabel:"Notify Me" },
     { id:"track-order-submit", name:"Order Tracking · Track Order", category:"Tracking", description:"অর্ডার ট্র্যাক করার ফর্মের Submit বাটন", selector:"#trackForm button[type=submit]", colorRole:"primary" }
   ];
-  const THEME_PAGE_SCOPES={
-    "home-page":{title:"Home Page Settings",description:"হোমপেজের Product Card, Header ও Navigation-সম্পর্কিত সেটিংস এক জায়গায়।",panels:["cards","individual-buttons"],categories:["Product Card","Header","Navigation"]},
-    cart:{title:"Cart Settings",description:"Cart ও Checkout-এ ব্যবহৃত বাটনগুলোর Individual Design এখানে থাকবে।",panels:["individual-buttons"],categories:["Cart & Checkout"]},
-    "product-details":{title:"Product Details Settings",description:"Product Details পেজের Action Button Layout এবং Add to Cart, Order Now ও View Cart বাটনের ডিজাইন এখানে নিয়ন্ত্রণ করুন।",panels:["individual-buttons"],categories:["Product Details"]},
-    "category-search":{title:"Category & Search Settings",description:"Category ও Search Results-এ ব্যবহৃত Product Card এবং Navigation বাটনের ডিজাইন এখানে থাকবে।",panels:["cards","individual-buttons"],categories:["Product Card","Navigation","Header"]},
-    "mobile-navigation":{title:"Mobile Navigation Settings",description:"মোবাইলের Home, Categories, Products, Cart ও Account Navigation বাটনের আলাদা ডিজাইন এখানে নিয়ন্ত্রণ করুন।",panels:["individual-buttons"],categories:["Mobile Navigation"]},
-    tracking:{title:"Order Tracking Settings",description:"Order Tracking পেজের Track Order Submit Button-এর ডিজাইন এখানে নিয়ন্ত্রণ করুন।",panels:["individual-buttons"],categories:["Tracking"]},
-    global:{title:"Global Theme Settings",description:"পুরো ওয়েবসাইটে প্রযোজ্য Global Colors, Typography, Light/Dark Mode, সাধারণ Button Style, Motion ও Saved Themes এখানে নিয়ন্ত্রণ করুন।",panels:["text","buttons","individual-buttons","colors","cards","motion"],categories:["all"],global:true}
-  };
-  let activeThemeScope="global";
   const BUTTON_STYLE_STATES = ["normal","hover","active","loading","disabled"];
   const BUTTON_COLOR_FIELDS = ["background","text","border"];
   const clone = value => JSON.parse(JSON.stringify(value));
@@ -199,7 +189,7 @@
     syncLivePreviewDraft();
     updateIndividualButtonPreview();
     const canvas=$("themePreviewCanvas");if(!canvas)return;
-    const requested=$("themePreviewMode").value;
+    const requested=canvas.dataset.mode||"dark";
     let mode=requested;
     if(mode==="system"){try{mode=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(_){mode="dark"}}
     const payload=JSON.stringify({theme:draft,mode,defaultMode:config.defaultMode});
@@ -316,6 +306,7 @@
   function renderColorPicker(){
     const hex=currentHex();if(isHex(hex)){const hsv=hexToHsv(hex);hue=hsv.h;saturation=hsv.s;value=hsv.v}
     $("themeHexInput").value=hex.toUpperCase();$("themeNativeColor").value=hex;
+    const simpleColor=$("themeColorSimple");if(simpleColor)simpleColor.value=hex;
     const rgb=hexToRgb(hex);$("themeRgbR").value=rgb.r;$("themeRgbG").value=rgb.g;$("themeRgbB").value=rgb.b;
     $("themeHexHint").textContent=hex.toUpperCase()+" · RGB "+Object.values(hexToRgb(hex)).join(", ");
     drawWheel();drawSpectrum();syncColorFields();
@@ -356,8 +347,7 @@
     const host=$("themeButtonTargetList");if(!host)return;
     const category=$("themeButtonCategory").value||"all";
     const term=($("themeButtonSearch").value||"").trim().toLowerCase();
-    const allowed=THEME_PAGE_SCOPES[activeThemeScope]?.categories||["all"];
-    const visible=BUTTON_TARGETS.filter(target=>(allowed.includes("all")||allowed.includes(target.category))&&(category==="all"||target.category===category)&&(!term||(target.name+" "+target.description).toLowerCase().includes(term)));
+    const visible=BUTTON_TARGETS.filter(target=>(category==="all"||target.category===category)&&(!term||(target.name+" "+target.description).toLowerCase().includes(term)));
     if(visible.length&&!visible.some(target=>target.id===selectedButtonTargetId))selectedButtonTargetId=visible[0].id;
     host.innerHTML=visible.map(target=>'<button type="button" class="theme-button-target'+(target.id===selectedButtonTargetId?' is-selected':'')+'" data-theme-button-target="'+target.id+'"><span><b>'+safeText(target.name)+'</b><small>'+safeText(target.description)+'</small></span><i>'+(draft.buttonStyles[target.id]&&draft.buttonStyles[target.id].enabled?'Custom':'Global')+'</i></button>').join("")||'<p class="theme-help">এই গ্রুপে কোনো বাটন পাওয়া যায়নি।</p>';
   }
@@ -574,6 +564,8 @@
     applyPickerHex(hex);
   });
   $("themeNativeColor").addEventListener("input",event=>applyPickerHex(event.target.value));
+  const simpleColor=$("themeColorSimple");
+  if(simpleColor)simpleColor.addEventListener("input",event=>applyPickerHex(event.target.value));
   const applyRgbInputs=()=>{
     const rgb={r:Number($("themeRgbR").value),g:Number($("themeRgbG").value),b:Number($("themeRgbB").value)};
     if(Object.values(rgb).some(value=>!Number.isInteger(value)||value<0||value>255)){
@@ -590,7 +582,6 @@
     const button=event.target.closest("[data-preset]");if(!button)return;
     recordHistory();const preset=PRESETS.find(x=>x.id===button.dataset.preset);if(preset){makePreset(preset);renderPresets()}
   });
-  const themeButtonCategoryOptions=[...$("themeButtonCategory").options].map(option=>({value:option.value,label:option.textContent}));
   let activeThemeCategory="overview";
   function setThemeCategory(category){
     if(!document.querySelector('[data-theme-category="'+category+'"]'))return;
@@ -601,15 +592,6 @@
     renderButtonDesigner();
   }
   document.querySelectorAll("[data-theme-category]").forEach(button=>button.addEventListener("click",()=>setThemeCategory(button.dataset.themeCategory)));
-  function setThemePageScope(scope){
-    const meta=THEME_PAGE_SCOPES[scope];if(!meta)return;
-    activeThemeScope=scope;
-    const select=$("themeButtonCategory");
-    const options=meta.categories.includes("all")?themeButtonCategoryOptions:themeButtonCategoryOptions.filter(option=>meta.categories.includes(option.value));
-    select.innerHTML=options.map(option=>'<option value="'+safeText(option.value)+'">'+safeText(option.label)+'</option>').join("");
-    select.value=options.some(option=>option.value===select.value)?select.value:"all";
-    renderButtonDesigner();
-  }
   const bindRange=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("input",event=>{markCustom();update(Number(event.target.value));renderControls();updatePreview();queueHistory()});};
   bindRange("themeButtonRadius",v=>draft.buttons.radius=v);
   bindRange("themeButtonHeight",v=>draft.buttons.height=v);
@@ -741,7 +723,6 @@
   $("themeBodyFont").addEventListener("change",e=>{recordHistory();markCustom();draft.typography.bodyFont=e.target.value;updatePreview()});
   $("themeHeadingFont").addEventListener("change",e=>{recordHistory();markCustom();draft.typography.headingFont=e.target.value;updatePreview()});
   $("themeDefaultMode").addEventListener("change",e=>{recordHistory();config.defaultMode=e.target.value;recordHistory();renderControls();updatePreview()});
-  $("themePreviewMode").addEventListener("change",()=>{updatePreview();renderButtonDesigner()});
   $("themeUndo").addEventListener("click",()=>restoreHistory(historyIndex-1));
   $("themeRedo").addEventListener("click",()=>restoreHistory(historyIndex+1));
   $("themeReset").addEventListener("click",()=>{if(!confirm("প্রকাশিত Theme অনুযায়ী Draft Reset করবেন?"))return;config.defaultMode=publishedDefaultMode;setDraft(config.publishedTheme)});
