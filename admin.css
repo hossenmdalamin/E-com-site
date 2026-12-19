@@ -239,3 +239,9 @@ body.admin-menu-open .admin-sidebar-overlay{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .admin-sidebar-overlay { transition: none !important; }
 }
+
+/* Site design cleanup: one readable rhythm across the admin console. */
+h1,h2,h3,h4{line-height:1.15;text-wrap:balance}
+p,li{line-height:1.6}
+::selection{background:var(--pm-accent,var(--red,#e63946));color:#fff}
+:where(a,button,input,select,textarea,[role="button"]):focus-visible{outline:2px solid var(--pm-accent,var(--red,#e63946))!important;outline-offset:3px!important}

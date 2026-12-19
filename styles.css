@@ -2037,3 +2037,9 @@ footer{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 .bike-selector-field select{width:100%;min-width:0;min-height:44px;padding:9px 34px 9px 12px;border:1px solid #394555;border-radius:10px;background:#18212c;color:#f5f6f8;font:600 13px 'Hind Siliguri',sans-serif}
 .bike-selector-field select:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:560px){.bike-selector-dual{gap:8px}.bike-selector-field label{font-size:11px}.bike-selector-field select{font-size:12px;padding-left:8px}}
+
+/* Site design cleanup: one readable rhythm across customer pages. */
+h1,h2,h3,h4{line-height:1.15;text-wrap:balance}
+p,li{line-height:1.65}
+::selection{background:var(--pm-accent,var(--red,#e63946));color:#fff}
+:where(a,button,input,select,textarea,[role="button"]):focus-visible{outline:2px solid var(--pm-accent,var(--red,#e63946));outline-offset:3px}
