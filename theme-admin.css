@@ -315,4 +315,5 @@
 
 /* Site design cleanup: reachable Theme Studio actions. */
 .theme-center .theme-top-actions button{min-height:44px;padding:8px 12px}
+.theme-center .theme-open-live-preview{min-height:44px}
 .theme-center .theme-full-preview-link{min-height:48px}
