@@ -23,11 +23,31 @@ const storefrontHtml = read("index.html");
 
 assert.match(admin, /id="page-settings"/);
 assert.match(admin, /id="themeCenter"/);
-assert.match(admin, /id="themePreviewCanvas"/);
+assert.doesNotMatch(admin, /id="themePreviewCanvas"/);
 assert.match(admin, /id="themeRgbR"/);
 assert.match(admin, /id="themeRgbG"/);
 assert.match(admin, /id="themeRgbB"/);
 assert.match(admin, /id="themeSaveDraft"/);
+assert.match(admin, /id="themeSettingsNav"/);
+for (const category of ["overview", "colors", "buttons", "typography", "cards", "motion", "history"]) {
+  assert.match(admin, new RegExp('data-theme-category="' + category + '"'));
+}
+assert.match(admin, /id="themeColorAdvanced"/);
+assert.doesNotMatch(admin, /data-theme-scope=/);
+assert.doesNotMatch(admin, /data-theme-mode=/);
+assert.doesNotMatch(admin, /id="themeFloatingPreviewToggle"/);
+assert.doesNotMatch(admin, /id="themeFloatingPreviewWindow"/);
+assert.doesNotMatch(admin, /id="themeFloatingPreviewClose"/);
+assert.doesNotMatch(admin, /id="themePreviewDevice"/);
+assert.doesNotMatch(admin, /id="themePreviewMode"/);
+assert.doesNotMatch(editor, /themePreviewMode/);
+assert.doesNotMatch(admin, /পাশের <b>Preview<\/b>/);
+assert.doesNotMatch(admin, /Home Page Settings/);
+assert.doesNotMatch(editor, /function setThemePageScope/);
+assert.match(admin, /id="themeColorSimple"/);
+assert.ok(admin.indexOf('id="themeColorSimple"') < admin.indexOf('id="themeColorAdvanced"'), "a simple color control must precede Advanced");
+assert.match(editor, /themeColorSimple/);
+assert.match(admin, /id="themeOpenLivePreview"[^>]*href="\.\/live-preview"[^>]*target="_blank"/);
 assert.match(admin, /theme-admin\.css/);
 assert.match(admin, /theme-admin\.js/);
 for (const page of ["index.html", "product.html", "track.html"]) {
@@ -89,13 +109,14 @@ assert.match(publicMigration, /revoke select on public\.store_theme_settings fro
 assert.match(publicMigration, /has_admin_permission/);
 
 // Individual Button Designer: backwards-compatible per-target styles and states.
-assert.match(admin, /data-theme-tab="individual-buttons"/);
+assert.match(admin, /data-theme-category-panel="buttons"/);
+assert.match(editor, /function setThemeCategory/);
 assert.match(admin, /data-theme-panel="individual-buttons"/);
 for (const id of [
   "themeButtonCategory", "themeButtonSearch", "themeButtonTargetList",
   "themeButtonOverride", "themeButtonMode", "themeButtonState",
   "themeButtonAppearance", "themeButtonStyleFields", "themeButtonReset",
-  "themeButtonPreviewButton", "themePreviewDevice",
+  "themeButtonPreviewButton",
   "themeButtonIndividualBorderWidth", "themeButtonIndividualShadow"
 ]) assert.match(admin, new RegExp('id="' + id + '"'));
 
