@@ -28,6 +28,13 @@ assert.match(admin, /id="themeRgbR"/);
 assert.match(admin, /id="themeRgbG"/);
 assert.match(admin, /id="themeRgbB"/);
 assert.match(admin, /id="themeSaveDraft"/);
+assert.match(admin, /id="themeSettingsNav"/);
+for (const category of ["overview", "colors", "buttons", "typography", "cards", "motion", "history"]) {
+  assert.match(admin, new RegExp('data-theme-category="' + category + '"'));
+}
+assert.match(admin, /id="themeColorAdvanced"/);
+assert.doesNotMatch(admin, /data-theme-scope=/);
+assert.doesNotMatch(admin, /data-theme-mode=/);
 assert.match(admin, /id="themeFloatingPreviewToggle"/);
 assert.match(admin, /id="themeFloatingPreviewWindow"/);
 assert.match(admin, /id="themeFloatingPreviewClose"/);
@@ -95,7 +102,8 @@ assert.match(publicMigration, /revoke select on public\.store_theme_settings fro
 assert.match(publicMigration, /has_admin_permission/);
 
 // Individual Button Designer: backwards-compatible per-target styles and states.
-assert.match(admin, /data-theme-tab="individual-buttons"/);
+assert.match(admin, /data-theme-category-panel="buttons"/);
+assert.match(editor, /function setThemeCategory/);
 assert.match(admin, /data-theme-panel="individual-buttons"/);
 for (const id of [
   "themeButtonCategory", "themeButtonSearch", "themeButtonTargetList",

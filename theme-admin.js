@@ -67,7 +67,7 @@
     tracking:{title:"Order Tracking Settings",description:"Order Tracking পেজের Track Order Submit Button-এর ডিজাইন এখানে নিয়ন্ত্রণ করুন।",panels:["individual-buttons"],categories:["Tracking"]},
     global:{title:"Global Theme Settings",description:"পুরো ওয়েবসাইটে প্রযোজ্য Global Colors, Typography, Light/Dark Mode, সাধারণ Button Style, Motion ও Saved Themes এখানে নিয়ন্ত্রণ করুন।",panels:["text","buttons","individual-buttons","colors","cards","motion"],categories:["all"],global:true}
   };
-  let activeThemeScope="home-page";
+  let activeThemeScope="global";
   const BUTTON_STYLE_STATES = ["normal","hover","active","loading","disabled"];
   const BUTTON_COLOR_FIELDS = ["background","text","border"];
   const clone = value => JSON.parse(JSON.stringify(value));
@@ -589,44 +589,26 @@
     const button=event.target.closest("[data-preset]");if(!button)return;
     recordHistory();const preset=PRESETS.find(x=>x.id===button.dataset.preset);if(preset){makePreset(preset);renderPresets()}
   });
-  document.querySelectorAll("[data-theme-tab]").forEach(button=>button.addEventListener("click",()=>{
-    document.querySelectorAll("[data-theme-tab]").forEach(x=>x.setAttribute("aria-pressed",String(x===button)));
-    document.querySelectorAll("[data-theme-panel]").forEach(x=>x.hidden=x.dataset.themePanel!==button.dataset.themeTab);
-  }));
   const themeButtonCategoryOptions=[...$("themeButtonCategory").options].map(option=>({value:option.value,label:option.textContent}));
+  let activeThemeCategory="overview";
+  function setThemeCategory(category){
+    if(!document.querySelector('[data-theme-category="'+category+'"]'))return;
+    activeThemeCategory=category;
+    document.querySelectorAll("[data-theme-category]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeCategory===category)));
+    document.querySelectorAll("[data-theme-category-panel]").forEach(panel=>{panel.hidden=panel.dataset.themeCategoryPanel!==category});
+    try{localStorage.setItem("pm_theme_category",category)}catch(_){}
+    renderButtonDesigner();
+  }
+  document.querySelectorAll("[data-theme-category]").forEach(button=>button.addEventListener("click",()=>setThemeCategory(button.dataset.themeCategory)));
   function setThemePageScope(scope){
     const meta=THEME_PAGE_SCOPES[scope];if(!meta)return;
     activeThemeScope=scope;
-    document.querySelectorAll("[data-theme-scope]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeScope===scope)));
-    $("themePageScopeTitle").textContent=meta.title;
-    $("themePageScopeDescription").textContent=meta.description;
-    $("themePageScopeIntro").hidden=!!meta.global;
-    $("themeProductLayoutPanel").hidden=scope!=="product-details";
-    document.querySelector(".theme-mode-row").hidden=!meta.global;
-    $("themeEasyPanel").hidden=!meta.global;
-    $("themeSavedToolbar").hidden=!meta.global;
-    const tabBar=document.querySelector(".theme-editor-tabs");
-    if(tabBar)tabBar.hidden=!meta.global;
-    $("themeAdvancedWrap").hidden=false;
-    document.querySelectorAll("[data-theme-panel]").forEach(panel=>panel.hidden=!meta.panels.includes(panel.dataset.themePanel));
-    if(meta.global){
-      const savedAdvanced=(()=>{try{return localStorage.getItem("pm_theme_center_mode")==="advanced"}catch(_){return false}})();
-      $("themeAdvancedWrap").hidden=!savedAdvanced;
-      $("themeEasyPanel").hidden=savedAdvanced;
-      if(tabBar)tabBar.hidden=!savedAdvanced;
-      const selected=document.querySelector('[data-theme-tab][aria-pressed="true"]')?.dataset.themeTab||"text";
-      document.querySelectorAll("[data-theme-panel]").forEach(panel=>panel.hidden=panel.dataset.themePanel!==selected);
-    }else{
-      $("themeAdvancedWrap").hidden=false;
-      document.querySelectorAll("[data-theme-panel]").forEach(panel=>panel.hidden=!meta.panels.includes(panel.dataset.themePanel));
-    }
     const select=$("themeButtonCategory");
-    const options=meta.global?themeButtonCategoryOptions:themeButtonCategoryOptions.filter(option=>meta.categories.includes(option.value));
+    const options=meta.categories.includes("all")?themeButtonCategoryOptions:themeButtonCategoryOptions.filter(option=>meta.categories.includes(option.value));
     select.innerHTML=options.map(option=>'<option value="'+safeText(option.value)+'">'+safeText(option.label)+'</option>').join("");
-    select.value=meta.global?"all":(options[0]?.value||"all");
+    select.value=options.some(option=>option.value===select.value)?select.value:"all";
     renderButtonDesigner();
   }
-  document.querySelectorAll("[data-theme-scope]").forEach(button=>button.addEventListener("click",()=>setThemePageScope(button.dataset.themeScope)));
   const bindRange=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("input",event=>{markCustom();update(Number(event.target.value));renderControls();updatePreview();queueHistory()});};
   bindRange("themeButtonRadius",v=>draft.buttons.radius=v);
   bindRange("themeButtonHeight",v=>draft.buttons.height=v);
@@ -751,23 +733,17 @@
   document.querySelectorAll('[data-preview-layout]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.layout=btn.dataset.previewLayout;renderControls();updatePreview();}));
   document.querySelectorAll('[data-preview-align]').forEach(btn=>btn.addEventListener('click',()=>{recordHistory();markCustom();draft.buttons.align=btn.dataset.previewAlign;renderControls();updatePreview();}));
   const qp=$("themeQuickPrimaryColor"); if(qp) qp.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].primary=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
-  function setThemeMode(mode){
-    const adv=mode==="advanced";
-    const wrap=$("themeAdvancedWrap"); if(wrap) wrap.hidden=!adv;
-    if(activeThemeScope==="global"){
-      $("themeEasyPanel").hidden=adv;
-      const tabs=document.querySelector(".theme-editor-tabs");if(tabs)tabs.hidden=!adv;
-    }
-    document.querySelectorAll("[data-theme-mode]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.themeMode==="advanced")===adv)));
-    try{localStorage.setItem("pm_theme_center_mode",adv?"advanced":"easy")}catch(_){}
+  function openAdvancedColor(key){
+    setThemeCategory("colors");
+    const details=$("themeColorAdvanced"); if(details)details.open=true;
+    const target=$("themeColorTarget"); if(target&&key)target.value=key;
+    renderColorPicker();
   }
-  document.querySelectorAll("[data-theme-mode]").forEach(b=>b.addEventListener("click",()=>setThemeMode(b.dataset.themeMode)));
-  try{setThemeMode(localStorage.getItem("pm_theme_center_mode")==="advanced"?"advanced":"easy")}catch(_){setThemeMode("easy")}
-  const qpick=$("themeQuickPrimaryPick"); if(qpick) qpick.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='primary'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const qpick=$("themeQuickPrimaryPick"); if(qpick) qpick.addEventListener('click',()=>openAdvancedColor("primary"));
   const qa=$("themeQuickActionColor"); if(qa) qa.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].actionButton=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
-  const qap=$("themeQuickActionPick"); if(qap) qap.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='actionButton'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const qap=$("themeQuickActionPick"); if(qap) qap.addEventListener('click',()=>openAdvancedColor("actionButton"));
   const qs2=$("themeQuickSuccessColor"); if(qs2) qs2.addEventListener('input',e=>{markCustom();const mode=($("themeColorMode")&&$("themeColorMode").value==="light")?"light":"dark";draft.colors[mode].success=e.target.value.toLowerCase();renderControls();renderColorPicker();updatePreview();queueHistory();});
-  const qsp=$("themeQuickSuccessPick"); if(qsp) qsp.addEventListener('click',()=>{setThemeMode("advanced");const t=$("themeColorTarget"); if(t) t.value='success'; renderColorPicker(); const tab=document.querySelector('[data-theme-tab=\"colors\"]'); if(tab) tab.click();});
+  const qsp=$("themeQuickSuccessPick"); if(qsp) qsp.addEventListener('click',()=>openAdvancedColor("success"));
   const PREVIEW_TARGET_LABELS={primary:["মূল বাটন (কার্টে যোগ/ট্র্যাক/checkout)","Primary Button (মূল বাটন)"],actionButton:["Search / Cart / Catalogue বাটন","Header/Search/Cart/Catalogue বাটন রং"],success:["অর্ডার বাটন (সবুজ)","Order/Success Button (সবুজ বাটন)"],secondary:["কার্ট দেখুন / দ্বিতীয় বাটন","Secondary Button (দ্বিতীয় বাটন)"],background:["পেজের ব্যাকগ্রাউন্ড","Page Background"],surface:["কার্ডের ব্যাকগ্রাউন্ড","Card / Surface"],surface2:["হিরো সেকশনের ব্যাকগ্রাউন্ড","Secondary Surface"],text:["বড় লেখা / শিরোনাম","Main Text (সব লেখা)"],muted:["ছোট হালকা লেখা","Muted/Small Text"],accent:["Accent — জোর দেওয়া লেখা ও লিংক","Accent"],headerBg:["হেডারের ব্যাকগ্রাউন্ড","Header Background (হেডারের ব্যাকগ্রাউন্ড)"],stock:["“ইন স্টক” লেখা","In Stock Text (স্টকে আছে লেখা)"]};
   let previewTargetKey=null;
   function syncPreviewHighlight(){
@@ -800,11 +776,8 @@
   if(previewEditBtn) previewEditBtn.addEventListener("click",()=>{
     const key=previewTargetKey||targetKey();
     const quick={primary:"themeQuickPrimaryColor",actionButton:"themeQuickActionColor",success:"themeQuickSuccessColor"}[key];
-    if(quick){setThemeMode("easy");const el=$(quick);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});try{el.focus({preventScroll:true})}catch(_){el.focus()}}return;}
-    setThemeMode("advanced");
-    if($("themeColorTarget"))$("themeColorTarget").value=key;
-    renderColorPicker();
-    const tab=document.querySelector('[data-theme-tab="colors"]'); if(tab)tab.click();
+    if(quick){setThemeCategory("overview");const el=$(quick);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});try{el.focus({preventScroll:true})}catch(_){el.focus()}}return;}
+    openAdvancedColor(key);
     const nc=$("themeNativeColor"); if(nc)nc.scrollIntoView({behavior:"smooth",block:"center"});
   });
   const bindCheck=(id,update)=>{const el=$(id); if(!el) return; el.addEventListener("change",event=>{recordHistory();markCustom();update(event.target.checked);renderControls();updatePreview()});};
@@ -885,7 +858,7 @@
       setStatus("Publish হয়নি: "+(error.message||String(error)),"error");
     }
   });
-  setThemePageScope("home-page");
+  setThemeCategory("overview");
   if(db){
     db.auth.getSession().then(({data,error})=>{
       if(error){setStatus("Admin Session যাচাই করা যায়নি: "+error.message,"error");return}

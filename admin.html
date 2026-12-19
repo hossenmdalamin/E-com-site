@@ -14,30 +14,23 @@
 <section class="page" id="page-bike-models"><div class="section-head"><div><h2>Bike Models</h2><p>বাইক মডেল যোগ, সম্পাদনা ও মুছে ফেলুন। পরিবর্তন পণ্যের Compatibility-তেও প্রযোজ্য হবে।</p></div></div><div class="columns"><form id="bikeModelForm" class="panel"><h3 id="bikeModelFormTitle">নতুন বাইক মডেল</h3><input type="hidden" name="id"><label>মডেলের নাম<input name="name" maxlength="100" required placeholder="যেমন: Yamaha R15 V4"></label><button class="primary" type="submit">মডেল সেভ করুন</button><button class="ghost" type="button" id="resetBikeModel">রিসেট</button><p class="message" id="bikeModelMsg"></p></form><div class="panel"><div class="panel-head"><div><h3>মডেলের তালিকা</h3><p>মোট মডেল: <b id="bikeModelCount">০</b></p></div><button class="ghost" type="button" id="refreshBikeModels">রিফ্রেশ</button></div><div id="bikeModelsList"></div></div></div></section><section class="page" id="page-settings"><div class="section-head"><div><h2>ওয়েবসাইট ও ব্র্যান্ডিং</h2><p>লোগো এবং সোশ্যাল মিডিয়া লিংক এখান থেকে পরিবর্তন করুন</p></div></div><form id="storeSettingsForm" class="panel settings"><div class="panel-head"><h3>বিজনেস পরিচিতি</h3></div><label>ব্যবসার নাম<input name="store_name" maxlength="60" placeholder="PARTS MARKET" required></label><label>WhatsApp / Contact নম্বর<input name="whatsapp_phone" type="tel" inputmode="numeric" pattern="8801[3-9][0-9]{8}" maxlength="13" placeholder="8801954191730" required><small>দেশের কোডসহ ১৩ সংখ্যার নম্বর লিখুন।</small></label><label>বিজনেস লোগো আপলোড<input name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="logo-preview" id="logoPreview"><span>লোগো প্রিভিউ</span></div><button type="button" id="cleanupProductMedia" class="ghost">অব্যবহৃত পুরোনো ছবি পরিষ্কার করুন</button><p id="mediaCleanupMsg" class="message"></p><small class="note">বর্তমানে ব্যবহৃত প্রোডাক্ট ও বিজনেস লোগোর ছবি সুরক্ষিত থাকবে। সাম্প্রতিক আপলোড বা যাচাই করা যায়নি এমন ফাইল মুছবে না।</small><p class="note">PNG, JPG অথবা WebP ফাইল ব্যবহার করুন। স্বচ্ছ ব্যাকগ্রাউন্ডের PNG লোগো সবচেয়ে ভালো দেখাবে।</p><div class="panel-head"><h3>সোশ্যাল মিডিয়া লিংক</h3></div><label>Facebook Profile / Page URL<input name="facebook_url" type="url" placeholder="https://facebook.com/..."></label><label>YouTube Channel URL<input name="youtube_url" type="url" placeholder="https://youtube.com/@..."></label><label>TikTok Profile URL<input name="tiktok_url" type="url" placeholder="https://tiktok.com/@..."></label><div class="panel-head"><h3>নিউজ টিকার / চলন্ত হেডলাইন</h3></div><label>কাস্টম মেসেজ<textarea name="ticker_message" rows="3" maxlength="500" placeholder="এখানে কাস্টমারদের দেখানোর মেসেজ লিখুন..."></textarea><small>এই মেসেজটি ওয়েবসাইটের সব কাস্টমার পেজে WhatsApp যোগাযোগ বারের নিচে চলতে থাকবে।</small></label><label class="ticker-admin-toggle"><input type="checkbox" name="ticker_enabled"> নিউজ টিকার চালু রাখুন</label><button class="primary">পরিবর্তনগুলো সেভ করুন</button><p id="settingsMsg" class="message"></p></form><div class="panel settings"><h3>Admin Account</h3><p>বর্তমানে লগইন করা অ্যাকাউন্ট</p><b id="settingsEmail"></b><p class="note">অ্যাডমিন পাসওয়ার্ড Supabase Authentication থেকে পরিবর্তন করুন। Public website-এ কখনো Secret বা service_role key রাখবেন না।</p><button id="logout2" class="ghost">লগআউট</button></div></section><section class="page" id="page-theme"><div class="section-head"><div><h2>Theme Studio</h2><p>ওয়েবসাইটের রং, বাটন, লেখা ও ডিজাইন নিয়ন্ত্রণ করুন</p></div></div><div class="theme-page-shell"><div class="panel theme-center" id="themeCenter">
 <div class="theme-center-head"><div><h3>🎨 Theme Customization Center</h3><p>ওয়েবসাইটের রং, বাটন আর লেখা এখান থেকে বদলান। যেকোনো কিছু বদলালে পাশের <b>Preview</b>-তে সাথে সাথে দেখা যাবে live site-এ কেমন দেখাবে। Publish করার আগ পর্যন্ত customer-রা পুরোনো লুকই দেখবে।</p></div><div class="theme-top-actions"><a class="ghost theme-open-live-preview" id="themeOpenLivePreview" href="./live-preview" target="_blank" rel="noopener noreferrer">↗ Open Live Preview</a><button type="button" class="ghost" id="themeSaveDraft">Save Draft</button><button type="button" class="primary" id="themePublish">Publish to Website</button></div></div>
 <p id="themeAdminMessage" class="theme-status" role="status" aria-live="polite">Theme Settings লোড হচ্ছে...</p>
-<nav class="theme-page-scope-nav" id="themePageScopeNav" aria-label="Theme settings by website page">
-<button type="button" data-theme-scope="home-page" aria-pressed="true"><span>01</span> Home Page</button>
-<button type="button" data-theme-scope="cart" aria-pressed="false"><span>02</span> Cart</button>
-<button type="button" data-theme-scope="product-details" aria-pressed="false"><span>03</span> Product Details</button>
-<button type="button" data-theme-scope="category-search" aria-pressed="false"><span>04</span> Category &amp; Search</button>
-<button type="button" data-theme-scope="mobile-navigation" aria-pressed="false"><span>05</span> Mobile Navigation</button>
-<button type="button" data-theme-scope="tracking" aria-pressed="false"><span>06</span> Order Tracking</button>
-<button type="button" data-theme-scope="global" aria-pressed="false"><span>07</span> Global Theme</button>
-</nav>
+<div class="theme-settings-hint"><p class="theme-help">একটি বিভাগ বেছে নিন—শুধু সেই বিভাগের সেটিংস দেখা যাবে। বদলানোর পর <b>Open Full Website Preview</b> চাপলে আসল ওয়েবসাইটে কেমন দেখাবে তা দেখা যাবে।</p><label class="theme-preview-mode-label">Preview Mode<select id="themePreviewMode"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></div>
 
-<div class="theme-mode-row">
-  <div class="theme-mode-toggle" role="group" aria-label="সেটিংসের ধরন বেছে নিন">
-    <button type="button" id="themeModeEasy" data-theme-mode="easy" aria-pressed="true">সহজ সেটিংস</button>
-    <button type="button" id="themeModeAdvanced" data-theme-mode="advanced" aria-pressed="false">অ্যাডভান্সড সেটিংস</button>
-  </div>
-  <p class="theme-help">সহজ মোডে শুধু দরকারি জিনিস দেখানো হচ্ছে। প্রতিটা রঙের সূক্ষ্ম নিয়ন্ত্রণ, ফন্ট আর কার্ডের সেটিংস দরকার হলে <b>অ্যাডভান্সড সেটিংস</b>-এ যান।</p>
-</div>
-
-<div class="theme-v2-grid">
+<div class="theme-v2-grid is-simplified">
+  <nav class="theme-settings-nav" id="themeSettingsNav" aria-label="Theme settings categories">
+    <button type="button" data-theme-category="overview" aria-pressed="true"><span aria-hidden="true">◎</span><span>ওভারভিউ</span></button>
+    <button type="button" data-theme-category="colors" aria-pressed="false"><span aria-hidden="true">🎨</span><span>রং</span></button>
+    <button type="button" data-theme-category="buttons" aria-pressed="false"><span aria-hidden="true">▣</span><span>বাটন</span></button>
+    <button type="button" data-theme-category="typography" aria-pressed="false"><span aria-hidden="true">Aa</span><span>লেখা</span></button>
+    <button type="button" data-theme-category="cards" aria-pressed="false"><span aria-hidden="true">▦</span><span>কার্ড</span></button>
+    <button type="button" data-theme-category="motion" aria-pressed="false"><span aria-hidden="true">✦</span><span>অ্যানিমেশন</span></button>
+    <button type="button" data-theme-category="history" aria-pressed="false"><span aria-hidden="true">↶</span><span>Backup &amp; Publish</span></button>
+  </nav>
   <div class="theme-v2-controls">
-<section class="theme-subpanel theme-scope-intro" id="themePageScopeIntro" aria-live="polite">
+<section class="theme-subpanel theme-scope-intro" id="themePageScopeIntro" data-theme-category-panel="overview" aria-live="polite">
 <div><p class="eyebrow">PAGE SETTINGS</p><h4 id="themePageScopeTitle">Home Page Settings</h4><p id="themePageScopeDescription" class="theme-help">হোমপেজের Product Card, Header ও Navigation-সম্পর্কিত সেটিংস এখানে একসঙ্গে থাকবে।</p></div>
 </section>
-<section class="theme-subpanel theme-product-layout-panel" id="themeProductLayoutPanel" hidden>
+<section class="theme-subpanel theme-product-layout-panel" id="themeProductLayoutPanel" data-theme-category-panel="buttons" hidden>
 <h4>Product Details — Action Button Layout</h4>
 <p class="theme-help">Product Details পেজের Order Now, Add to Cart ও View Cart বাটনের বিন্যাস এখানে নিয়ন্ত্রণ করুন।</p>
 <div id="themeProductLayoutHost">      <div class="theme-layout-row">
@@ -58,7 +51,7 @@
       </div></div>
 </section>
 
-    <section class="theme-subpanel theme-easy-panel" id="themeEasyPanel" aria-label="সহজ থিম সেটিংস">
+    <section class="theme-subpanel theme-easy-panel" id="themeEasyPanel" data-theme-category-panel="overview" aria-label="Theme overview and quick colors">
       <h4>১) প্রথমে একটা লুক বেছে নিন</h4>
       <p class="theme-help">এক ক্লিকে পুরো সাইটের রঙের স্কিম বদলে যাবে। পরে ২ নম্বরে নিজের পছন্দমতো রং মিলিয়ে নিতে পারবেন।</p>
       <div id="themePresetGrid" class="theme-presets"><span class="muted">Presets লোড হচ্ছে...</span></div>
@@ -89,8 +82,8 @@
       <p class="theme-help">Customer নিজেও header থেকে Dark/Light বদলাতে পারবে — এটা শুধু প্রথমবার খোলার ডিফল্ট।</p>
     </section>
 
-    <div id="themeAdvancedWrap" hidden>
-      <div class="theme-toolbar" id="themeSavedToolbar">
+    <div id="themeAdvancedWrap">
+      <div class="theme-toolbar" id="themeSavedToolbar" data-theme-category-panel="history">
         <label>Saved Themes<select id="themeSavedSelect"><option value="">Saved Theme নির্বাচন করুন</option></select></label>
         <label>Theme-এর নাম<input id="themeSaveName" maxlength="60" placeholder="যেমন: My Racing Theme"></label>
         <button type="button" class="ghost" id="themeSaveNamed">Save Theme</button>
@@ -98,17 +91,8 @@
         <button type="button" class="ghost theme-danger" id="themeDeleteSaved">Delete</button>
       </div>
 
-      <div class="theme-editor-tabs" role="tablist" aria-label="Theme customization sections">
-        <button type="button" data-theme-tab="text" aria-pressed="true">লেখার সাইজ</button>
-        <button type="button" data-theme-tab="buttons" aria-pressed="false">বাটন সেটিংস</button>
-        <button type="button" data-theme-tab="individual-buttons" aria-pressed="false">Individual Button Designer</button>
-        <button type="button" data-theme-tab="colors" aria-pressed="false">রং (Colors)</button>
-        <button type="button" data-theme-tab="cards" aria-pressed="false">কার্ড</button>
-        <button type="button" data-theme-tab="motion" aria-pressed="false">অ্যানিমেশন</button>
-      </div>
-
       <div class="theme-editor-grid">
-        <section class="theme-subpanel" data-theme-panel="text">
+        <section class="theme-subpanel" data-theme-panel="text" data-theme-category-panel="typography" hidden>
           <h4>লেখার সাইজ (সব লেখা)</h4>
           <p class="theme-help">পুরো ওয়েবসাইটের লেখা একসাথে বা নির্দিষ্ট অংশ আলাদা করে ছোট/বড় করুন।</p>
           <div class="theme-control-grid">
@@ -126,7 +110,7 @@
           <p class="theme-help">টিপ: আগে “সব লেখার সাইজ একসাথে” বদলান। তারপর দরকার হলে শিরোনাম/বাটন/ছোট লেখা আলাদা করে ঠিক করুন।</p>
         </section>
 
-        <section class="theme-subpanel" data-theme-panel="buttons" hidden>
+        <section class="theme-subpanel" data-theme-panel="buttons" data-theme-category-panel="buttons" hidden>
           <h4>বাটন সেটিংস (সাইজ, লেআউট, রং)</h4>
           <p class="theme-help">বাটনের উচ্চতা, ফাঁকা জায়গা আর কোণার আকার এখানে। এক লাইনে/নিচে নিচে দেখানো আর alignment উপরে সহজ সেটিংসে আছে।</p>
           <div class="theme-control-grid">
@@ -144,7 +128,7 @@
           <p class="theme-help">Global Button Settings পুরো সাইটের ডিফল্ট। নিচে কোনো নির্দিষ্ট বাটন Customize Individually করলে শুধু সেই বাটনটি আলাদা রং ও স্টাইল পাবে।</p>
         </section>
 
-        <section class="theme-subpanel theme-individual-button-panel" data-theme-panel="individual-buttons" hidden>
+        <section class="theme-subpanel theme-individual-button-panel" data-theme-panel="individual-buttons" data-theme-category-panel="buttons" hidden>
           <h4>Individual Button Designer</h4>
           <p class="theme-help">যে বাটনটি পরিবর্তন করতে চান সেটি খুঁজে নির্বাচন করুন। Customize চালু করলে শুধু নির্বাচিত বাটনের রং ও ডিজাইন বদলাবে।</p>
           <div class="theme-button-library">
@@ -222,9 +206,13 @@
           </div>
         </section>
 
-        <section class="theme-subpanel" data-theme-panel="colors" hidden>
-          <h4>রং কাস্টমাইজ (Color)</h4>
-          <p class="theme-help">যে অংশের রং বদলাতে চান সেটা নির্বাচন করুন। Preview সাথে সাথে বদলাবে।</p>
+        <section class="theme-subpanel" data-theme-panel="colors" data-theme-category-panel="colors" hidden>
+          <h4>রং সহজভাবে বদলান</h4>
+          <p class="theme-help">ওভারভিউতে মূল বাটনের রং সহজভাবে বদলানো যায়। এখানে নির্দিষ্ট অংশের রং ঠিক করুন—পরিবর্তনগুলো আসল ওয়েবসাইট প্রিভিউতে দেখা যাবে।</p>
+          <details id="themeColorAdvanced" class="theme-color-advanced">
+            <summary>অ্যাডভান্সড রং সেটিংস (HEX / RGB / প্রতিটি অবস্থা)</summary>
+            <p class="theme-help">এই অংশে রঙের কোড ও আলাদা অবস্থার রং ঠিক করা যায়। সাধারণ ব্যবহারে এটি খুলতে হবে না।</p>
+          </details>
           <div class="theme-toolbar">
             <label>Editing Mode<select id="themeColorMode"><option value="dark">Dark Palette</option><option value="light">Light Palette</option></select></label>
             <label>কোন অংশের রং বদলাবেন<select id="themeColorTarget"><option value="primary">Primary Button (মূল বাটন)</option><option value="primaryHover">Button Hover</option><option value="primaryPressed">Button Pressed</option><option value="primaryText">Button Text (বাটনের লেখা)</option><option value="actionButton">Search/Cart/Wishlist/Catalogue Button (হোম পেজ বাটন)</option><option value="actionButtonText">Search/Cart/Catalogue Button Text</option><option value="success">Order/Success Button (সবুজ)</option><option value="successText">Success Button Text</option><option value="secondary">Secondary Button (দ্বিতীয় বাটন)</option><option value="secondaryText">Secondary Text</option><option value="accent">Accent</option><option value="headerBg">Header Background (হেডারের ব্যাকগ্রাউন্ড)</option><option value="stock">In Stock Text (স্টকে আছে লেখা)</option><option value="background">Page Background</option><option value="surface">Card / Surface</option><option value="surface2">Secondary Surface</option><option value="text">Main Text (সব লেখা)</option><option value="muted">Muted/Small Text</option><option value="border">Border</option><option value="disabled">Disabled</option></select></label>
@@ -242,7 +230,7 @@
           <div id="themeColorFields" class="theme-color-fields" aria-label="Theme color values"></div>
         </section>
 
-        <section class="theme-subpanel" data-theme-panel="cards" hidden>
+        <section class="theme-subpanel" data-theme-panel="cards" data-theme-category-panel="cards" hidden>
           <h4>প্রোডাক্ট কার্ড সেটিংস</h4>
           <div class="theme-control-grid">
             <label>Card Corner Radius <span class="theme-value" id="themeCardRadiusValue"></span><input id="themeCardRadius" type="range" min="0" max="28" value="14"></label>
@@ -255,7 +243,7 @@
           <label class="theme-check-row"><input id="themeCardBorder" type="checkbox" checked> Card Border চালু রাখুন</label>
         </section>
 
-        <section class="theme-subpanel" data-theme-panel="motion" hidden>
+        <section class="theme-subpanel" data-theme-panel="motion" data-theme-category-panel="motion" hidden>
           <h4>অ্যানিমেশন সেটিংস</h4>
           <label class="theme-check-row"><input id="themeMotionEnabled" type="checkbox" checked> Smooth Button / Card Animation চালু রাখুন</label>
           <label>Animation Speed <span class="theme-value" id="themeMotionSpeedValue"></span><input id="themeMotionSpeed" type="range" min="50" max="200" value="100"></label>
@@ -263,7 +251,7 @@
           <p class="theme-preview-note">ব্যবহারকারীর ডিভাইসে Reduced Motion চালু থাকলে অ্যানিমেশন কম দেখানো হবে।</p>
         </section>
 
-        <section class="theme-subpanel">
+        <section class="theme-subpanel" data-theme-category-panel="history" hidden>
           <h4>History, Backup ও Publish</h4>
           <div class="theme-action-row">
             <button type="button" class="ghost" id="themeUndo" disabled>↶ Undo</button>

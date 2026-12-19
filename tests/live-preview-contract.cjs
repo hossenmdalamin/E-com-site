@@ -17,15 +17,19 @@ const growth = read("store-growth.js");
 const serviceWorker = read("sw.js");
 const headers = read("_headers");
 
-// Theme Studio scopes and the new-tab link.
+// Simplified Theme Studio navigation and the new-tab link.
+assert.ok(admin.includes('id="themeSettingsNav"'), "Task-based Theme Studio navigation is missing");
+for (const category of ["overview", "colors", "buttons", "typography", "cards", "motion", "history"]) {
+  assert.ok(admin.includes('data-theme-category="' + category + '"'), "Missing Theme Studio category: " + category);
+}
+assert.ok(admin.includes('id="themeColorAdvanced"'), "Advanced color disclosure is missing");
+assert.ok(!admin.includes('data-theme-scope='), "Legacy page-scope navigation must be removed");
+assert.ok(!admin.includes('data-theme-mode='), "Legacy Easy/Advanced navigation must be removed");
 assert.ok(admin.includes('id="themeOpenLivePreview"'));
 assert.ok(admin.includes('href="./live-preview" target="_blank" rel="noopener noreferrer"'));
-for (const scope of ["home-page", "cart", "product-details", "category-search", "mobile-navigation", "tracking", "global"]) {
-  assert.ok(admin.includes('data-theme-scope="' + scope + '"'), "Missing Theme Studio scope: " + scope);
-  assert.ok(themeAdmin.includes('"' + scope + '":') || themeAdmin.includes(scope + ':'), "Missing Theme Studio scope controller: " + scope);
-}
 assert.ok(admin.includes('id="themeProductLayoutHost"'), "Product Details action layout must have a dedicated panel");
-assert.ok(themeAdmin.includes('setThemePageScope("home-page")'), "Home Page settings must be initially selected");
+assert.ok(themeAdmin.includes("setThemeCategory(\"overview\")"), "Overview category must be initially selected");
+assert.ok(themeAdmin.includes("function setThemeCategory"), "Category panel controller is missing");
 assert.ok(themeAdmin.includes("function syncLivePreviewDraft()"), "Draft sync function is missing");
 const updatePreviewAt = themeAdmin.indexOf("function updatePreview()");
 assert.ok(updatePreviewAt >= 0);
