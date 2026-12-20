@@ -28,7 +28,7 @@
     },
     buttons: { radius: 10, height: 44, shadow: true, borderWidth: 1, paddingX: 18, paddingY: 10, textScale: 1, gap: 10, layout: "row", align: "stretch", gradient: true, glow: 18 },
     buttonStyles: {},
-    cards: { radius: 14, imageRadius: 10, shadow: true, border: true, borderWidth: 1, sectionGap: 66 },
+    cards: { radius: 14, imageRadius: 10, shadow: true, border: true, borderWidth: 1, sectionGap: 66, imageMaxHeight: 480 },
     motion: { enabled: true, speed: 1, heroGlow: 18 },
     typography: { bodyFont: "Hind Siliguri", headingFont: "Rajdhani", scale: 1, headingScale: 1, bodyScale: 1, buttonScale: 1, smallScale: 1, headingTracking: 0, lineHeight: 1.5 }
   };
@@ -164,6 +164,7 @@
     const cards = candidate.cards || {};
     safe.cards.radius = clamp(cards.radius ?? safe.cards.radius, 0, 28);
     safe.cards.imageRadius = clamp(cards.imageRadius ?? safe.cards.imageRadius, 0, 24);
+    safe.cards.imageMaxHeight = clamp(cards.imageMaxHeight ?? safe.cards.imageMaxHeight, 240, 640);
     safe.cards.shadow = cards.shadow !== false;
     safe.cards.border = cards.border !== false;
     safe.cards.borderWidth = clamp(cards.borderWidth ?? safe.cards.borderWidth, 0, 4);
@@ -358,6 +359,7 @@
       "--pm-button-align": theme.buttons.align || "stretch",
       "--pm-card-radius": theme.cards.radius + "px",
       "--pm-card-image-radius": theme.cards.imageRadius + "px",
+      "--pm-product-image-max-height": (theme.cards.imageMaxHeight ?? 480) + "px",
       "--pm-font-body": '"' + theme.typography.bodyFont + '", sans-serif',
       "--pm-font-heading": '"' + theme.typography.headingFont + '", sans-serif',
       "--pm-font-scale": String(theme.typography.scale),

@@ -16,7 +16,7 @@
     },
     buttons:{radius:10,height:44,shadow:true,borderWidth:1,paddingX:18,paddingY:10,textScale:1,gap:10,layout:"row",align:"stretch",gradient:true,glow:18},
     buttonStyles:{},
-    cards:{radius:14,imageRadius:10,shadow:true,border:true,borderWidth:1,sectionGap:66},
+    cards:{radius:14,imageRadius:10,shadow:true,border:true,borderWidth:1,sectionGap:66,imageMaxHeight:480},
     motion:{enabled:true,speed:1,heroGlow:18},
     typography:{bodyFont:"Hind Siliguri",headingFont:"Rajdhani",scale:1,headingScale:1,bodyScale:1,buttonScale:1,smallScale:1,headingTracking:0,lineHeight:1.5}
   };
@@ -138,7 +138,7 @@
         if(normalized)theme.buttonStyles[target.id]=normalized;
       }
     });
-    theme.cards={radius:clamp(c.radius??14,0,28),imageRadius:clamp(c.imageRadius??10,0,24),shadow:c.shadow!==false,border:c.border!==false,borderWidth:clamp(c.borderWidth??1,0,4),sectionGap:clamp(c.sectionGap??66,40,110)};
+    theme.cards={radius:clamp(c.radius??14,0,28),imageRadius:clamp(c.imageRadius??10,0,24),shadow:c.shadow!==false,border:c.border!==false,borderWidth:clamp(c.borderWidth??1,0,4),sectionGap:clamp(c.sectionGap??66,40,110),imageMaxHeight:clamp(c.imageMaxHeight??480,240,640)};
     theme.motion={enabled:m.enabled!==false,speed:clamp(m.speed??1,.5,2),heroGlow:clamp(m.heroGlow??18,0,60)};
     const fonts=["Hind Siliguri","Rajdhani","Arial","system-ui","Georgia"];
     theme.typography={bodyFont:fonts.includes(t.bodyFont)?t.bodyFont:"Hind Siliguri",headingFont:fonts.includes(t.headingFont)?t.headingFont:"Rajdhani",scale:clamp(t.scale??1,.85,1.3),headingScale:clamp(t.headingScale??1,.8,1.6),bodyScale:clamp(t.bodyScale??1,.8,1.5),buttonScale:clamp(t.buttonScale??1,.8,1.5),smallScale:clamp(t.smallScale??1,.8,1.5),headingTracking:clamp(t.headingTracking??0,-.04,.08),lineHeight:clamp(t.lineHeight??1.5,1.2,1.9)};
@@ -441,6 +441,7 @@
     setVal("themeButtonGap",draft.buttons.gap??10); setTxt("themeButtonGapValue",(draft.buttons.gap??10)+" px");
     setVal("themeCardRadius",draft.cards.radius); setTxt("themeCardRadiusValue",draft.cards.radius+" px");
     setVal("themeCardImageRadius",draft.cards.imageRadius); setTxt("themeCardImageRadiusValue",draft.cards.imageRadius+" px");
+    setVal("themeImageMaxHeight",draft.cards.imageMaxHeight??480); setTxt("themeImageMaxHeightValue",(draft.cards.imageMaxHeight??480)+" px");
     setChk("themeCardShadow",draft.cards.shadow); setChk("themeCardBorder",draft.cards.border);
     setVal("themeBodyFont",draft.typography.bodyFont); setVal("themeHeadingFont",draft.typography.headingFont);
     const gs=Math.round((draft.typography.scale||1)*100);
@@ -652,6 +653,7 @@
   bindRange("themeButtonGap",v=>draft.buttons.gap=v);
   bindRange("themeCardRadius",v=>draft.cards.radius=v);
   bindRange("themeCardImageRadius",v=>draft.cards.imageRadius=v);
+  bindRange("themeImageMaxHeight",v=>draft.cards.imageMaxHeight=v);
   bindRange("themeFontScale",v=>draft.typography.scale=v/100);
   bindRange("themeHeadingScale",v=>draft.typography.headingScale=v/100);
   bindRange("themeBodyScale",v=>draft.typography.bodyScale=v/100);
