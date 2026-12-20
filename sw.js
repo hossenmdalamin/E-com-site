@@ -2,15 +2,15 @@ const CACHE_NAME = "parts-market-pwa-theme-center-v17";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
-  "./styles.css?v=impeccable-polish-v1&cleanup=2",
+  "./styles.css?v=impeccable-polish-v1&cleanup=2&fullimage=1",
   "./app.js?v=storefront-pagination-v1",
   "./back-button-handler.js?v=global-back-v2",
   "./manifest.json",
   "./icon.svg",
   "./i18n.js?v=bilingual-stable-v3",
   "./language.css?v=strict-bilingual-v2",
-  "./theme-engine.js?v=advanced-theme-center-v3",
-  "./theme-customization.css?v=topline-background-fix-v1",
+  "./theme-engine.js?v=advanced-theme-center-v3&fullimage=1",
+  "./theme-customization.css?v=topline-background-fix-v1&fullimage=1",
   "./image-optimizer.js?v=image-opt-v2",
   "./product-media-cleanup.js?v=media-cleanup-v1"
 ];

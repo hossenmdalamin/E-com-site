@@ -441,6 +441,7 @@
     setVal("themeButtonGap",draft.buttons.gap??10); setTxt("themeButtonGapValue",(draft.buttons.gap??10)+" px");
     setVal("themeCardRadius",draft.cards.radius); setTxt("themeCardRadiusValue",draft.cards.radius+" px");
     setVal("themeCardImageRadius",draft.cards.imageRadius); setTxt("themeCardImageRadiusValue",draft.cards.imageRadius+" px");
+    setVal("themeImageMaxHeight",draft.cards.imageMaxHeight??480); setTxt("themeImageMaxHeightValue",(draft.cards.imageMaxHeight??480)+" px");
     setChk("themeCardShadow",draft.cards.shadow); setChk("themeCardBorder",draft.cards.border);
     setVal("themeBodyFont",draft.typography.bodyFont); setVal("themeHeadingFont",draft.typography.headingFont);
     const gs=Math.round((draft.typography.scale||1)*100);
@@ -652,6 +653,7 @@
   bindRange("themeButtonGap",v=>draft.buttons.gap=v);
   bindRange("themeCardRadius",v=>draft.cards.radius=v);
   bindRange("themeCardImageRadius",v=>draft.cards.imageRadius=v);
+  bindRange("themeImageMaxHeight",v=>draft.cards.imageMaxHeight=v);
   bindRange("themeFontScale",v=>draft.typography.scale=v/100);
   bindRange("themeHeadingScale",v=>draft.typography.headingScale=v/100);
   bindRange("themeBodyScale",v=>draft.typography.bodyScale=v/100);

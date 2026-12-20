@@ -2049,3 +2049,7 @@ p,li{line-height:1.65}
 .product-action-row .wishlist-heart{width:44px;height:44px;min-width:44px}
 .compare-toggle{min-height:44px}
 .product-action-row .compare-toggle{display:inline-flex;align-items:center}
+
+/* Full product images: no crop, capped by the published theme. */
+.product-image{height:auto!important;min-height:0!important;aspect-ratio:auto!important;max-height:var(--pm-product-image-max-height,480px)!important}
+.product-image img{width:100%!important;height:auto!important;max-height:var(--pm-product-image-max-height,480px)!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important}
