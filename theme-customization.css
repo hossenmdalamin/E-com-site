@@ -511,5 +511,5 @@ body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme][aria-dis
 }
 
 /* Published theme: full product images, capped by the owner's setting. */
-body[data-pm-theme="true"] .product-image{height:auto!important;min-height:0!important;aspect-ratio:auto!important;max-height:var(--pm-product-image-max-height,480px)!important;padding:10px!important}
+body[data-pm-theme="true"] .product-image{height:auto!important;min-height:0!important;aspect-ratio:auto!important;max-height:var(--pm-product-image-max-height,480px)!important;padding:0!important}
 body[data-pm-theme="true"] .product-image img{width:100%!important;height:auto!important;max-height:var(--pm-product-image-max-height,480px)!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important}
