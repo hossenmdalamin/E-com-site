@@ -186,6 +186,7 @@ Deno.serve(async (req) => {
       if (saveError) {
         return respond({
           error: "Booked at Steadfast but saving details failed",
+          details: saveError.message,
           consignment_id: String(c.consignment_id),
         }, 500);
       }
@@ -221,7 +222,10 @@ Deno.serve(async (req) => {
         .eq("id", order_id);
 
       if (saveError) {
-        return respond({ error: saveError.message }, 500);
+        return respond({
+          error: "Tracking status fetched but saving details failed",
+          details: saveError.message,
+        }, 500);
       }
 
       return respond({
