@@ -302,6 +302,50 @@ async function loadProducts({resetPage=false}={}){
  productReferenceCache=new Map(products.map(product=>[String(product.id),product]));
  renderCompatibilityOptions();renderCategories();renderProducts();renderRecentlyViewed();
 }
+
+let productCatalogRefreshTimer = null;
+let productCatalogBroadcastChannel = null;
+let productCatalogRealtimeChannel = null;
+
+function scheduleStorefrontProductRefresh() {
+ if(!db || IS_LIVE_PREVIEW || document.visibilityState === "hidden")return;
+ window.clearTimeout(productCatalogRefreshTimer);
+ productCatalogRefreshTimer=window.setTimeout(()=>{
+  categoryStatsLoaded=false;
+  categoryStatsCache.clear();
+  loadProducts();
+ },250);
+}
+
+function setupStorefrontProductSync() {
+ if(!db || IS_LIVE_PREVIEW)return;
+ if(typeof BroadcastChannel === "function"){
+  try{
+   productCatalogBroadcastChannel=new BroadcastChannel("pm-product-catalog");
+   productCatalogBroadcastChannel.addEventListener("message",event=>{
+    if(event.data?.type==="products-changed")scheduleStorefrontProductRefresh();
+   });
+  }catch(error){console.warn("Cross-tab product sync unavailable:",error)}
+ }
+ window.addEventListener("storage",event=>{
+  if(event.key==="pm_product_catalog_changed")scheduleStorefrontProductRefresh();
+ });
+ window.addEventListener("focus",scheduleStorefrontProductRefresh);
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")scheduleStorefrontProductRefresh();
+ });
+ window.addEventListener("pageshow",event=>{
+  if(event.persisted)scheduleStorefrontProductRefresh();
+ });
+ productCatalogRealtimeChannel=db.channel("storefront-product-catalog")
+  .on("postgres_changes",{event:"*",schema:"public",table:"products"},scheduleStorefrontProductRefresh)
+  .subscribe((status,error)=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+    console.warn("Realtime product sync unavailable; focus and cross-tab refresh remain active.",error||status);
+   }
+  });
+}
+
 async function syncStoredProductReferences(){
  const recentIds=(()=>{try{const value=JSON.parse(localStorage.getItem(previewStorageKey("pm_recently_viewed"))||"[]");return Array.isArray(value)?value.map(String):[]}catch{return []}})();
  const savedIds=[...new Set([
@@ -1112,4 +1156,5 @@ const syncMobileCartCount=()=>{const count=$("mobileCartCount");if(count)count.t
 const originalRenderCart=renderCart;
 renderCart=function(){originalRenderCart();syncMobileCartCount()};
 syncMobileCartCount();
+setupStorefrontProductSync();
 
