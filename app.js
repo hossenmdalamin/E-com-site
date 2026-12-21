@@ -303,6 +303,19 @@ async function loadProducts({resetPage=false}={}){
  renderCompatibilityOptions();renderCategories();renderProducts();renderRecentlyViewed();
 }
 
+
+function announceProductCatalogChange(productId){
+ const message={type:"products-changed",productId:String(productId||""),updatedAt:Date.now()};
+ try{
+  if(typeof BroadcastChannel==="function"){
+   const channel=new BroadcastChannel("pm-product-catalog");
+   channel.postMessage(message);
+   channel.close();
+  }
+ }catch(error){console.warn("Cross-tab product update notification skipped:",error)}
+ try{localStorage.setItem("pm_product_catalog_changed",String(message.updatedAt))}catch{}
+}
+
 let productCatalogRefreshTimer = null;
 let productCatalogBroadcastChannel = null;
 let productCatalogRealtimeChannel = null;
@@ -1013,6 +1026,7 @@ async function deleteProduct(id){
  const removed=await db.from("products").delete().eq("id",id).select("id");
  if(removed.error)return toast("প্রোডাক্ট ডিলিট হয়নি: "+removed.error.message);
  if(!removed.data?.length)return toast("প্রোডাক্ট ডিলিট হয়নি। আপনার Admin permission অথবা Database RLS policy পরীক্ষা করুন।");
+ announceProductCatalogChange(id);
  let warning="";
  const mediaCleanup=window.PMProductMediaCleanup;
  if(mediaCleanup){
@@ -1048,8 +1062,14 @@ async function saveProduct(e){
   const colors=[...new Set(String(fd.get("colors")||"").split(",").map(c=>c.trim()).filter(Boolean))];
   const row={name:fd.get("name").trim(),price:Number(fd.get("price")),stock:Number(fd.get("stock")),category:fd.get("category"),compatibility:fd.get("compatibility"),description:fd.get("description"),colors,active:true};
   if(image_url)row.image_url=image_url;
-  const query=id?db.from("products").update(row).eq("id",id):db.from("products").insert(row);
-  const {error}=await query;if(error)throw error;saved=true;
+  const query=id
+   ?db.from("products").update(row).eq("id",id).select("id").maybeSingle()
+   :db.from("products").insert(row).select("id").single();
+  const {data:savedProduct,error}=await query;
+  if(error)throw error;
+  if(!savedProduct?.id)throw new Error(id?"প্রোডাক্টটি Update হয়নি। আপনার Admin permission এবং Products RLS policy পরীক্ষা করুন।":"নতুন প্রোডাক্ট তৈরি হয়েছে কি না যাচাই করা যায়নি।");
+  saved=true;
+  announceProductCatalogChange(savedProduct.id);
   const nextProduct={...(previousProduct||{}),...row};
   const nextUrls=new Set(mediaCleanup.collectProductMediaUrls(nextProduct));
   const obsolete=mediaCleanup.collectProductMediaUrls(previousProduct).filter(url=>!nextUrls.has(url));
