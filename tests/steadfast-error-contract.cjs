@@ -1,0 +1,10 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const fn = fs.readFileSync(path.join(root, "supabase/functions/Steadfast_integration/index.ts"), "utf8");
+const admin = fs.readFileSync(path.join(root, "admin.js"), "utf8");
+assert.equal((fn.match(/details:\s*saveError\.message/g) || []).length, 2, "both save failures must expose the real database error");
+assert.match(admin, /body\.details\|\|body\.error/, "admin toast must show the real database error");
+console.log("Steadfast error reporting contract passed.");
