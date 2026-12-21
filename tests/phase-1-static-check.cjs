@@ -140,7 +140,7 @@ assert.match(adminProductSource, /announceProductCatalogChange\(id\)/,
   "successful product deletes must notify open storefront tabs");
 
 const embeddedSaveStart = app.indexOf("async function saveProduct(e){");
-const embeddedSaveEnd = app.indexOf("\\nasync function openAdmin", embeddedSaveStart);
+const embeddedSaveEnd = app.indexOf("async function openAdmin", embeddedSaveStart);
 assert.ok(embeddedSaveStart >= 0 && embeddedSaveEnd > embeddedSaveStart,
   "homepage embedded Admin product save handler must exist");
 const embeddedSaveSource = app.slice(embeddedSaveStart, embeddedSaveEnd);
