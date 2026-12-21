@@ -118,7 +118,7 @@ assert.equal(sortContext.groupVariantPricesByPrice([{name:"Red",price:200},{name
 assert.match(app,/variantPriceGroups\.map\(group=>`<span class="variant-price-group">/,"Each distinct price group must render as its own display line.");
 assert.match(sw,/parts-market-pwa-theme-center-v18/);
 assert.match(index,/styles\.css\?v=impeccable-polish-v1/);
-assert.ok(index.includes("app.js?v=storefront-pagination-v1"));
-assert.ok(index.includes("sw.js?v=global-back-v2"));
-assert.ok(sw.includes("app.js?v=storefront-pagination-v1"));
+assert.ok(index.includes("app.js?v=storefront-product-sync-v1"));
+assert.ok(index.includes("sw.js?v=product-sync-v1"));
+assert.ok(sw.includes("app.js?v=storefront-product-sync-v1"));
 console.log("PASS: compact mobile header, mini hero, horizontal category quick-nav, preserved category drawer, full-width top contact row, single-line social/theme controls, bottom navigation, safe-area spacing and versioned PWA assets.");
