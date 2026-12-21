@@ -139,6 +139,23 @@ assert.match(saveProductSource, /announceProductCatalogChange\(r\.data\.id\)/,
 assert.match(adminProductSource, /announceProductCatalogChange\(id\)/,
   "successful product deletes must notify open storefront tabs");
 
+const embeddedSaveStart = app.indexOf("async function saveProduct(e){");
+const embeddedSaveEnd = app.indexOf("\\nasync function openAdmin", embeddedSaveStart);
+assert.ok(embeddedSaveStart >= 0 && embeddedSaveEnd > embeddedSaveStart,
+  "homepage embedded Admin product save handler must exist");
+const embeddedSaveSource = app.slice(embeddedSaveStart, embeddedSaveEnd);
+assert.match(embeddedSaveSource, /\.update\(row\)\.eq\("id",id\)\.select\("id"\)\.maybeSingle\(\)/,
+  "embedded Admin edits must detect RLS-filtered zero-row updates");
+assert.match(embeddedSaveSource, /if\(!savedProduct\?\.id\)/,
+  "embedded Admin must not report success when no product row was updated");
+assert.match(embeddedSaveSource, /announceProductCatalogChange\(savedProduct\.id\)/,
+  "embedded Admin saves must notify other open storefront tabs");
+assert.match(app.slice(app.indexOf("async function deleteProduct(id){"), app.indexOf("async function optimizeProductImage")),
+  /announceProductCatalogChange\(id\)/,
+  "embedded Admin deletes must notify other open storefront tabs");
+
+
+
 const productRealtimeMigration = fs.readFileSync(
   "supabase/migrations/20261221111500_enable_storefront_product_realtime.sql", "utf8");
 assert.match(productRealtimeMigration, /ALTER PUBLICATION supabase_realtime ADD TABLE public\.products/i,
