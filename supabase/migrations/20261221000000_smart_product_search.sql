@@ -105,7 +105,7 @@ AS $function$
       AND (
         args.search_term = ''
         OR strpos(
-          lower(concat_ws(' ', p.name, p.category, p.compatibility, p.description)),
+          public.normalize_storefront_search(concat_ws(' ', p.name, p.category, p.compatibility, p.description)),
           args.search_term
         ) > 0
         OR EXISTS (
@@ -113,7 +113,7 @@ AS $function$
           FROM regexp_split_to_table(args.search_term, '\s+') AS token
           WHERE btrim(token) <> ''
             AND strpos(
-              lower(concat_ws(' ', p.name, p.category, p.compatibility, p.description)),
+              public.normalize_storefront_search(concat_ws(' ', p.name, p.category, p.compatibility, p.description)),
               btrim(token)
             ) > 0
         )

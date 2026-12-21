@@ -10,6 +10,8 @@ const admin = read("admin.js");
 const css = read("admin.css");
 assert.match(sql, /alter table public\.orders[\s\S]*?add column if not exists needs_verification/, "verification column is required");
 assert.match(sql, /is_main_admin|has_admin_permission/, "flag must be admin-only");
+assert.match(sql, /orders\.update/, "verification flag must use the real orders.update permission");
+assert.doesNotMatch(sql, /orders\.manage/, "orders.manage is not a real RBAC key");
 assert.match(admin, /data-fraud-phone=/, "fraud history action is required");
 assert.match(admin, /bindFraudButtons/, "fraud panel controller is required");
 assert.match(admin, /data-verification-toggle/, "verification flag toggle is required");

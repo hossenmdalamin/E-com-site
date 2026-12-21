@@ -8,9 +8,9 @@ create policy "admins flag order verification" on public.orders
   for update to authenticated
   using (
     public.is_main_admin()
-    or public.has_admin_permission('orders.manage'::text)
+    or public.has_admin_permission('orders.update'::text)
   )
   with check (
     public.is_main_admin()
-    or public.has_admin_permission('orders.manage'::text)
+    or public.has_admin_permission('orders.update'::text)
   );

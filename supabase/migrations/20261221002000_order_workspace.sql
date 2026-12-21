@@ -20,7 +20,7 @@ create policy "admins read order internal notes" on public.order_internal_notes
   for select to authenticated
   using (
     public.is_main_admin()
-    or public.has_admin_permission('orders.manage'::text)
+    or public.has_admin_permission('orders.update'::text)
   );
 
 drop policy if exists "admins write order internal notes" on public.order_internal_notes;
@@ -30,9 +30,24 @@ create policy "admins write order internal notes" on public.order_internal_notes
     auth.uid() is not null
     and (
       public.is_main_admin()
-      or public.has_admin_permission('orders.manage'::text)
+      or public.has_admin_permission('orders.update'::text)
     )
   );
 
 revoke all on table public.order_internal_notes from anon, authenticated;
 grant select, insert on table public.order_internal_notes to authenticated;
+
+-- Order item quantity corrections require an explicit admin UPDATE policy.
+drop policy if exists "admins update order items" on public.order_items;
+create policy "admins update order items" on public.order_items
+  for update to authenticated
+  using (
+    public.is_main_admin()
+    or public.has_admin_permission('orders.update'::text)
+  )
+  with check (
+    public.is_main_admin()
+    or public.has_admin_permission('orders.update'::text)
+  );
+
+grant update on table public.order_items to authenticated;
