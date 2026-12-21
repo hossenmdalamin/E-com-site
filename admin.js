@@ -1,4 +1,15 @@
-const CFG=window.PM_CONFIG||{},db=window.supabase?.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);window.PMAdminDB=db;const $=id=>document.getElementById(id),money=n=>'৳'+Number(n||0).toLocaleString('en-US'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let user=null,isMainAdmin=false,products=[],categories=[],orders=[],orderItems=[],coupons=[],bikeModels=[],filter='all';let selectedGalleryFiles=[];function msg(id,t){$(id).textContent=t}function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}function page(p){if((p==='login-history'||p==='activity-log')&&!isMainAdmin){p='dashboard';toast('এই তথ্য শুধু Main Admin দেখতে পারবেন।')}document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('pageTitle').textContent=({dashboard:'ড্যাশবোর্ড',products:'প্রোডাক্টস',categories:'ক্যাটাগরি',orders:'অর্ডার',customers:'কাস্টমার',reports:'বিক্রির রিপোর্ট',coupons:'কুপন ম্যানেজমেন্ট',settings:'সেটিংস',theme:'Theme Studio','bike-models':'Bike Models','login-history':'Admin Login History','activity-log':'Admin Activity Log','admin-management':'Admin Management'})[p]||p;if(p==='bike-models')renderBikeModels();if(p==='orders')renderOrders();if(p==='reports')renderReports();if(p==='coupons')renderCoupons();if(p==='login-history')loadLoginHistory();if(p==='activity-log')loadActivityLog()}let pmMfaFactorId="",pmMfaChallengeId="",pmMfaRecordLogin=false;
+const CFG=window.PM_CONFIG||{},db=window.supabase?.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);window.PMAdminDB=db;const $=id=>document.getElementById(id),money=n=>'৳'+Number(n||0).toLocaleString('en-US'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let user=null,isMainAdmin=false,products=[],categories=[],orders=[],orderItems=[],coupons=[],bikeModels=[],filter='all';let selectedGalleryFiles=[];function msg(id,t){$(id).textContent=t}function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}function announceProductCatalogChange(productId){
+ const message={type:'products-changed',productId:String(productId||''),updatedAt:Date.now()};
+ try{
+  if(typeof BroadcastChannel==='function'){
+   const channel=new BroadcastChannel('pm-product-catalog');
+   channel.postMessage(message);
+   channel.close();
+  }
+ }catch(error){console.warn('Cross-tab product update notification skipped:',error)}
+ try{localStorage.setItem('pm_product_catalog_changed',String(message.updatedAt))}catch{}
+}
+function page(p){if((p==='login-history'||p==='activity-log')&&!isMainAdmin){p='dashboard';toast('এই তথ্য শুধু Main Admin দেখতে পারবেন।')}document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('pageTitle').textContent=({dashboard:'ড্যাশবোর্ড',products:'প্রোডাক্টস',categories:'ক্যাটাগরি',orders:'অর্ডার',customers:'কাস্টমার',reports:'বিক্রির রিপোর্ট',coupons:'কুপন ম্যানেজমেন্ট',settings:'সেটিংস',theme:'Theme Studio','bike-models':'Bike Models','login-history':'Admin Login History','activity-log':'Admin Activity Log','admin-management':'Admin Management'})[p]||p;if(p==='bike-models')renderBikeModels();if(p==='orders')renderOrders();if(p==='reports')renderReports();if(p==='coupons')renderCoupons();if(p==='login-history')loadLoginHistory();if(p==='activity-log')loadActivityLog()}let pmMfaFactorId="",pmMfaChallengeId="",pmMfaRecordLogin=false;
 
 let adminTabSaveTimer=null,adminTabLongPressTimer=null,adminTabTouchDrag=null,adminTabDrag=null,adminTabDragMoved=false,suppressAdminTabClick=false,lastSavedAdminTabOrder=[];
 function currentAdminTabOrder(){return [...$('nav').querySelectorAll(':scope > button[data-page]')].map(button=>button.dataset.page)}
@@ -297,8 +308,13 @@ async function saveProduct(e){
   orderedMedia=[...new Set(orderedMedia.filter(Boolean))];
   const mainUrl=orderedMedia[0]||null,galleryUrls=orderedMedia.slice(1);
   const row={seo_title:(d.get('seo_title')||'').trim()||null,seo_description:(d.get('seo_description')||'').trim()||null,image_alt:(d.get('image_alt')||'').trim()||null,name:d.get('name').trim(),price:variants.length?Math.min(...variants.map(v=>v.price)):basePrice,stock:variants.length?variants.reduce((n,v)=>n+v.stock,0):baseStock,category:d.get('category'),compatibility:selectedBikeModels.join(', '),description:d.get('description'),youtube_video_url:(d.get('youtube_video_url')||'').trim()||null,facebook_video_url:(d.get('facebook_video_url')||'').trim()||null,tiktok_video_url:(d.get('tiktok_video_url')||'').trim()||null,colors:variants.map(v=>v.name),variants,image_url:mainUrl,images:galleryUrls,active:true};
-  const r=id?await db.from('products').update(row).eq('id',id):await db.from('products').insert(row);if(r.error)throw r.error;
+  const r=id
+   ?await db.from('products').update(row).eq('id',id).select('id').maybeSingle()
+   :await db.from('products').insert(row).select('id').single();
+  if(r.error)throw r.error;
+  if(!r.data?.id)throw new Error(id?'প্রোডাক্টটি Update হয়নি। আপনার Admin permission এবং Products RLS policy পরীক্ষা করুন।':'নতুন প্রোডাক্ট তৈরি হয়েছে কি না যাচাই করা যায়নি।');
   productSaved=true;
+  announceProductCatalogChange(r.data.id);
   const nextUrls=new Set(mediaCleanup.collectProductMediaUrls(row));
   const obsolete=mediaCleanup.collectProductMediaUrls(previousProduct).filter(url=>!nextUrls.has(url));
   let cleanupWarning='';
@@ -325,6 +341,7 @@ async function deleteProduct(id){
  const removed=await db.from('products').delete().eq('id',id).select('id');
  if(removed.error)return toast('প্রোডাক্ট ডিলিট হয়নি: '+removed.error.message);
  if(!removed.data?.length)return toast('প্রোডাক্ট ডিলিট হয়নি। আপনার Admin permission অথবা Database RLS policy পরীক্ষা করুন।');
+ announceProductCatalogChange(id);
  let cleanupMessage='';
  const mediaCleanup=window.PMProductMediaCleanup;
  if(mediaCleanup){
