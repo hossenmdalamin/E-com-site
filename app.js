@@ -302,6 +302,63 @@ async function loadProducts({resetPage=false}={}){
  productReferenceCache=new Map(products.map(product=>[String(product.id),product]));
  renderCompatibilityOptions();renderCategories();renderProducts();renderRecentlyViewed();
 }
+
+
+function announceProductCatalogChange(productId){
+ const message={type:"products-changed",productId:String(productId||""),updatedAt:Date.now()};
+ try{
+  if(typeof BroadcastChannel==="function"){
+   const channel=new BroadcastChannel("pm-product-catalog");
+   channel.postMessage(message);
+   channel.close();
+  }
+ }catch(error){console.warn("Cross-tab product update notification skipped:",error)}
+ try{localStorage.setItem("pm_product_catalog_changed",String(message.updatedAt))}catch{}
+}
+
+let productCatalogRefreshTimer = null;
+let productCatalogBroadcastChannel = null;
+let productCatalogRealtimeChannel = null;
+
+function scheduleStorefrontProductRefresh() {
+ if(!db || IS_LIVE_PREVIEW || document.visibilityState === "hidden")return;
+ window.clearTimeout(productCatalogRefreshTimer);
+ productCatalogRefreshTimer=window.setTimeout(()=>{
+  categoryStatsLoaded=false;
+  categoryStatsCache.clear();
+  loadProducts();
+ },250);
+}
+
+function setupStorefrontProductSync() {
+ if(!db || IS_LIVE_PREVIEW)return;
+ if(typeof BroadcastChannel === "function"){
+  try{
+   productCatalogBroadcastChannel=new BroadcastChannel("pm-product-catalog");
+   productCatalogBroadcastChannel.addEventListener("message",event=>{
+    if(event.data?.type==="products-changed")scheduleStorefrontProductRefresh();
+   });
+  }catch(error){console.warn("Cross-tab product sync unavailable:",error)}
+ }
+ window.addEventListener("storage",event=>{
+  if(event.key==="pm_product_catalog_changed")scheduleStorefrontProductRefresh();
+ });
+ window.addEventListener("focus",scheduleStorefrontProductRefresh);
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")scheduleStorefrontProductRefresh();
+ });
+ window.addEventListener("pageshow",event=>{
+  if(event.persisted)scheduleStorefrontProductRefresh();
+ });
+ productCatalogRealtimeChannel=db.channel("storefront-product-catalog")
+  .on("postgres_changes",{event:"*",schema:"public",table:"products"},scheduleStorefrontProductRefresh)
+  .subscribe((status,error)=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+    console.warn("Realtime product sync unavailable; focus and cross-tab refresh remain active.",error||status);
+   }
+  });
+}
+
 async function syncStoredProductReferences(){
  const recentIds=(()=>{try{const value=JSON.parse(localStorage.getItem(previewStorageKey("pm_recently_viewed"))||"[]");return Array.isArray(value)?value.map(String):[]}catch{return []}})();
  const savedIds=[...new Set([
@@ -969,6 +1026,7 @@ async function deleteProduct(id){
  const removed=await db.from("products").delete().eq("id",id).select("id");
  if(removed.error)return toast("প্রোডাক্ট ডিলিট হয়নি: "+removed.error.message);
  if(!removed.data?.length)return toast("প্রোডাক্ট ডিলিট হয়নি। আপনার Admin permission অথবা Database RLS policy পরীক্ষা করুন।");
+ announceProductCatalogChange(id);
  let warning="";
  const mediaCleanup=window.PMProductMediaCleanup;
  if(mediaCleanup){
@@ -1004,8 +1062,14 @@ async function saveProduct(e){
   const colors=[...new Set(String(fd.get("colors")||"").split(",").map(c=>c.trim()).filter(Boolean))];
   const row={name:fd.get("name").trim(),price:Number(fd.get("price")),stock:Number(fd.get("stock")),category:fd.get("category"),compatibility:fd.get("compatibility"),description:fd.get("description"),colors,active:true};
   if(image_url)row.image_url=image_url;
-  const query=id?db.from("products").update(row).eq("id",id):db.from("products").insert(row);
-  const {error}=await query;if(error)throw error;saved=true;
+  const query=id
+   ?db.from("products").update(row).eq("id",id).select("id").maybeSingle()
+   :db.from("products").insert(row).select("id").single();
+  const {data:savedProduct,error}=await query;
+  if(error)throw error;
+  if(!savedProduct?.id)throw new Error(id?"প্রোডাক্টটি Update হয়নি। আপনার Admin permission এবং Products RLS policy পরীক্ষা করুন।":"নতুন প্রোডাক্ট তৈরি হয়েছে কি না যাচাই করা যায়নি।");
+  saved=true;
+  announceProductCatalogChange(savedProduct.id);
   const nextProduct={...(previousProduct||{}),...row};
   const nextUrls=new Set(mediaCleanup.collectProductMediaUrls(nextProduct));
   const obsolete=mediaCleanup.collectProductMediaUrls(previousProduct).filter(url=>!nextUrls.has(url));
@@ -1112,4 +1176,5 @@ const syncMobileCartCount=()=>{const count=$("mobileCartCount");if(count)count.t
 const originalRenderCart=renderCart;
 renderCart=function(){originalRenderCart();syncMobileCartCount()};
 syncMobileCartCount();
+setupStorefrontProductSync();
 

@@ -109,6 +109,58 @@ for (const [name, source] of [["storefront", storefrontDeleteSource], ["admin", 
   assert.ok(!source.includes("if(!mediaCleanup)return") && !source.includes("if (!mediaCleanup) return"), name + " media cleanup must never block product deletion");
   assert.ok(source.includes("removeUnreferencedUrls"), name + " should attempt safe orphaned-media cleanup when the helper is available");
 }
+
+const storefrontSyncStart = app.indexOf("function setupStorefrontProductSync()");
+const storefrontSyncEnd = app.indexOf("async function syncStoredProductReferences", storefrontSyncStart);
+assert.ok(storefrontSyncStart >= 0 && storefrontSyncEnd > storefrontSyncStart,
+  "homepage must register a dedicated product catalog sync handler");
+const storefrontSyncSource = app.slice(storefrontSyncStart, storefrontSyncEnd);
+assert.match(storefrontSyncSource, /postgres_changes/,
+  "homepage must subscribe to Supabase product changes");
+assert.match(storefrontSyncSource, /BroadcastChannel/,
+  "homepage must receive product changes from the admin tab");
+assert.match(storefrontSyncSource, /visibilitychange/,
+  "homepage must refresh after becoming visible again");
+assert.match(storefrontSyncSource, /addEventListener\("focus"/,
+  "homepage must refresh when the customer returns to the tab");
+
+const adminProductSource = fs.readFileSync("admin.js", "utf8");
+const saveProductStart = adminProductSource.indexOf("async function saveProduct(e)");
+const saveProductEnd = adminProductSource.indexOf("\nasync function deleteProduct", saveProductStart);
+assert.ok(saveProductStart >= 0 && saveProductEnd > saveProductStart,
+  "admin product save handler must exist");
+const saveProductSource = adminProductSource.slice(saveProductStart, saveProductEnd);
+assert.match(saveProductSource, /\.update\(row\)\.eq\('id',id\)\.select\('id'\)\.maybeSingle\(\)/,
+  "product edits must request the updated row to detect RLS-filtered zero-row updates");
+assert.match(saveProductSource, /if\(!r\.data\?\.id\)/,
+  "product edits must not report success when no database row was updated");
+assert.match(saveProductSource, /announceProductCatalogChange\(r\.data\.id\)/,
+  "successful admin product saves must notify open storefront tabs");
+assert.match(adminProductSource, /announceProductCatalogChange\(id\)/,
+  "successful product deletes must notify open storefront tabs");
+
+const embeddedSaveStart = app.indexOf("async function saveProduct(e){");
+const embeddedSaveEnd = app.indexOf("async function openAdmin", embeddedSaveStart);
+assert.ok(embeddedSaveStart >= 0 && embeddedSaveEnd > embeddedSaveStart,
+  "homepage embedded Admin product save handler must exist");
+const embeddedSaveSource = app.slice(embeddedSaveStart, embeddedSaveEnd);
+assert.match(embeddedSaveSource, /\.update\(row\)\.eq\("id",id\)\.select\("id"\)\.maybeSingle\(\)/,
+  "embedded Admin edits must detect RLS-filtered zero-row updates");
+assert.match(embeddedSaveSource, /if\(!savedProduct\?\.id\)/,
+  "embedded Admin must not report success when no product row was updated");
+assert.match(embeddedSaveSource, /announceProductCatalogChange\(savedProduct\.id\)/,
+  "embedded Admin saves must notify other open storefront tabs");
+assert.match(app.slice(app.indexOf("async function deleteProduct(id){"), app.indexOf("async function optimizeProductImage")),
+  /announceProductCatalogChange\(id\)/,
+  "embedded Admin deletes must notify other open storefront tabs");
+
+
+
+const productRealtimeMigration = fs.readFileSync(
+  "supabase/migrations/20261221111500_enable_storefront_product_realtime.sql", "utf8");
+assert.match(productRealtimeMigration, /ALTER PUBLICATION supabase_realtime ADD TABLE public\.products/i,
+  "products must be included in Supabase Realtime publication");
+
 console.log("Phase 1 static security, CSP staging, CORS and storage checks passed.");
 
 
