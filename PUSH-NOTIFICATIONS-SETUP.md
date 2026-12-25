@@ -1,10 +1,10 @@
 # Browser/OS Push Notification Setup
 
-এই feature Supabase Edge Function, Supabase Vault এবং Postgres pg_net ব্যবহার করে। Browser-এ কোনো VAPID private key, webhook secret বা service-role key রাখা হয় না।
+এই feature Supabase Edge Function, Supabase Vault এবং Postgres pg_net ব্যবহার করে। Edge Function Deno-compatible @portable/web-push package ব্যবহার করে Web Push encryption ও VAPID signing করে। Browser-এ কোনো VAPID private key, webhook secret বা service-role key রাখা হয় না।
 
 ## Notification আচরণ
 
-- **Admin:** নতুন order হলে order number ও total price-সহ notification; click করলে admin.html?order=<id> খুলে login শেষে সেই order-এর details দেখায়। Active product-এর stock ৫ বা কমে নামলে stock alert যায়।
+- **Admin:** নতুন order হলে order number ও total price-সহ notification; click করলে admin.html?order=<id> খুলে login শেষে সেই order-এর details দেখায়। Active product-এর base stock বা colour variant stock ৫ বা কমে নামলে stock alert যায়।
 - **Customer:** Order confirmation page-এর আলাদা button দিয়ে একটি নির্দিষ্ট order-এর জন্য subscribe করে। Order-এর status Confirmed, Shipped, Delivered বা Cancelled হলে শুধু ওই order-এর subscription-এ notification যায়। Click করলে track.html?order_id=<id> খোলে; নিরাপত্তার জন্য customer-কে ফোন নম্বর দিয়ে tracking যাচাই করতে হবে।
 - **Visitor:** Storefront-এর button দিয়ে login ছাড়াই subscribe করে। নতুন active product প্রকাশ/active হওয়া এবং stock ০ থেকে আবার available হলে notification যায়। সাধারণ product edit-এ notification যায় না।
 
@@ -81,7 +81,7 @@ supabase/config.toml-এ এই function-এর verify_jwt = false নির্�
 6. নতুন active product তৈরি/active করুন; visitor notification আসার কথা।
 7. Active product-এর stock ০ থেকে ১ বা তার বেশি করুন; visitor restock notification আসার কথা।
 8. Active product-এর নাম/দাম/বিবরণ edit করে নিশ্চিত করুন visitor notification যায় না।
-9. Active product-এর stock ৬ থেকে ৫ করুন; admin low-stock alert আসার কথা।
+9. Active product-এর base stock বা colour variant stock ৬ থেকে ৫ করুন; admin low-stock alert আসার কথা।
 10. Notification click করে exact order/product/tracking destination যাচাই করুন।
 
 ## Security and operational notes
