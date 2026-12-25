@@ -1,4 +1,4 @@
-import webpush from "npm:web-push@3.6.7";
+import * as WebPush from "npm:@portable/web-push@0.1.0";
 
 const URL_BASE = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -166,7 +166,7 @@ async function subscriptionsFor(note: Record<string, unknown>) {
 
 async function dispatch(note: Record<string, unknown>) {
   if (!VAPID_PUBLIC || !VAPID_PRIVATE || !VAPID_SUBJECT) throw new Error("VAPID secrets are not configured.");
-  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
+  const vapid = { subject: VAPID_SUBJECT, publicKey: VAPID_PUBLIC, privateKey: VAPID_PRIVATE };
   const audience = String(note.audience || "");
   const rows = await subscriptionsFor(note);
   const requestedPath = String(note.url || "/");
@@ -181,19 +181,24 @@ async function dispatch(note: Record<string, unknown>) {
   for (let i = 0; i < rows.length; i += 20) {
     await Promise.all(rows.slice(i, i + 20).map(async (row) => {
       try {
-        await webpush.sendNotification(row.subscription as any, payload, { TTL: 3600, urgency: "high" });
-        sent++;
-      } catch (error) {
-        const code = Number((error as { statusCode?: number })?.statusCode || 0);
-        if (code === 404 || code === 410) {
+        const result = await WebPush.send({
+          subscription: row.subscription as WebPush.Subscription,
+          payload,
+          vapid,
+          ttl: 3600,
+          urgency: "high",
+        });
+        if (result.kind === "gone") {
           await dbRequest("push_subscriptions?endpoint=eq." + encodeURIComponent(String(row.endpoint || "")), {
             method: "DELETE", headers: { Prefer: "return=minimal" },
           });
           expired++;
         } else {
-          failed++;
-          console.error("Push delivery failed; status:", code || "network");
+          sent++;
         }
+      } catch (error) {
+        failed++;
+        console.error("Push delivery failed:", error instanceof Error ? error.message : "unknown error");
       }
     }));
   }
