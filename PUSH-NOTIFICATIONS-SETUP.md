@@ -49,7 +49,7 @@ Supabase SQL Editor-এ একবার চালান। PUSH_WEBHOOK_SECRET-�
 
 ~~~sql
 select vault.create_secret(
-  'https://yxptguaexcanlmvomlny.supabase.co',
+  'https://yxptguaexcanlmvomlny.supabase.co/functions/v1/push-notifications',
   'push_notification_function_url'
 );
 
