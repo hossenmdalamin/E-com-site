@@ -89,6 +89,10 @@ supabase/config.toml-এ এই function-এর verify_jwt = false নির্�
 13. Browser push endpoint expire/rotate হলে pushsubscriptionchange handler নতুন subscription server-এ update করে কি না পরীক্ষা করুন।
 14. Push provider বা network failure ঘটিয়ে নিশ্চিত করুন checkout, product save এবং order status update rollback হয় না।
 
+## Architecture note
+
+এই implementation Supabase Edge Function + Supabase Vault ব্যবহার করে। তাই PUSH_WEBHOOK_SECRET Supabase Edge Function Secrets এবং Supabase Vault—দুই জায়গায় একই মানে রাখতে হবে। শুধু Cloudflare Pages environment variable-এ secret রাখলে Supabase Edge Function সেটি পাবে না। Cloudflare Pages এখানে storefront preview/hosting-এর জন্য; notification dispatch Supabase-এ হয়।
+
 ## Security and operational notes
 
 - Subscription table-এ RLS enabled; anon ও authenticated-এর table access revoke করা আছে। শুধু Edge Function-এর service-role client এটি পরিচালনা করে।
