@@ -27,13 +27,13 @@
   <link rel="preconnect" href="https://dashboard.yamahabd.com" crossorigin>
   <link rel="preload" as="image" href="https://dashboard.yamahabd.com/storage/products/variants/hYk5tArSjGjxO7gddykshiNlPlHNkD32IOU79vAz.png" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=impeccable-polish-v1&cleanup=2&fullimage=2">
+  <link rel="stylesheet" href="./styles.css?v=impeccable-polish-v1&cleanup=2&fullimage=2&pushui=2">
 <link rel="stylesheet" href="./theme-customization.css?v=topline-background-fix-v1&fullimage=2">
   <link rel="stylesheet" href="./language.css?v=strict-bilingual-v2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config-loader.js"></script>
 <script src="./theme-engine.js?v=individual-button-studio-v1&fullimage=2"></script>
-  <script src="./i18n.js?v=bilingual-stable-v3"></script>
+  <script src="./i18n.js?v=bilingual-stable-v3&pushui=2"></script>
 </head>
 <body>
   <div class="topline"><span class="topline-message">ঢাকাসহ সারা বাংলাদেশে ডেলিভারি • অর্ডার সহায়তা: 01954 191730</span></div>
@@ -41,7 +41,7 @@
     <a class="brand" href="./" id="siteBrand"><span class="brand-mark" id="brandMark">PM</span><img class="brand-logo" id="siteLogo" alt="PARTS MARKET logo" hidden><span><b id="siteBrandName">PARTS MARKET</b><small>RIDE • UPGRADE • REPEAT</small></span></a>
     <div class="search-wrap"><span class="search-symbol" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="পার্টস বা বাইক মডেল খুঁজুন..."><button id="searchBtn" aria-label="Search">খুঁজুন</button></div>
     <div class="store-filters"><button type="button" id="bikeSelectorOpen" class="bike-selector-open" aria-haspopup="dialog" aria-controls="bikeSelectorScreen"><span>🏍️ <b id="bikeSelectorCurrent">সব বাইকের পার্টস</b></span><span aria-hidden="true">⌄</span></button><select id="bikeFilter" class="bike-filter-native" aria-hidden="true" tabindex="-1"><option value="">সব বাইকের পার্টস</option></select><button type="button" id="wishlistToggle" class="wishlist-toggle" aria-pressed="false">♡ পছন্দের পণ্য <span id="wishlistCount">0</span></button><button type="button" id="wishlistClear" class="wishlist-clear" hidden>তালিকা খালি করুন</button></div>
-    <nav aria-label="প্রধান নেভিগেশন"><a href="#products">শপ</a><a href="#categories">ক্যাটাগরি</a><a href="./track.html">অর্ডার ট্র্যাক</a><button class="cart-open" id="cartOpen"><span class="cart-word">কার্ট</span><span id="cartCount">0</span></button></nav>
+    <nav aria-label="প্রধান নেভিগেশন"><a href="#products">শপ</a><a href="#categories">ক্যাটাগরি</a><a href="./track.html">অর্ডার ট্র্যাক</a><button class="cart-open" id="cartOpen"><span class="cart-word">কার্ট</span><span id="cartCount">0</span></button><button type="button" id="productPushBell" class="push-bell-button" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" aria-haspopup="dialog" aria-controls="productPushModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav>
   </header>
 
   <div class="top-contact-strip" aria-label="যোগাযোগ ও গুরুত্বপূর্ণ লিংক">
@@ -72,7 +72,7 @@
     </div>
   </div>
   <div id="siteNewsTicker" class="site-news-ticker" hidden></div>
-  <div class="pm-push-control" style="max-width:1180px;margin:10px auto;padding:0 16px;"><button id="enableProductPush" type="button" class="ghost" style="border:1px solid #168a5a;background:#fff;color:#168a5a;padding:10px 14px;border-radius:8px;font-weight:600;">🔔 Product update notification চালু করুন</button></div>
+  <section class="modal push-notification-modal" id="productPushModal" role="dialog" aria-modal="true" aria-labelledby="productPushModalTitle"><div class="push-notification-card"><div class="push-notification-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><button type="button" class="push-notification-close" data-close="productPushModal" aria-label="বন্ধ করুন">×</button><p class="eyebrow">PARTS MARKET UPDATES</p><h2 id="productPushModalTitle">সকল ধরনের আপডেট পেতে নোটিফিকেশন চালু করুন</h2><p class="push-notification-copy">নতুন পণ্য প্রকাশ, পণ্য পুনরায় স্টকে আসা এবং আপনার অর্ডারের আপডেট জানতে নোটিফিকেশন চালু করুন।</p><button id="enableProductPush" type="button" class="push-notification-enable"><span data-push-label>নোটিফিকেশন চালু করুন</span></button><small class="push-notification-footnote">আপনার অনুমতি ছাড়া কোনো নোটিফিকেশন পাঠানো হবে না।</small></div></section>
 
   <section id="bikeSelectorScreen" class="bike-selector-screen" role="dialog" aria-modal="true" aria-labelledby="bikeSelectorTitle" hidden>
     <header class="bike-selector-header"><button type="button" id="bikeSelectorBack" aria-label="ফিরে যান">←</button><h2 id="bikeSelectorTitle">বাইক নির্বাচন</h2><span class="bike-selector-header-mark">PARTS MARKET</span></header>
@@ -258,7 +258,7 @@
   <script src="./image-optimizer.js?v=image-opt-v2"></script>
   <script src="./product-media-cleanup.js?v=media-cleanup-v1"></script>
   <script src="./app.js?v=browser-push-v1"></script>
-  <script src="./push-notifications.js?v=browser-push-v1"></script>
+  <script src="./push-notifications.js?v=push-notification-ui-v2"></script>
   <script src="./back-button-handler.js?v=global-back-v2"></script>
   <script src="./growth-storefront.js?v=20261204"></script>
   <script src="./store-growth.js?v=20261204"></script>

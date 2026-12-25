@@ -16,7 +16,11 @@ test("storefront exposes visitor subscription and customer order event", () => {
   const html = read("index.html");
   const app = read("app.js");
   const push = read("push-notifications.js");
+  assert.match(html, /id="productPushBell"/);
+  assert.match(html, /id="productPushModal"/);
   assert.match(html, /id="enableProductPush"/);
+  assert.match(push, /productPushBell/);
+  assert.match(push, /pm:languagechange/);
   assert.match(app, /pm:order-created/);
   assert.match(push, /enable\("customer"/);
   assert.match(push, /Order update notification চালু করুন/);
@@ -28,6 +32,10 @@ test("admin subscription is authenticated and order deep link is supported", () 
   const edge = read("supabase/functions/push-notifications/index.ts");
   const track = read("track.js");
   assert.match(html, /id="enableAdminPush"/);
+  assert.match(html, /id="page-settings"[\s\S]*id="enableAdminPush"/);
+  const topbarStart = html.indexOf('<header class="topbar"');
+  const topbarEnd = html.indexOf('</header>', topbarStart) + '</header>'.length;
+  assert.doesNotMatch(html.slice(topbarStart, topbarEnd), /enableAdminPush/);
   assert.match(admin, /get\('order'\)/);
   assert.match(edge, /requireAdmin/);
   assert.match(edge, /profiles\?select=role/);

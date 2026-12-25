@@ -256,6 +256,17 @@
     "পণ্যগুলো এখন লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।":"Products could not be loaded. Check your internet connection and try again.",
     "আবার চেষ্টা করুন":"Try Again"
   });
+  Object.assign(translations,{
+    "সকল ধরনের আপডেট পেতে নোটিফিকেশন চালু করুন":"Turn on notifications to receive all updates",
+    "নতুন পণ্য প্রকাশ, পণ্য পুনরায় স্টকে আসা এবং আপনার অর্ডারের আপডেট জানতে নোটিফিকেশন চালু করুন।":"Turn on notifications to get updates about new products, restocks, and your order.",
+    "নোটিফিকেশন চালু করুন":"Enable notifications",
+    "নোটিফিকেশন চালু আছে":"Notifications are enabled",
+    "নোটিফিকেশন":"Notifications",
+    "বন্ধ করুন":"Close",
+    "আপনার অনুমতি ছাড়া কোনো নোটিফিকেশন পাঠানো হবে না।":"Notifications will only be sent with your permission.",
+    "নতুন অর্ডার ও কম স্টকের সতর্কতা এই অ্যাডমিন ডিভাইসে পেতে নোটিফিকেশন চালু করুন।":"Enable notifications on this admin device to receive new order and low-stock alerts.",
+    "এই browser/device-এ notification চালু হয়েছে।":"Notifications are enabled on this browser/device."
+  });
   // Keep a deliberate Bengali-to-English dictionary and an independently
   // curated English-to-Bengali dictionary. The reverse map is only a fallback;
   // canonical labels below resolve ambiguous English values explicitly.

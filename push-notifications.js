@@ -99,26 +99,51 @@
     status.textContent = message;
   }
 
-  function bindButton(id, audience, successText) {
+  function bindButton(id, audience) {
     const button = document.getElementById(id);
     if (!button || button.dataset.pushBound === "1") return;
     button.dataset.pushBound = "1";
+    const label = button.querySelector("[data-push-label]") || button;
+    const updateLabel = function () {
+      if (button.dataset.pushEnabled !== "1") return;
+      const language = document.documentElement.dataset.language === "en" ? "en" : "bn";
+      label.textContent = language === "en" ? "Notifications are enabled" : "নোটিফিকেশন চালু আছে";
+    };
     button.addEventListener("click", async function () {
       button.disabled = true;
       try {
         await enable(audience);
+        button.dataset.pushEnabled = "1";
         button.disabled = false;
-        button.textContent = successText + " · আবার চালু করুন";
-        statusFor(button, "এই browser/device-এ notification চালু হয়েছে।");
+        updateLabel();
+        statusFor(button, window.PartsMarketI18n?.t("এই browser/device-এ notification চালু হয়েছে।") || "এই browser/device-এ notification চালু হয়েছে।");
       } catch (error) {
         button.disabled = false;
         statusFor(button, error && error.message ? error.message : "Notification চালু করা যায়নি। আবার চেষ্টা করুন।");
       }
     });
+    window.addEventListener("pm:languagechange", updateLabel);
   }
 
-  bindButton("enableProductPush", "visitor", "✓ Product update notification চালু হয়েছে");
-  bindButton("enableAdminPush", "admin", "✓ Notification চালু হয়েছে");
+  bindButton("enableProductPush", "visitor");
+  bindButton("enableAdminPush", "admin");
+
+  const pushBell = document.getElementById("productPushBell");
+  const pushModal = document.getElementById("productPushModal");
+  if (pushBell && pushModal) {
+    pushBell.addEventListener("click", function () {
+      pushModal.classList.add("show");
+      document.getElementById("overlay")?.classList.add("show");
+    });
+    pushModal.querySelectorAll('[data-close="productPushModal"]').forEach(function (button) {
+      button.addEventListener("click", function () {
+        pushModal.classList.remove("show");
+        if (!document.querySelector(".modal.show") && !document.getElementById("cartDrawer")?.classList.contains("open")) {
+          document.getElementById("overlay")?.classList.remove("show");
+        }
+      });
+    });
+  }
 
   window.addEventListener("pm:order-created", function (event) {
     const detail = event.detail || {};
