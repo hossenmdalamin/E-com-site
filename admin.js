@@ -309,11 +309,11 @@ async function saveProduct(e){
   const mainUrl=orderedMedia[0]||null,galleryUrls=orderedMedia.slice(1);
   const row={seo_title:(d.get('seo_title')||'').trim()||null,seo_description:(d.get('seo_description')||'').trim()||null,image_alt:(d.get('image_alt')||'').trim()||null,name:d.get('name').trim(),price:variants.length?Math.min(...variants.map(v=>v.price)):basePrice,stock:variants.length?variants.reduce((n,v)=>n+v.stock,0):baseStock,category:d.get('category'),compatibility:selectedBikeModels.join(', '),description:d.get('description'),youtube_video_url:(d.get('youtube_video_url')||'').trim()||null,facebook_video_url:(d.get('facebook_video_url')||'').trim()||null,tiktok_video_url:(d.get('tiktok_video_url')||'').trim()||null,colors:variants.map(v=>v.name),variants,image_url:mainUrl,images:galleryUrls,active:true};
   const r=id
-   ?await db.from('products').update(row).eq('id',id).select('id,price,variants').maybeSingle()
+   ?await db.from('products').update(row).eq('id',id).select('id').maybeSingle()
    :await db.from('products').insert(row).select('id').single();
   if(r.error)throw r.error;
-  if(!r.data?.id)throw new Error(id?'প্রোডাক্টটি Update হয়নি। আপনার Admin permission এবং Products RLS policy পরীক্ষা করুন।':'নতুন প্রোডাক্ট তৈরি হয়েছে কি না যাচাই করা যায়নি।');
-  if(id&&Number(r.data.price)!==Number(row.price))throw new Error('দাম ডেটাবেজে প্রত্যাশামতো সেভ হয়নি। আবার চেষ্টা করুন।');
+  if(!r.data?.id)throw new Error(id?'প্রোডাক্টটি Update হয়নি। আপনার Admin permission এবং Products RLS policy পরীক্ষা করুন।':'নতুন প্রোডাক্ট তৈরি হয়েছে কি না যাচাই করা যায়নি.');
+  if(id){const verified=await db.from('products').select('id,price').eq('id',id).maybeSingle();if(verified.error)throw new Error('প্রোডাক্ট আপডেট হয়েছে, কিন্তু নতুন দাম যাচাই করা যায়নি: '+verified.error.message);if(!verified.data||Number(verified.data.price)!==Number(row.price))throw new Error('দাম ডেটাবেজে প্রত্যাশামতো সেভ হয়নি। আবার চেষ্টা করুন।');}
   productSaved=true;
   announceProductCatalogChange(r.data.id);
   const nextUrls=new Set(mediaCleanup.collectProductMediaUrls(row));
