@@ -2059,8 +2059,8 @@ p,li{line-height:1.65}
 .push-bell-button{width:40px;height:40px;display:inline-grid;place-items:center;flex:0 0 auto;padding:0;border:1px solid #3a4655;border-radius:10px;background:#1a222d;color:#e9edf3;transition:border-color .2s,background .2s,color .2s}
 .push-bell-button svg{width:20px;height:20px}
 .push-bell-button:hover,.push-bell-button:focus-visible{border-color:#e34a5a;background:#2a1b22;color:#fff;outline:none}
-.push-notification-modal{padding:0;overflow:visible;background:transparent;border:0;box-shadow:none;width:min(430px,calc(100% - 28px));}
-.push-notification-modal.show{transform:translate(-50%,-50%) scale(1)}
+.modal.push-notification-modal{padding:0;overflow:visible;background:transparent;border:0;box-shadow:none;width:min(430px,calc(100% - 28px));}
+.modal.push-notification-modal.show{transform:translate(-50%,-50%) scale(1)}
 .push-notification-card{position:relative;padding:30px 26px 24px;border:1px solid #354151;border-radius:18px;background:linear-gradient(145deg,#171e28,#10151d 72%);box-shadow:0 24px 80px #000b;text-align:center;color:#f4f6fa}
 .push-notification-icon{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 16px;border-radius:17px;background:#30202a;color:#ff8290}
 .push-notification-icon svg{width:29px;height:29px}
