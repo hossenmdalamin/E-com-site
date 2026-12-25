@@ -109,14 +109,63 @@ declare
   v_new_publication boolean := false;
   v_restock boolean := false;
   v_low_stock boolean := false;
+  v_variant_restock boolean := false;
+  v_variant_low_stock boolean := false;
 begin
   if tg_op = 'INSERT' then
     v_new_publication := new.active;
     v_low_stock := new.active and new.stock <= 5;
+    if jsonb_typeof(new.variants) = 'array' then
+      select exists (
+        select 1
+        from jsonb_array_elements(new.variants) as variant(value)
+        where case when coalesce(variant.value->>'stock', '') ~ '^[0-9]+$'
+          then (variant.value->>'stock')::integer <= 5 else true end
+      ) into v_variant_low_stock;
+    end if;
   else
     v_new_publication := new.active and not old.active;
     v_restock := new.active and old.active and old.stock = 0 and new.stock > 0;
     v_low_stock := new.active and new.stock <= 5 and (not old.active or old.stock > 5);
+
+    if jsonb_typeof(new.variants) = 'array' and jsonb_typeof(old.variants) = 'array' then
+      select
+        coalesce(bool_or(
+          case when coalesce(new_variant.value->>'stock', '') ~ '^[0-9]+$'
+                    and coalesce(old_variant.value->>'stock', '') ~ '^[0-9]+$'
+            then (old_variant.value->>'stock')::integer = 0
+                 and (new_variant.value->>'stock')::integer > 0
+            else false end
+        ), false),
+        coalesce(bool_or(
+          case when coalesce(new_variant.value->>'stock', '') ~ '^[0-9]+$'
+            then (new_variant.value->>'stock')::integer <= 5
+                 and (
+                   old_variant.value is null
+                   or case when coalesce(old_variant.value->>'stock', '') ~ '^[0-9]+$'
+                     then (old_variant.value->>'stock')::integer > 5 else true end
+                 )
+            else false end
+        ), false)
+      into v_variant_restock, v_variant_low_stock
+      from jsonb_array_elements(new.variants) as new_variant(value)
+      left join jsonb_array_elements(old.variants) as old_variant(value)
+        on lower(coalesce(old_variant.value->>'name', '')) =
+           lower(coalesce(new_variant.value->>'name', ''));
+    elsif jsonb_typeof(new.variants) = 'array' then
+      select exists (
+        select 1 from jsonb_array_elements(new.variants) as variant(value)
+        where case when coalesce(variant.value->>'stock', '') ~ '^[0-9]+$'
+          then (variant.value->>'stock')::integer <= 5 else true end
+      ) into v_variant_low_stock;
+    end if;
+
+    v_restock := v_restock or (
+      new.active and old.active and v_variant_restock
+    );
+    v_low_stock := v_low_stock or (
+      new.active and (not old.active or v_variant_low_stock)
+    );
   end if;
 
   if v_new_publication then
@@ -142,7 +191,7 @@ begin
 end;
 $function$;
 drop trigger if exists browser_push_product_events on public.products;
-create trigger browser_push_product_events after insert or update of active, stock on public.products
+create trigger browser_push_product_events after insert or update of active, stock, variants on public.products
 for each row execute function public.push_product_publication_restock_and_low_stock();
 
 revoke all on function public.push_new_order_to_admins() from public, anon, authenticated;
