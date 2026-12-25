@@ -89,7 +89,7 @@ supabase/config.toml-এ এই function-এর verify_jwt = false নির্�
 - Subscription table-এ RLS enabled; anon ও authenticated-এর table access revoke করা আছে। শুধু Edge Function-এর service-role client এটি পরিচালনা করে।
 - Customer subscription save করার আগে track_public_order(order_id, phone) RPC দিয়ে order ID ও phone মিলিয়ে দেখা হয়।
 - Admin subscription save করার আগে Supabase Auth user ও profiles.role যাচাই করা হয়; push পাঠানোর সময়ও admin role পুনরায় যাচাই করা হয়।
-- Push provider 404 বা 410 দিলে endpoint-এর subscription row মুছে ফেলা হয়।
+- Push provider 404 বা 410 দিলে endpoint-এর subscription row মুছে ফেলা হয়। Browser endpoint rotate করলে service worker-এর pushsubscriptionchange event নতুন subscription server-এ update করার চেষ্টা করে; browser support না থাকলে notification button আবার চাপুন।
 - Push dispatch asynchronous; push provider ব্যর্থ হলেও checkout, product save বা order status update rollback হবে না।
 - Browser permission denied হলে ব্যবহারকারীকে browser/site settings থেকে permission Allow করতে হবে।
 - Repository-তে code ও migration যোগ করলেই production push চালু হবে না। Migration, Vault values, Edge Function secrets এবং deploy—চারটি setup step সম্পন্ন করতে হবে।
