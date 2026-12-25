@@ -83,6 +83,10 @@ supabase/config.toml-এ এই function-এর verify_jwt = false নির্�
 8. Active product-এর নাম/দাম/বিবরণ edit করে নিশ্চিত করুন visitor notification যায় না।
 9. Active product-এর base stock বা colour variant stock ৬ থেকে ৫ করুন; admin low-stock alert আসার কথা।
 10. Notification click করে exact order/product/tracking destination যাচাই করুন।
+11. Browser permission Deny করে button চাপুন; পরিষ্কার error এবং Settings থেকে Allow করার retry নির্দেশনা আসে কি না দেখুন।
+12. Admin logout করে non-admin account দিয়ে subscription request করলে server যেন reject করে; আবার authorized admin login করে subscribe করুন।
+13. Browser push endpoint expire/rotate হলে pushsubscriptionchange handler নতুন subscription server-এ update করে কি না পরীক্ষা করুন।
+14. Push provider বা network failure ঘটিয়ে নিশ্চিত করুন checkout, product save এবং order status update rollback হয় না।
 
 ## Security and operational notes
 
