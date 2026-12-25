@@ -1,4 +1,4 @@
-const CACHE_NAME = "parts-market-pwa-theme-center-v18";
+const CACHE_NAME = "parts-market-pwa-theme-center-v19";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
@@ -12,8 +12,51 @@ const APP_SHELL = [
   "./theme-engine.js?v=advanced-theme-center-v3&fullimage=2",
   "./theme-customization.css?v=topline-background-fix-v1&fullimage=2",
   "./image-optimizer.js?v=image-opt-v2",
-  "./product-media-cleanup.js?v=media-cleanup-v1"
+  "./product-media-cleanup.js?v=media-cleanup-v1",
+  "./push-notifications.js?v=browser-push-v1"
 ];
+
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { title: "Parts Market", body: event.data ? event.data.text() : "" };
+  }
+  const title = String(payload.title || "Parts Market").slice(0, 80);
+  const options = {
+    body: String(payload.body || "").slice(0, 180),
+    icon: "./icon.svg",
+    badge: "./icon.svg",
+    tag: String(payload.tag || "parts-market-notification").slice(0, 100),
+    renotify: false,
+    data: { url: String(payload.url || "/") },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const requested = String(event.notification.data && event.notification.data.url || "/");
+  let target;
+  try {
+    target = new URL(requested, self.location.origin);
+    if (target.origin !== self.location.origin) target = new URL("/", self.location.origin);
+  } catch {
+    target = new URL("/", self.location.origin);
+  }
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin && "navigate" in client) {
+        await client.navigate(target.href);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target.href);
+  })());
+});
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
