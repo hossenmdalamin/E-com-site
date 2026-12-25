@@ -8,7 +8,8 @@ test("service worker handles push display and click routing", () => {
   const source = read("sw.js");
   assert.match(source, /addEventListener\(["']push["']/);
   assert.match(source, /addEventListener\(["']notificationclick["']/);
-  assert.match(source, /openWindow|\.navigate\(/);\n  assert.match(source, /addEventListener\([\"']pushsubscriptionchange[\"']/);
+  assert.match(source, /openWindow|\.navigate\(/);
+  assert.match(source, /addEventListener\([\"']pushsubscriptionchange[\"']/);
 });
 
 test("storefront exposes visitor subscription and customer order event", () => {
@@ -28,7 +29,8 @@ test("admin subscription is authenticated and order deep link is supported", () 
   assert.match(html, /id="enableAdminPush"/);
   assert.match(admin, /get\('order'\)/);
   assert.match(edge, /requireAdmin/);
-  assert.match(edge, /profiles\?select=role/);\n  assert.match(edge, /renewSubscription/);
+  assert.match(edge, /profiles\?select=role/);
+  assert.match(edge, /renewSubscription/);
 });
 
 test("database routes only the intended event audiences", () => {
