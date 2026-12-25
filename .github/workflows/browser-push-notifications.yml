@@ -1,0 +1,50 @@
+name: Browser Push Notification Checks
+
+on:
+  push:
+    branches:
+      - feat/browser-os-push-notifications
+    paths:
+      - "admin.html"
+      - "admin.js"
+      - "app.js"
+      - "index.html"
+      - "push-notifications.js"
+      - "sw.js"
+      - "track.js"
+      - "supabase/functions/push-notifications/**"
+      - "supabase/migrations/*browser_push_notifications.sql"
+      - "tests/browser-push-contract.test.mjs"
+      - ".github/workflows/browser-push-notifications.yml"
+  pull_request:
+    paths:
+      - "admin.html"
+      - "admin.js"
+      - "app.js"
+      - "index.html"
+      - "push-notifications.js"
+      - "sw.js"
+      - "track.js"
+      - "supabase/functions/push-notifications/**"
+      - "supabase/migrations/*browser_push_notifications.sql"
+      - "tests/browser-push-contract.test.mjs"
+      - ".github/workflows/browser-push-notifications.yml"
+
+jobs:
+  browser-push-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check admin.js
+          node --check app.js
+          node --check index.html 2>/dev/null || true
+          node --check push-notifications.js
+          node --check sw.js
+          node --check track.js
+      - name: Run push notification contract tests
+        run: node --test tests/browser-push-contract.test.mjs
