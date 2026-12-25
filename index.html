@@ -72,6 +72,7 @@
     </div>
   </div>
   <div id="siteNewsTicker" class="site-news-ticker" hidden></div>
+  <div class="pm-push-control" style="max-width:1180px;margin:10px auto;padding:0 16px;"><button id="enableProductPush" type="button" class="ghost" style="border-color:#168a5a;color:#168a5a;">🔔 Product update notification চালু করুন</button></div>
 
   <section id="bikeSelectorScreen" class="bike-selector-screen" role="dialog" aria-modal="true" aria-labelledby="bikeSelectorTitle" hidden>
     <header class="bike-selector-header"><button type="button" id="bikeSelectorBack" aria-label="ফিরে যান">←</button><h2 id="bikeSelectorTitle">বাইক নির্বাচন</h2><span class="bike-selector-header-mark">PARTS MARKET</span></header>
@@ -256,7 +257,8 @@
   <script src="./ticker.js?v=news-ticker-20261122"></script>
   <script src="./image-optimizer.js?v=image-opt-v2"></script>
   <script src="./product-media-cleanup.js?v=media-cleanup-v1"></script>
-  <script src="./app.js?v=storefront-product-sync-v1"></script>
+  <script src="./app.js?v=browser-push-v1"></script>
+  <script src="./push-notifications.js?v=browser-push-v1"></script>
   <script src="./back-button-handler.js?v=global-back-v2"></script>
   <script src="./growth-storefront.js?v=20261204"></script>
   <script src="./store-growth.js?v=20261204"></script>
@@ -264,7 +266,7 @@
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=product-sync-v1").catch((error) => console.error("PWA service worker registration failed:", error));
+      navigator.serviceWorker.register("./sw.js?v=browser-push-v1").catch((error) => console.error("PWA service worker registration failed:", error));
     });
   }
 </script>
