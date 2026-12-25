@@ -10,7 +10,7 @@ create table if not exists public.push_subscriptions (
   endpoint text not null,
   subscription jsonb not null,
   audience text not null check (audience in ('admin', 'customer', 'visitor')),
-  user_id uuid references public.profiles(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete cascade,
   order_id bigint references public.orders(id) on delete cascade,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -48,16 +48,16 @@ declare
 begin
   select decrypted_secret into v_project_url
   from vault.decrypted_secrets
-  where name = 'push_function_url'
+  where name = 'push_notification_function_url'
   limit 1;
 
   select decrypted_secret into v_webhook_secret
   from vault.decrypted_secrets
-  where name = 'push_webhook_secret'
+  where name = 'push_notification_webhook_secret'
   limit 1;
 
   if coalesce(v_project_url, '') = '' or coalesce(v_webhook_secret, '') = '' then
-    raise warning 'Browser push is not configured: add push_function_url and push_webhook_secret to Supabase Vault.';
+    raise warning 'Browser push is not configured: add push_notification_function_url and push_notification_webhook_secret to Supabase Vault.';
     return;
   end if;
 
