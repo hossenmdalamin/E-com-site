@@ -46,5 +46,7 @@ test("database routes only the intended event audiences", () => {
   assert.match(sql, /push_notification_function_url/);
   assert.match(sql, /push_notification_webhook_secret/);
   assert.match(sql, /references auth\.users\(id\)/i);
+  assert.match(sql, /drop constraint if exists push_subscriptions_endpoint_key/i);
+  assert.match(sql, /drop function if exists public\.push_product_publication_and_restock/i);
   assert.match(sql, /revoke all on table public\.push_subscriptions from public, anon, authenticated/i);
 });
