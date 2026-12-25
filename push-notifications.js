@@ -10,7 +10,12 @@
       registrationPromise = Promise.reject(new Error("এই browser-এ Service Worker সমর্থিত নয়।"));
       return registrationPromise;
     }
-    registrationPromise = navigator.serviceWorker.register("./sw.js?v=browser-push-v1").catch((error) => {
+    registrationPromise = navigator.serviceWorker.register("./sw.js?v=browser-push-v1").then(async (registration) => {
+      const ready = await navigator.serviceWorker.ready;
+      const worker = ready.active || registration.active || registration.waiting;
+      if (worker) worker.postMessage({ type: "pm:push-config", apiUrl: apiUrl, anonKey: anonKey });
+      return registration;
+    }).catch((error) => {
       console.error("Push service worker registration failed:", error);
       registrationPromise = null;
       throw new Error("Service Worker চালু করা যায়নি। পেজটি HTTPS সংযোগে খুলে আবার চেষ্টা করুন।");
@@ -102,7 +107,8 @@
       button.disabled = true;
       try {
         await enable(audience);
-        button.textContent = successText;
+        button.disabled = false;
+        button.textContent = successText + " · আবার চালু করুন";
         statusFor(button, "এই browser/device-এ notification চালু হয়েছে।");
       } catch (error) {
         button.disabled = false;
@@ -131,7 +137,8 @@
       button.disabled = true;
       try {
         await enable("customer", { orderId: orderId, phone: phone });
-        button.textContent = "✓ Order update notification চালু হয়েছে";
+        button.disabled = false;
+        button.textContent = "✓ Order update notification চালু হয়েছে · আবার চালু করুন";
         statusFor(button, "এই Order-এর Confirmed, Shipped, Delivered ও Cancelled update জানানো হবে।");
       } catch (error) {
         button.disabled = false;
