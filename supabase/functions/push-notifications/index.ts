@@ -222,8 +222,20 @@ async function dispatch(note: Record<string, unknown>) {
           sent++;
         }
       } catch (error) {
-        failed++;
-        console.error("Push delivery failed:", error instanceof Error ? error.message : "unknown error");
+        if (error instanceof WebPush.InvalidInputError) {
+          try {
+            await dbRequest("push_subscriptions?endpoint=eq." + encodeURIComponent(String(row.endpoint || "")), {
+              method: "DELETE", headers: { Prefer: "return=minimal" },
+            });
+            expired++;
+          } catch {
+            failed++;
+            console.error("Invalid push subscription cleanup failed.");
+          }
+        } else {
+          failed++;
+          console.error("Push delivery failed:", error instanceof Error ? error.message : "unknown error");
+        }
       }
     }));
   }
