@@ -32,7 +32,7 @@ test("admin subscription is authenticated and order deep link is supported", () 
   const edge = read("supabase/functions/push-notifications/index.ts");
   const track = read("track.js");
   assert.match(html, /id="enableAdminPush"/);
-  assert.match(html, /id="page-settings"[\\s\\S]*id="enableAdminPush"/);
+  assert.match(html, /id="page-settings"[\s\S]*id="enableAdminPush"/);
   const topbarStart = html.indexOf('<header class="topbar"');
   const topbarEnd = html.indexOf('</header>', topbarStart) + '</header>'.length;
   assert.doesNotMatch(html.slice(topbarStart, topbarEnd), /enableAdminPush/);
