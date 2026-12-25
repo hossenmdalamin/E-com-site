@@ -163,18 +163,31 @@ async function renewSubscription(body: Record<string, unknown>) {
   return { success: true, updated: existing.length };
 }
 
+async function getAllRows(path: string, pageSize = 500) {
+  const all: Array<Record<string, unknown>> = [];
+  let offset = 0;
+  while (true) {
+    const page = await dbRequest(path + "&limit=" + pageSize + "&offset=" + offset) as Array<Record<string, unknown>>;
+    if (!Array.isArray(page) || page.length === 0) break;
+    all.push(...page);
+    if (page.length < pageSize) break;
+    offset += pageSize;
+  }
+  return all;
+}
+
 async function subscriptionsFor(note: Record<string, unknown>) {
   const audience = String(note.audience || "");
   if (audience === "visitor") {
-    return await dbRequest("push_subscriptions?select=id,endpoint,subscription,user_id&audience=eq.visitor&limit=500") as Array<Record<string, unknown>>;
+    return await getAllRows("push_subscriptions?select=id,endpoint,subscription,user_id&audience=eq.visitor");
   }
   if (audience === "customer") {
     const id = String(note.orderId || "");
     if (!/^\d{1,18}$/.test(id)) return [];
-    return await dbRequest("push_subscriptions?select=id,endpoint,subscription,user_id&audience=eq.customer&order_id=eq." + encodeURIComponent(id) + "&limit=100") as Array<Record<string, unknown>>;
+    return await getAllRows("push_subscriptions?select=id,endpoint,subscription,user_id&audience=eq.customer&order_id=eq." + encodeURIComponent(id));
   }
   if (audience === "admin") {
-    const rows = await dbRequest("push_subscriptions?select=id,endpoint,subscription,user_id&audience=eq.admin&limit=500") as Array<Record<string, unknown>>;
+    const rows = await getAllRows("push_subscriptions?select=id,endpoint,subscription,user_id&audience=eq.admin");
     const ids = [...new Set(rows.map((r) => String(r.user_id || "")).filter(Boolean))];
     if (!ids.length) return [];
     const profiles = await dbRequest("profiles?select=id,role&id=in.(" + ids.join(",") + ")") as Array<{id:string;role:string}>;
