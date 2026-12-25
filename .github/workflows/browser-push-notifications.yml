@@ -42,9 +42,14 @@ jobs:
         run: |
           node --check admin.js
           node --check app.js
-          node --check index.html 2>/dev/null || true
           node --check push-notifications.js
           node --check sw.js
           node --check track.js
       - name: Run push notification contract tests
         run: node --test tests/browser-push-contract.test.mjs
+      - name: Check Edge Function types
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Function
+        run: deno check supabase/functions/push-notifications/index.ts
