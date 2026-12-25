@@ -62,3 +62,6 @@ verify_enabled = true
 
 [analytics]
 enabled = false
+
+[functions.push-notifications]
+verify_jwt = false
