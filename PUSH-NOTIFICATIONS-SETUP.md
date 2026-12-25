@@ -59,13 +59,14 @@ select vault.create_secret(
 );
 ~~~
 
-এই মানগুলো migration-এ রাখা হয়নি। Secret rotate করলে Vault-এর সংশ্লিষ্ট secret-ও update করতে হবে।
+এই মানগুলো migration-এ রাখা হয়নি। যদি এই নামে Vault secret আগে থেকেই থাকে, create_secret আবার চালাবেন না—existing secret-এর value update করুন। Secret rotate করলে Vault-এর সংশ্লিষ্ট secret-ও update করতে হবে।
 
 ## 5. Edge Function deploy
 
-Supabase CLI-তে সঠিক production project link করে চালান:
+Supabase CLI-তে সঠিক production project link করে চালান (project ref এই repository-র Supabase config থেকে যাচাই করা):
 
 ~~~bash
+supabase link --project-ref yxptguaexcanlmvomlny
 supabase functions deploy push-notifications --no-verify-jwt
 ~~~
 
