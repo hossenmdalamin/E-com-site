@@ -21,6 +21,10 @@ create table if not exists public.push_subscriptions (
   )
 );
 
+-- A previous local implementation used a global endpoint UNIQUE constraint.
+-- Remove it so one browser can subscribe to visitor updates and multiple order updates.
+alter table public.push_subscriptions drop constraint if exists push_subscriptions_endpoint_key;
+
 create unique index if not exists push_subscriptions_admin_endpoint_uidx
   on public.push_subscriptions(endpoint) where audience = 'admin';
 create unique index if not exists push_subscriptions_visitor_endpoint_uidx
@@ -267,5 +271,8 @@ for each row execute function public.push_product_publication_restock_and_low_st
 revoke all on function public.push_new_order_to_admins() from public, anon, authenticated;
 revoke all on function public.push_order_status_to_customer() from public, anon, authenticated;
 revoke all on function public.push_product_publication_restock_and_low_stock() from public, anon, authenticated;
+
+-- Remove the prior trigger function name after replacing its trigger.
+drop function if exists public.push_product_publication_and_restock();
 
 notify pgrst, 'reload schema';
