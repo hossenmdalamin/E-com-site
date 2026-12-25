@@ -209,10 +209,15 @@ async function dispatch(note: Record<string, unknown>) {
           urgency: "high",
         });
         if (result.kind === "gone") {
-          await dbRequest("push_subscriptions?endpoint=eq." + encodeURIComponent(String(row.endpoint || "")), {
-            method: "DELETE", headers: { Prefer: "return=minimal" },
-          });
-          expired++;
+          try {
+            await dbRequest("push_subscriptions?endpoint=eq." + encodeURIComponent(String(row.endpoint || "")), {
+              method: "DELETE", headers: { Prefer: "return=minimal" },
+            });
+            expired++;
+          } catch {
+            failed++;
+            console.error("Expired push endpoint cleanup failed.");
+          }
         } else {
           sent++;
         }
