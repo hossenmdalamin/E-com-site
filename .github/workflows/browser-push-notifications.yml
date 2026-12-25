@@ -3,6 +3,7 @@ name: Browser Push Notification Checks
 on:
   push:
     branches:
+      - main
       - feat/browser-os-push-notifications
     paths:
       - "admin.html"
