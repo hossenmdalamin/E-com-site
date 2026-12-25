@@ -120,8 +120,11 @@ begin
       select exists (
         select 1
         from jsonb_array_elements(new.variants) as variant(value)
-        where case when coalesce(variant.value->>'stock', '') ~ '^[0-9]+$'
-          then (variant.value->>'stock')::integer <= 5 else true end
+        where case
+          when jsonb_typeof(variant.value->'stock') = 'number'
+            then (variant.value->>'stock')::integer <= 5
+          else true
+        end
       ) into v_variant_low_stock;
     end if;
   else
@@ -132,22 +135,29 @@ begin
     if jsonb_typeof(new.variants) = 'array' and jsonb_typeof(old.variants) = 'array' then
       select
         coalesce(bool_or(
-          case when coalesce(new_variant.value->>'stock', '') ~ '^[0-9]+$'
-                    and coalesce(old_variant.value->>'stock', '') ~ '^[0-9]+$'
-            then (old_variant.value->>'stock')::integer = 0
-                 and (new_variant.value->>'stock')::integer > 0
-            else false end
+          case
+            when jsonb_typeof(new_variant.value->'stock') = 'number'
+             and jsonb_typeof(old_variant.value->'stock') = 'number'
+              then (old_variant.value->>'stock')::integer = 0
+               and (new_variant.value->>'stock')::integer > 0
+            else false
+          end
         ), false),
         coalesce(bool_or(
-          case when coalesce(new_variant.value->>'stock', '') ~ '^[0-9]+$'
-            then (new_variant.value->>'stock')::integer <= 5
-                 and (
-                   not old.active
-                   or old_variant.value is null
-                   or case when coalesce(old_variant.value->>'stock', '') ~ '^[0-9]+
-                     then (old_variant.value->>'stock')::integer > 5 else true end
-                 )
-            else false end
+          case
+            when jsonb_typeof(new_variant.value->'stock') = 'number'
+              then (new_variant.value->>'stock')::integer <= 5
+               and (
+                 not old.active
+                 or old_variant.value is null
+                 or case
+                   when jsonb_typeof(old_variant.value->'stock') = 'number'
+                     then (old_variant.value->>'stock')::integer > 5
+                   else true
+                 end
+               )
+            else false
+          end
         ), false)
       into v_variant_restock, v_variant_low_stock
       from jsonb_array_elements(new.variants) as new_variant(value)
@@ -157,14 +167,15 @@ begin
     elsif jsonb_typeof(new.variants) = 'array' then
       select exists (
         select 1 from jsonb_array_elements(new.variants) as variant(value)
-        where case when coalesce(variant.value->>'stock', '') ~ '^[0-9]+$'
-          then (variant.value->>'stock')::integer <= 5 else true end
+        where case
+          when jsonb_typeof(variant.value->'stock') = 'number'
+            then (variant.value->>'stock')::integer <= 5
+          else true
+        end
       ) into v_variant_low_stock;
     end if;
 
-    v_restock := v_restock or (
-      new.active and old.active and v_variant_restock
-    );
+    v_restock := v_restock or (new.active and old.active and v_variant_restock);
   end if;
 
   v_low_stock := v_low_stock or (new.active and v_variant_low_stock);
@@ -177,7 +188,16 @@ begin
         ', '
       ) into v_low_stock_message
       from jsonb_array_elements(new.variants) as variant(value)
-      where case when coalesce(variant.value->>'stock', '') ~ '^[0-9]+
+      where case
+        when jsonb_typeof(variant.value->'stock') = 'number'
+          then (variant.value->>'stock')::integer <= 5
+        else true
+      end;
+    end if;
+    v_low_stock_message := coalesce(v_low_stock_message, new.name || ' — স্টক ৫ বা কম');
+  end if;
+
+  if v_new_publication then
     perform public.dispatch_browser_push(jsonb_build_object(
       'audience', 'visitor', 'title', 'নতুন পণ্য এসেছে', 'message', new.name,
       'url', '/product.html?id=' || new.id::text, 'tag', 'product-' || new.id::text
