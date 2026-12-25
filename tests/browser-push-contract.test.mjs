@@ -37,5 +37,6 @@ test("database routes only the intended event audiences", () => {
   assert.match(sql, /after update of status on public\.orders/i);
   assert.match(sql, /old\.stock = 0 and new\.stock > 0/i);
   assert.match(sql, /new\.stock <= 5/i);
+  assert.match(sql, /update of active, stock, variants/i);
   assert.match(sql, /revoke all on table public\.push_subscriptions from public, anon, authenticated/i);
 });
