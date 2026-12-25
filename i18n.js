@@ -258,7 +258,7 @@
   });
   Object.assign(translations,{
     "সকল ধরনের আপডেট পেতে নোটিফিকেশন চালু করুন":"Turn on notifications to receive all updates",
-    "নতুন পণ্য প্রকাশ, পণ্য পুনরায় স্টকে আসা এবং আপনার অর্ডারের আপডেট জানতে নোটিফিকেশন চালু করুন।":"Turn on notifications to get updates about new products, restocks, and your order.",
+    "নতুন পণ্য প্রকাশ ও পণ্য পুনরায় স্টকে এলে জানতে নোটিফিকেশন চালু করুন। অর্ডারের স্ট্যাটাস আপডেট পেতে অর্ডার কনফার্মেশনের পর আলাদা নোটিফিকেশন চালু করুন।":"Turn on notifications for new product announcements and restocks. To receive order status updates, enable order notifications separately after placing an order.",
     "নোটিফিকেশন চালু করুন":"Enable notifications",
     "নোটিফিকেশন চালু আছে":"Notifications are enabled",
     "নোটিফিকেশন":"Notifications",
