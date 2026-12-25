@@ -26,11 +26,14 @@ test("admin subscription is authenticated and order deep link is supported", () 
   const html = read("admin.html");
   const admin = read("admin.js");
   const edge = read("supabase/functions/push-notifications/index.ts");
+  const track = read("track.js");
   assert.match(html, /id="enableAdminPush"/);
   assert.match(admin, /get\('order'\)/);
   assert.match(edge, /requireAdmin/);
   assert.match(edge, /profiles\?select=role/);
   assert.match(edge, /renewSubscription/);
+  assert.match(edge, /@portable\/web-push/);
+  assert.match(track, /orderFromNotification/);
 });
 
 test("database routes only the intended event audiences", () => {
@@ -40,5 +43,8 @@ test("database routes only the intended event audiences", () => {
   assert.match(sql, /old\.stock = 0 and new\.stock > 0/i);
   assert.match(sql, /new\.stock <= 5/i);
   assert.match(sql, /update of active, stock, variants/i);
+  assert.match(sql, /push_notification_function_url/);
+  assert.match(sql, /push_notification_webhook_secret/);
+  assert.match(sql, /references auth\.users\(id\)/i);
   assert.match(sql, /revoke all on table public\.push_subscriptions from public, anon, authenticated/i);
 });
