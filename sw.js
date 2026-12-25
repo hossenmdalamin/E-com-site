@@ -58,6 +58,61 @@ self.addEventListener("notificationclick", (event) => {
   })());
 });
 
+
+const PM_PUSH_CONFIG_CACHE = "pm-push-config-v1";
+const PM_PUSH_CONFIG_KEY = new Request(self.location.origin + "/__pm_push_config__");
+
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type !== "pm:push-config" || !data.apiUrl || !data.anonKey) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(PM_PUSH_CONFIG_CACHE);
+    await cache.put(PM_PUSH_CONFIG_KEY, new Response(JSON.stringify({
+      apiUrl: String(data.apiUrl),
+      anonKey: String(data.anonKey),
+    }), { headers: { "Content-Type": "application/json" } }));
+  })());
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(PM_PUSH_CONFIG_CACHE);
+    const saved = await cache.match(PM_PUSH_CONFIG_KEY);
+    if (!saved) return;
+    const config = await saved.json();
+    const oldEndpoint = event.oldSubscription && event.oldSubscription.endpoint;
+    if (!oldEndpoint) return;
+
+    let subscription = event.newSubscription;
+    if (!subscription) {
+      const keyResponse = await fetch(config.apiUrl + "?action=public-key", {
+        headers: { apikey: config.anonKey },
+        cache: "no-store",
+      });
+      if (!keyResponse.ok) throw new Error("Push public key refresh failed.");
+      const keyData = await keyResponse.json();
+      const normalized = String(keyData.publicKey || "").replace(/-/g, "+").replace(/_/g, "/");
+      const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+      const applicationServerKey = Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
+      subscription = await self.registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey,
+      });
+    }
+
+    const response = await fetch(config.apiUrl, {
+      method: "POST",
+      headers: { apikey: config.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "renew",
+        oldEndpoint,
+        subscription: subscription.toJSON(),
+      }),
+    });
+    if (!response.ok) throw new Error("Push subscription renewal failed.");
+  })());
+});
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
