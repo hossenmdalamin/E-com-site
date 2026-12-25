@@ -111,6 +111,7 @@ declare
   v_low_stock boolean := false;
   v_variant_restock boolean := false;
   v_variant_low_stock boolean := false;
+  v_low_stock_message text;
 begin
   if tg_op = 'INSERT' then
     v_new_publication := new.active;
@@ -141,8 +142,167 @@ begin
           case when coalesce(new_variant.value->>'stock', '') ~ '^[0-9]+$'
             then (new_variant.value->>'stock')::integer <= 5
                  and (
-                   old_variant.value is null
-                   or case when coalesce(old_variant.value->>'stock', '') ~ '^[0-9]+$'
+                   not old.active
+                   or old_variant.value is null
+                   or case when coalesce(old_variant.value->>'stock', '') ~ '^[0-9]+
+                     then (old_variant.value->>'stock')::integer > 5 else true end
+                 )
+            else false end
+        ), false)
+      into v_variant_restock, v_variant_low_stock
+      from jsonb_array_elements(new.variants) as new_variant(value)
+      left join jsonb_array_elements(old.variants) as old_variant(value)
+        on lower(coalesce(old_variant.value->>'name', '')) =
+           lower(coalesce(new_variant.value->>'name', ''));
+    elsif jsonb_typeof(new.variants) = 'array' then
+      select exists (
+        select 1 from jsonb_array_elements(new.variants) as variant(value)
+        where case when coalesce(variant.value->>'stock', '') ~ '^[0-9]+$'
+          then (variant.value->>'stock')::integer <= 5 else true end
+      ) into v_variant_low_stock;
+    end if;
+
+    v_restock := v_restock or (
+      new.active and old.active and v_variant_restock
+    );
+  end if;
+
+  v_low_stock := v_low_stock or (new.active and v_variant_low_stock);
+  if v_low_stock then
+    if new.stock <= 5 then
+      v_low_stock_message := new.name || ' — স্টক ' || new.stock::text;
+    elsif jsonb_typeof(new.variants) = 'array' then
+      select string_agg(
+        coalesce(variant.value->>'name', 'Variant') || ' · স্টক ' || coalesce(variant.value->>'stock', '০'),
+        ', '
+      ) into v_low_stock_message
+      from jsonb_array_elements(new.variants) as variant(value)
+      where case when coalesce(variant.value->>'stock', '') ~ '^[0-9]+
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'visitor', 'title', 'নতুন পণ্য এসেছে', 'message', new.name,
+      'url', '/product.html?id=' || new.id::text, 'tag', 'product-' || new.id::text
+    ));
+  elsif v_restock then
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'visitor', 'title', 'পণ্য আবার স্টকে এসেছে', 'message', new.name,
+      'url', '/product.html?id=' || new.id::text, 'tag', 'restock-' || new.id::text
+    ));
+  end if;
+
+  if v_low_stock then
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'admin', 'title', 'পণ্যের স্টক কম',
+      'message', v_low_stock_message,
+      'url', '/admin.html?edit=' || new.id::text, 'tag', 'low-stock-' || new.id::text
+    ));
+  end if;
+  return new;
+end;
+$function$;
+drop trigger if exists browser_push_product_events on public.products;
+create trigger browser_push_product_events after insert or update of active, stock, variants on public.products
+for each row execute function public.push_product_publication_restock_and_low_stock();
+
+revoke all on function public.push_new_order_to_admins() from public, anon, authenticated;
+revoke all on function public.push_order_status_to_customer() from public, anon, authenticated;
+revoke all on function public.push_product_publication_restock_and_low_stock() from public, anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+                     then (old_variant.value->>'stock')::integer > 5 else true end
+                 )
+            else false end
+        ), false)
+      into v_variant_restock, v_variant_low_stock
+      from jsonb_array_elements(new.variants) as new_variant(value)
+      left join jsonb_array_elements(old.variants) as old_variant(value)
+        on lower(coalesce(old_variant.value->>'name', '')) =
+           lower(coalesce(new_variant.value->>'name', ''));
+    elsif jsonb_typeof(new.variants) = 'array' then
+      select exists (
+        select 1 from jsonb_array_elements(new.variants) as variant(value)
+        where case when coalesce(variant.value->>'stock', '') ~ '^[0-9]+$'
+          then (variant.value->>'stock')::integer <= 5 else true end
+      ) into v_variant_low_stock;
+    end if;
+
+    v_restock := v_restock or (
+      new.active and old.active and v_variant_restock
+    );
+    v_low_stock := v_low_stock or (
+      new.active and (not old.active or v_variant_low_stock)
+    );
+  end if;
+
+  if v_new_publication then
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'visitor', 'title', 'নতুন পণ্য এসেছে', 'message', new.name,
+      'url', '/product.html?id=' || new.id::text, 'tag', 'product-' || new.id::text
+    ));
+  elsif v_restock then
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'visitor', 'title', 'পণ্য আবার স্টকে এসেছে', 'message', new.name,
+      'url', '/product.html?id=' || new.id::text, 'tag', 'restock-' || new.id::text
+    ));
+  end if;
+
+  if v_low_stock then
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'admin', 'title', 'পণ্যের স্টক কম',
+      'message', new.name || ' — স্টক ' || new.stock::text,
+      'url', '/admin.html?edit=' || new.id::text, 'tag', 'low-stock-' || new.id::text
+    ));
+  end if;
+  return new;
+end;
+$function$;
+drop trigger if exists browser_push_product_events on public.products;
+create trigger browser_push_product_events after insert or update of active, stock, variants on public.products
+for each row execute function public.push_product_publication_restock_and_low_stock();
+
+revoke all on function public.push_new_order_to_admins() from public, anon, authenticated;
+revoke all on function public.push_order_status_to_customer() from public, anon, authenticated;
+revoke all on function public.push_product_publication_restock_and_low_stock() from public, anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+        then (variant.value->>'stock')::integer <= 5 else true end;
+    end if;
+    v_low_stock_message := coalesce(v_low_stock_message, new.name || ' — স্টক ৫ বা কম');
+  end if;
+
+  if v_new_publication then
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'visitor', 'title', 'নতুন পণ্য এসেছে', 'message', new.name,
+      'url', '/product.html?id=' || new.id::text, 'tag', 'product-' || new.id::text
+    ));
+  elsif v_restock then
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'visitor', 'title', 'পণ্য আবার স্টকে এসেছে', 'message', new.name,
+      'url', '/product.html?id=' || new.id::text, 'tag', 'restock-' || new.id::text
+    ));
+  end if;
+
+  if v_low_stock then
+    perform public.dispatch_browser_push(jsonb_build_object(
+      'audience', 'admin', 'title', 'পণ্যের স্টক কম',
+      'message', new.name || ' — স্টক ' || new.stock::text,
+      'url', '/admin.html?edit=' || new.id::text, 'tag', 'low-stock-' || new.id::text
+    ));
+  end if;
+  return new;
+end;
+$function$;
+drop trigger if exists browser_push_product_events on public.products;
+create trigger browser_push_product_events after insert or update of active, stock, variants on public.products
+for each row execute function public.push_product_publication_restock_and_low_stock();
+
+revoke all on function public.push_new_order_to_admins() from public, anon, authenticated;
+revoke all on function public.push_order_status_to_customer() from public, anon, authenticated;
+revoke all on function public.push_product_publication_restock_and_low_stock() from public, anon, authenticated;
+
+notify pgrst, 'reload schema';
+
                      then (old_variant.value->>'stock')::integer > 5 else true end
                  )
             else false end
