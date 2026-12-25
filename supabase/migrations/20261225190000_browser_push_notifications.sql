@@ -130,7 +130,7 @@ begin
   else
     v_new_publication := new.active and not old.active;
     v_restock := new.active and old.active and old.stock = 0 and new.stock > 0;
-    v_low_stock := new.active and new.stock <= 5 and (not old.active or old.stock > 5);
+    v_low_stock := new.active and new.stock <= 5 and (not old.active or old.stock > 5 or (old.stock = 0 and new.stock > 0));
 
     if jsonb_typeof(new.variants) = 'array' and jsonb_typeof(old.variants) = 'array' then
       select
@@ -153,6 +153,7 @@ begin
                  or case
                    when jsonb_typeof(old_variant.value->'stock') = 'number'
                      then (old_variant.value->>'stock')::integer > 5
+                          or ((old_variant.value->>'stock')::integer = 0 and (new_variant.value->>'stock')::integer > 0)
                    else true
                  end
                )
