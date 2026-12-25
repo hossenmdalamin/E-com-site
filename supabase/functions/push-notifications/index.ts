@@ -143,6 +143,26 @@ async function removeSubscription(request: Request, body: Record<string, unknown
   return { success: true };
 }
 
+async function renewSubscription(body: Record<string, unknown>) {
+  const oldEndpoint = String(body.oldEndpoint || "");
+  const parsedOld = new URL(oldEndpoint);
+  if (parsedOld.protocol !== "https:") throw new Error("Old push endpoint is invalid.");
+  const { endpoint, subscription } = validSubscription(body.subscription);
+  const existing = await dbRequest(
+    "push_subscriptions?select=id&endpoint=eq." + encodeURIComponent(oldEndpoint),
+  ) as Array<{ id: string }>;
+  if (!existing?.length) return { success: true, updated: 0 };
+  await dbRequest(
+    "push_subscriptions?endpoint=eq." + encodeURIComponent(oldEndpoint),
+    {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ endpoint, subscription, updated_at: new Date().toISOString() }),
+    },
+  );
+  return { success: true, updated: existing.length };
+}
+
 async function subscriptionsFor(note: Record<string, unknown>) {
   const audience = String(note.audience || "");
   if (audience === "visitor") {
@@ -224,6 +244,7 @@ Deno.serve(async (request: Request) => {
       return reply(await dispatch(note));
     }
     if (action === "subscribe") return reply(await subscribe(request, body));
+    if (action === "renew") return reply(await renewSubscription(body));
     if (action === "unsubscribe") return reply(await removeSubscription(request, body));
     return reply({ error: "Unknown action." }, 400);
   } catch (error) {
