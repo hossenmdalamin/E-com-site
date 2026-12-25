@@ -62,7 +62,7 @@ begin
   end if;
 
   perform net.http_post(
-    url := rtrim(v_project_url, '/') || '/functions/v1/push-notifications',
+    url := v_project_url,
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'x-push-webhook-secret', v_webhook_secret
