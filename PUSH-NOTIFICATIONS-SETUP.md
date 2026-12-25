@@ -50,12 +50,12 @@ Supabase SQL Editor-এ একবার চালান। PUSH_WEBHOOK_SECRET-�
 ~~~sql
 select vault.create_secret(
   'https://yxptguaexcanlmvomlny.supabase.co',
-  'push_function_url'
+  'push_notification_function_url'
 );
 
 select vault.create_secret(
   'PASTE_THE_SAME_PUSH_WEBHOOK_SECRET_HERE',
-  'push_webhook_secret'
+  'push_notification_webhook_secret'
 );
 ~~~
 
