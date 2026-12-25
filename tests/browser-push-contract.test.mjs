@@ -33,7 +33,9 @@ test("admin subscription is authenticated and order deep link is supported", () 
   const track = read("track.js");
   assert.match(html, /id="enableAdminPush"/);
   assert.match(html, /id="page-settings"[\\s\\S]*id="enableAdminPush"/);
-  assert.doesNotMatch(html.match(/<header class="topbar"[\\s\\S]*?<\\/header>/)?.[0] || "", /enableAdminPush/);
+  const topbarStart = html.indexOf('<header class="topbar"');
+  const topbarEnd = html.indexOf('</header>', topbarStart) + '</header>'.length;
+  assert.doesNotMatch(html.slice(topbarStart, topbarEnd), /enableAdminPush/);
   assert.match(admin, /get\('order'\)/);
   assert.match(edge, /requireAdmin/);
   assert.match(edge, /profiles\?select=role/);
