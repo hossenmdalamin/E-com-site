@@ -251,3 +251,9 @@ p,li{line-height:1.6}
 
 /* Site design cleanup: language switcher stays tappable on small screens. */
 body .admin-language-host #pmLanguageSwitcher button{min-height:32px!important;height:32px!important;font-size:11px!important}
+
+
+.push-admin-settings{max-width:650px}
+.push-admin-settings p{margin:7px 0 16px;color:var(--muted);font-size:13px;line-height:1.7}
+.push-admin-settings button{min-width:210px}
+.push-admin-settings [data-push-status]{display:block;margin-top:10px}
