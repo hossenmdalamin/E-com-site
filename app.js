@@ -928,6 +928,7 @@ Order Status: Pending — অগ্রিম পেমেন্ট যাচা�
 
   $("checkoutMessage").textContent =
     "🎉 আপনার অর্ডার প্রায় সম্পন্ন!";
+  window.dispatchEvent(new CustomEvent("pm:order-created", { detail: { orderId: String(data), phone: customer.phone } }));
 
   // Remove previous WhatsApp button
   document.getElementById("whatsappOrderButton")?.remove();

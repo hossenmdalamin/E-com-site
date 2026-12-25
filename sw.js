@@ -1,9 +1,9 @@
-const CACHE_NAME = "parts-market-pwa-theme-center-v18";
+const CACHE_NAME = "parts-market-pwa-theme-center-v19";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
   "./styles.css?v=impeccable-polish-v1&cleanup=2&fullimage=2",
-  "./app.js?v=storefront-product-sync-v1",
+  "./app.js?v=browser-push-v1",
   "./back-button-handler.js?v=global-back-v2",
   "./manifest.json",
   "./icon.svg",
@@ -12,8 +12,106 @@ const APP_SHELL = [
   "./theme-engine.js?v=advanced-theme-center-v3&fullimage=2",
   "./theme-customization.css?v=topline-background-fix-v1&fullimage=2",
   "./image-optimizer.js?v=image-opt-v2",
-  "./product-media-cleanup.js?v=media-cleanup-v1"
+  "./product-media-cleanup.js?v=media-cleanup-v1",
+  "./push-notifications.js?v=browser-push-v1"
 ];
+
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { title: "Parts Market", body: event.data ? event.data.text() : "" };
+  }
+  const title = String(payload.title || "Parts Market").slice(0, 80);
+  const options = {
+    body: String(payload.body || "").slice(0, 180),
+    icon: "./icon.svg",
+    badge: "./icon.svg",
+    tag: String(payload.tag || "parts-market-notification").slice(0, 100),
+    renotify: false,
+    data: { url: String(payload.url || "/") },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const requested = String(event.notification.data && event.notification.data.url || "/");
+  let target;
+  try {
+    target = new URL(requested, self.location.origin);
+    if (target.origin !== self.location.origin) target = new URL("/", self.location.origin);
+  } catch {
+    target = new URL("/", self.location.origin);
+  }
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin && "navigate" in client) {
+        await client.navigate(target.href);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target.href);
+  })());
+});
+
+
+const PM_PUSH_CONFIG_CACHE = "pm-push-config-v1";
+const PM_PUSH_CONFIG_KEY = new Request(self.location.origin + "/__pm_push_config__");
+
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type !== "pm:push-config" || !data.apiUrl || !data.anonKey) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(PM_PUSH_CONFIG_CACHE);
+    await cache.put(PM_PUSH_CONFIG_KEY, new Response(JSON.stringify({
+      apiUrl: String(data.apiUrl),
+      anonKey: String(data.anonKey),
+    }), { headers: { "Content-Type": "application/json" } }));
+  })());
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(PM_PUSH_CONFIG_CACHE);
+    const saved = await cache.match(PM_PUSH_CONFIG_KEY);
+    if (!saved) return;
+    const config = await saved.json();
+    const oldEndpoint = event.oldSubscription && event.oldSubscription.endpoint;
+    if (!oldEndpoint) return;
+
+    let subscription = event.newSubscription;
+    if (!subscription) {
+      const keyResponse = await fetch(config.apiUrl + "?action=public-key", {
+        headers: { apikey: config.anonKey },
+        cache: "no-store",
+      });
+      if (!keyResponse.ok) throw new Error("Push public key refresh failed.");
+      const keyData = await keyResponse.json();
+      const normalized = String(keyData.publicKey || "").replace(/-/g, "+").replace(/_/g, "/");
+      const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+      const applicationServerKey = Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
+      subscription = await self.registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey,
+      });
+    }
+
+    const response = await fetch(config.apiUrl, {
+      method: "POST",
+      headers: { apikey: config.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "renew",
+        oldEndpoint,
+        subscription: subscription.toJSON(),
+      }),
+    });
+    if (!response.ok) throw new Error("Push subscription renewal failed.");
+  })());
+});
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
