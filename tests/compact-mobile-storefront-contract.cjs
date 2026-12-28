@@ -13,6 +13,14 @@ for(const id of ["pmCategoryOpen","pmCategoryDialog"]){
   assert.equal((app.match(new RegExp('id="'+id+'"',"g"))||[]).length,1,`Expected one dynamically-rendered #${id} in app.js.`);
 }
 assert.match(index,/class="top-contact-strip"[\s\S]*?class="contact-action-links"/);
+const headerContactCss=fs.readFileSync("header-contact-layout.css","utf8");
+assert.match(index,/class="topline"[^>]*aria-label="ডেলিভারি ও অর্ডার সহায়তা"/);
+assert.match(index,/class="topline-message">ঢাকাসহ সারা দেশে ডেলিভারি • অর্ডার সহায়তা:/);
+assert.match(index,/class="topline-contact-actions"[\s\S]*?class="topline-whatsapp"[\s\S]*?class="topline-call"[\s\S]*?class="topline-phone">01954 191730/);
+assert.match(headerContactCss,/\.topline\{[^}]*justify-content:center!important/,"Delivery text, WhatsApp, call and phone must be centered as one group.");
+assert.match(headerContactCss,/\.topline-message\{[^}]*flex:0 1 auto!important/,"Delivery text must not stretch to the left edge independently.");
+assert.match(headerContactCss,/\.topline-contact-actions\{[^}]*justify-content:center!important/,"Contact actions must be centered and evenly spaced.");
+
 assert.match(index,/class="pm-mobile-bottom-nav"/);
 assert.match(app,/class="pm-category-quick-nav"/);
 assert.match(app,/data-quick-category/);
