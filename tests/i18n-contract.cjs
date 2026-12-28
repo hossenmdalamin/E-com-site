@@ -108,11 +108,11 @@ assert.equal(api.t("Delivered"), "ডেলিভারি সম্পন্ন
 assert.equal(api.t("Cancelled"), "বাতিল");
 assert.equal(api.t("All rights reserved."), "সর্বস্বত্ব সংরক্ষিত।");
 assert.equal(api.t("Categories"), "ক্যাটাগরি");
-assert.equal(api.t("ঢাকাসহ সারা দেশে ডেলিভারি • অর্ডার সহায়তা:"), "Delivery across Bangladesh • Order support:");
 assert.ok(!api.t("Small").includes("সব"), "The English word Small must not be corrupted by a match for All");
 assert.ok(!api.t("small-print").includes("small-সব"), "Substring matches must not alter a larger token");
 
 api.setLanguage("en");
+assert.equal(api.t("ঢাকাসহ সারা দেশে ডেলিভারি • অর্ডার সহায়তা:"), "Delivery across Bangladesh • Order support:");
 assert.equal(api.t("সাজান:"), "Sort by:");
 assert.equal(api.t("পণ্য সাজান"), "Sort products");
 assert.equal(api.t("ডিফল্ট"), "Default");
