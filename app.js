@@ -406,7 +406,7 @@ async function syncStoredProductReferences(){
    }
   }
  }
- renderCompareTray();renderRecentlyViewed();updateWishlistButton();
+ renderCompareTray();renderRecentlyViewed();updateSavedProductsButton();
 }
 function renderCompatibilityOptions(){
  const select=$("bikeFilter");if(!select)return;
@@ -588,9 +588,9 @@ function toggleWishlist(id){
  wishlistIds=wishlistIds.map(String);
  wishlistIds=wishlistIds.includes(key)?wishlistIds.filter(x=>x!==key):[...wishlistIds,key];
  writeStoredValue("pm_wishlist",wishlistIds);
- updateWishlistButton();loadProducts({resetPage:true});
+ updateSavedProductsButton();loadProducts({resetPage:true});
 }
-function clearWishlist(){if(!wishlistIds.length)return;if(!confirm("সব পছন্দের পণ্য তালিকা থেকে সরাবেন?"))return;wishlistIds=[];removeStoredValue("pm_wishlist");wishlistMode=false;updateWishlistButton();loadProducts({resetPage:true});toast("পছন্দের তালিকা খালি করা হয়েছে");}
+
 function toggleCompare(id){
  const key=String(id);
  if(compareIds.includes(key)) compareIds=compareIds.filter(x=>x!==key);
@@ -617,19 +617,17 @@ function renderRecentlyViewed(){
  section.hidden=!recent.length;
  $("recentlyViewedGrid").innerHTML=recent.map(p=>"<a class=recent-product href=./product.html?id="+encodeURIComponent(p.id)+"><span class=recent-product-image>"+((p.image_url||p.image)?'<img src="'+esc(p.image_url||p.image)+'" alt="" width="200" height="200" loading="lazy" decoding="async">':"⚙")+"</span><b>"+esc(p.name)+"</b><strong>"+money(p.price)+"</strong></a>").join("");
 }
-function updateWishlistButton(){
- const b=$("wishlistToggle");if(!b)return;
- const icon=wishlistMode?"♥":"♡";
- if(b.dataset.wishlistIcon!==icon){
-  b.dataset.wishlistIcon=icon;
-  b.innerHTML=icon+' পছন্দের পণ্য <span id="wishlistCount">'+wishlistIds.length+'</span>';
- }else{
-  const count=$("wishlistCount");
-  if(count)count.textContent=wishlistIds.length;
+function updateSavedProductsButton(){
+ const button=$("savedProductsOpen");
+ if(button){
+  button.setAttribute("aria-pressed",String(wishlistMode));
+  button.classList.toggle("active",wishlistMode);
  }
- b.setAttribute("aria-pressed",String(wishlistMode));
- b.classList.toggle("active",wishlistMode);
- const clear=$("wishlistClear");if(clear)clear.hidden=!wishlistMode||!wishlistIds.length;
+ const translate=value=>window.PartsMarketI18n?.t?.(value)||value;
+ const title=$("productSectionTitle");
+ const subtitle=$("productSectionSubtitle");
+ if(title)title.textContent=translate(wishlistMode?"সংরক্ষিত পণ্য":"রাইডারদের পছন্দের পণ্য");
+ if(subtitle)subtitle.textContent=translate(wishlistMode?"আপনার সংরক্ষিত পণ্যগুলো এখানে পাবেন।":"আপনার পরবর্তী আপগ্রেড শুরু হোক এখান থেকেই।");
 }
 function openProductImageViewer(src,alt="পণ্যের ছবি"){
  const existing=document.getElementById("productImageViewer");
@@ -737,10 +735,10 @@ function renderProducts(){
   const variantPriceGroups=groupVariantPricesByPrice(p.variants);
   const distinctVariantPrices=variantPriceGroups.length>1;
   const cardPrice=distinctVariantPrices?variantPriceGroups.map(group=>`<span class="variant-price-group">${group.names.map(esc).join(", ")} — ${money(group.price)}</span>`).join(""):money(p.price);
-  return `<article class="product-card"><a class="product-card-link" href="./product.html?id=${encodeURIComponent(p.id)}" aria-label="${esc(p.name)} বিস্তারিত দেখুন"><div class="product-image">${cardImage?`<img src="${esc(cardImage)}" alt="${esc(p.name)}" width="600" height="600" loading="lazy" decoding="async">`:'<span class="placeholder">⚙</span>'}</div></a><div class="product-action-row"><b class="price${distinctVariantPrices?" variant-price-list":""}">${cardPrice}</b><div class="product-actions"><button type="button" class="compare-toggle ${compareIds.includes(String(p.id))?"selected":""}" data-compare="${esc(p.id)}" aria-label="তুলনা করুন">${compareIds.includes(String(p.id))?"✓ তুলনা":"＋ তুলনা"}</button><button type="button" class="wishlist-heart ${saved?"saved":""}" data-wishlist="${esc(p.id)}" aria-label="পছন্দের তালিকায় ${saved?"আছে":"যোগ করুন"}">${saved?"♥":"♡"}</button></div></div><div class="product-info"><div class="product-meta"><small data-no-translate>${esc(p.category||"OTHER")}</small><span class="product-stock ${Number(p.stock)>0?"in-stock":"out-of-stock"}">${Number(p.stock)>0?"ইন স্টক":"স্টক আউট"}</span></div><h3>${esc(p.name)}</h3><p>${esc(p.compatibility||p.description||"")}</p><a class="add-btn product-details-link" href="./product.html?id=${encodeURIComponent(p.id)}">View বিস্তারিত →</a></div></article>`;
- }).join(""):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>';
+  return `<article class="product-card"><a class="product-card-link" href="./product.html?id=${encodeURIComponent(p.id)}" aria-label="${esc(p.name)} বিস্তারিত দেখুন"><div class="product-image">${cardImage?`<img src="${esc(cardImage)}" alt="${esc(p.name)}" width="600" height="600" loading="lazy" decoding="async">`:'<span class="placeholder">⚙</span>'}</div></a><div class="product-save-row"><button type="button" class="wishlist-heart ${saved?"saved":""}" data-wishlist="${esc(p.id)}" aria-label="${saved?"সংরক্ষিত পণ্য থেকে সরান":"সংরক্ষিত পণ্যে যোগ করুন"}" title="${saved?"সংরক্ষিত পণ্য থেকে সরান":"সংরক্ষিত পণ্যে যোগ করুন"}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5A1.75 1.75 0 0 1 19 5.5v15l-7-4.25-7 4.25v-15a1.75 1.75 0 0 1 1.75-1.75Z" fill="${saved?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div><div class="product-action-row"><b class="price${distinctVariantPrices?" variant-price-list":""}">${cardPrice}</b><div class="product-actions"><button type="button" class="compare-toggle ${compareIds.includes(String(p.id))?"selected":""}" data-compare="${esc(p.id)}" aria-label="তুলনা করুন">${compareIds.includes(String(p.id))?"✓ তুলনা":"＋ তুলনা"}</button></div></div><div class="product-info"><div class="product-meta"><small data-no-translate>${esc(p.category||"OTHER")}</small><span class="product-stock ${Number(p.stock)>0?"in-stock":"out-of-stock"}">${Number(p.stock)>0?"ইন স্টক":"স্টক আউট"}</span></div><h3>${esc(p.name)}</h3><p>${esc(p.compatibility||p.description||"")}</p><a class="add-btn product-details-link" href="./product.html?id=${encodeURIComponent(p.id)}">View বিস্তারিত →</a></div></article>`;
+ }).join(""):(wishlistMode?(wishlistIds.length?'<div class="empty">সংরক্ষিত পণ্যে কোনো পণ্য পাওয়া যায়নি।</div>':'<div class="empty">এখনো কোনো সংরক্ষিত পণ্য নেই। পণ্যের বুকমার্ক আইকনে ট্যাপ করে এখানে যোগ করুন।</div>'):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>');
  renderCompareTray();
- updateWishlistButton();
+ updateSavedProductsButton();
  renderProductPagination();
 }
 $("productGrid")?.addEventListener("click",e=>{
@@ -1096,7 +1094,7 @@ async function updateAdminView(){
 }
 let searchDebounceTimer=null;$("search").addEventListener("input",()=>{clearTimeout(searchDebounceTimer);searchDebounceTimer=setTimeout(()=>loadProducts({resetPage:true}),180)});$("searchBtn").onclick=()=>{clearTimeout(searchDebounceTimer);loadProducts({resetPage:true})};$("productSort")?.addEventListener("change",event=>{productSort=event.currentTarget.value;loadProducts({resetPage:true})});$("bikeFilter")?.addEventListener("change",()=>{try{if($("bikeFilter").value)localStorage.setItem(previewStorageKey("pm_selected_bike"),$("bikeFilter").value);else localStorage.removeItem(previewStorageKey("pm_selected_bike"))}catch{}if($("bikeSelectorCurrent"))$("bikeSelectorCurrent").textContent=$("bikeFilter").value||"সব বাইকের পার্টস";loadProducts({resetPage:true})});
 try{const savedBike=localStorage.getItem(previewStorageKey("pm_selected_bike"));if(savedBike&&$("bikeFilter")){$("bikeFilter").value=savedBike;if($("bikeSelectorCurrent"))$("bikeSelectorCurrent").textContent=savedBike}}catch{}
-$("bikeSelectorOpen")?.addEventListener("click",openBikeSelector);$("bikeSelectorBack")?.addEventListener("click",closeBikeSelector);$("bikeSelectorManageOpen")?.addEventListener("click",openBikeSelectorManagers);$("bikeSelectorManageClose")?.addEventListener("click",closeBikeSelectorManagers);$("bikeBrandForm")?.addEventListener("submit",saveBikeSelectorBrand);$("bikeModelInlineForm")?.addEventListener("submit",saveBikeSelectorModel);$("bikeBrandReset")?.addEventListener("click",resetBikeBrandForm);$("bikeModelInlineReset")?.addEventListener("click",resetBikeInlineModelForm);$("bikeSelectorSearch")?.addEventListener("input",e=>{bikeSelectorQuery=e.target.value;$("bikeSelectorClear").hidden=!bikeSelectorQuery;renderBikeSelectorOptions()});$("bikeSelectorClear")?.addEventListener("click",()=>{$("bikeSelectorSearch").value="";bikeSelectorQuery="";$("bikeSelectorClear").hidden=true;renderBikeSelectorOptions();$("bikeSelectorSearch").focus()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("bikeSelectorScreen")?.hidden)closeBikeSelector();else window.pmCloseCategoryDialogIfOpen?.()}});$("wishlistToggle")?.addEventListener("click",()=>{wishlistMode=!wishlistMode;updateWishlistButton();loadProducts({resetPage:true});$("products").scrollIntoView({behavior:"smooth"})});
+$("bikeSelectorOpen")?.addEventListener("click",openBikeSelector);$("bikeSelectorBack")?.addEventListener("click",closeBikeSelector);$("bikeSelectorManageOpen")?.addEventListener("click",openBikeSelectorManagers);$("bikeSelectorManageClose")?.addEventListener("click",closeBikeSelectorManagers);$("bikeBrandForm")?.addEventListener("submit",saveBikeSelectorBrand);$("bikeModelInlineForm")?.addEventListener("submit",saveBikeSelectorModel);$("bikeBrandReset")?.addEventListener("click",resetBikeBrandForm);$("bikeModelInlineReset")?.addEventListener("click",resetBikeInlineModelForm);$("bikeSelectorSearch")?.addEventListener("input",e=>{bikeSelectorQuery=e.target.value;$("bikeSelectorClear").hidden=!bikeSelectorQuery;renderBikeSelectorOptions()});$("bikeSelectorClear")?.addEventListener("click",()=>{$("bikeSelectorSearch").value="";bikeSelectorQuery="";$("bikeSelectorClear").hidden=true;renderBikeSelectorOptions();$("bikeSelectorSearch").focus()});document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("bikeSelectorScreen")?.hidden)closeBikeSelector();else window.pmCloseCategoryDialogIfOpen?.()}});$("savedProductsOpen")?.addEventListener("click",()=>{wishlistMode=!wishlistMode;activeCategory="সব";if($("bikeFilter"))$("bikeFilter").value="";if($("bikeSelectorCurrent"))$("bikeSelectorCurrent").textContent="সব বাইকের পার্টস";if($("search"))$("search").value="";document.querySelectorAll("[data-category]").forEach(button=>button.classList.toggle("active",button.dataset.category==="সব"));updateSavedProductsButton();loadProducts({resetPage:true});$("products")?.scrollIntoView({behavior:"smooth"});});
 document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.category;document.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("active",x===b));loadProducts({resetPage:true})});
 $("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("overlay").onclick=()=>{closeCart();document.querySelectorAll(".modal.show").forEach(m=>hideModal(m.id))};
 $("checkoutOpen").onclick=()=>{if(!checkoutItems().length){toast("কার্ট খালি");return}showModal("checkoutModal")};
@@ -1115,8 +1113,8 @@ document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>setAdminT
 document.querySelectorAll("[data-go-tab]").forEach(b=>b.onclick=()=>setAdminTab(b.dataset.goTab));
 document.querySelectorAll("[data-order-filter]").forEach(b=>b.onclick=()=>{adminOrderFilter=b.dataset.orderFilter;document.querySelectorAll("[data-order-filter]").forEach(x=>x.classList.toggle("active",x===b));renderAdminOrders()});
 $("settingsLogout").onclick=$("mobileLogoutBtn").onclick=$("logoutBtn").onclick=async()=>{await db.auth.signOut();currentUser=null;await updateAdminView();await syncBikeSelectorAdminAccess()};
-$("wishlistClear")?.addEventListener("click",clearWishlist);$("compareOpen")?.addEventListener("click",openCompare);$("compareClose")?.addEventListener("click",()=>$("compareModal").hidden=true);$("compareModal")?.addEventListener("click",e=>{if(e.target===$("compareModal"))$("compareModal").hidden=true});$("compareClear")?.addEventListener("click",()=>{compareIds=[];localStorage.removeItem(previewStorageKey("pm_compare"));renderProducts();renderCompareTray()});
-$("year").textContent=new Date().getFullYear();renderCart();renderCouponSummary();updateWishlistButton();syncBikeSelectorAdminAccess();Promise.all([loadCategories(),loadProducts()]);
+$("compareOpen")?.addEventListener("click",openCompare);$("compareClose")?.addEventListener("click",()=>$("compareModal").hidden=true);$("compareModal")?.addEventListener("click",e=>{if(e.target===$("compareModal"))$("compareModal").hidden=true});$("compareClear")?.addEventListener("click",()=>{compareIds=[];localStorage.removeItem(previewStorageKey("pm_compare"));renderProducts();renderCompareTray()});
+$("year").textContent=new Date().getFullYear();renderCart();renderCouponSummary();updateSavedProductsButton();syncBikeSelectorAdminAccess();Promise.all([loadCategories(),loadProducts()]);
 
 let storeWhatsAppPhone = "8801954191730";
 async function loadStoreBranding(){
