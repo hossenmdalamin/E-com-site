@@ -500,9 +500,11 @@
     wrap.setAttribute("role","group");
     wrap.setAttribute("aria-label","Language");
     wrap.innerHTML='<button type="button" id="pmLanguageBn" aria-pressed="true">বাংলা</button><span aria-hidden="true"></span><button type="button" id="pmLanguageEn" aria-pressed="false">EN</button>';
+    const quickActions=document.querySelector(".header-quick-actions");
     const topline=document.querySelector(".topline");
     const adminHost=document.getElementById("adminLanguageHost");
-    if(topline)topline.appendChild(wrap);
+    if(quickActions)quickActions.prepend(wrap);
+    else if(topline)topline.appendChild(wrap);
     else if(adminHost)adminHost.appendChild(wrap);
     else{wrap.classList.add("pm-language-floating");document.body.appendChild(wrap)}
     wrap.querySelector("#pmLanguageBn").addEventListener("click",()=>apply("bn"));
