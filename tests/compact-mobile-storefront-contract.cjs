@@ -19,6 +19,10 @@ assert.match(index,/class="topline-message">ঢাকাসহ সারা দ�
 assert.match(index,/class="topline-contact-actions"[\s\S]*?class="topline-whatsapp"[\s\S]*?class="topline-call"[\s\S]*?class="topline-phone">01954 191730/);
 assert.match(headerContactCss,/\.topline\{[^}]*justify-content:center!important/,"Delivery text, WhatsApp, call and phone must be centered as one group.");
 assert.match(headerContactCss,/\.topline-message\{[^}]*flex:0 1 auto!important/,"Delivery text must not stretch to the left edge independently.");
+assert.match(headerContactCss,/\.topline-message\{[^}]*font-size:clamp\(10px,2\.6vw,14px\)!important/,"Delivery announcement text must use the larger responsive size.");
+assert.match(headerContactCss,/\.topline-phone\{[^}]*font-size:clamp\(10px,2\.8vw,14px\)!important/,"Support phone number must use the larger responsive size.");
+assert.match(headerContactCss,/@media\(max-width:650px\)[\s\S]*?\.topline-message\{font-size:clamp\(9px,2\.5vw,12px\)!important\}/,"Delivery text must remain enlarged on mobile.");
+
 assert.match(headerContactCss,/\.topline-contact-actions\{[^}]*justify-content:center!important/,"Contact actions must be centered and evenly spaced.");
 
 assert.match(index,/class="pm-mobile-bottom-nav"/);
