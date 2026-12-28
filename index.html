@@ -30,11 +30,11 @@
   <link rel="stylesheet" href="./styles.css?v=impeccable-polish-v1&cleanup=2&fullimage=2&pushui=2">
 <link rel="stylesheet" href="./theme-customization.css?v=topline-background-fix-v1&fullimage=2">
   <link rel="stylesheet" href="./language.css?v=strict-bilingual-v2">
-  <link rel="stylesheet" href="./header-contact-layout.css?v=header-contact-v4">
+  <link rel="stylesheet" href="./header-contact-layout.css?v=header-contact-v5">
   <link rel="stylesheet" href="./saved-products.css?v=saved-products-v1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config-loader.js"></script>
-<script src="./theme-engine.js?v=individual-button-studio-v1&fullimage=2"></script>
+<script src="./theme-engine.js?v=individual-button-studio-v1&fullimage=2&headertoggle=1"></script>
   <script src="./i18n.js?v=bilingual-stable-v5&pushui=3"></script>
 </head>
 <body>
@@ -52,10 +52,11 @@
   </div>
   <header class="site-header">
     <a class="brand" href="./" id="siteBrand"><span class="brand-mark" id="brandMark">PM</span><img class="brand-logo" id="siteLogo" alt="PARTS MARKET logo" hidden><span><b id="siteBrandName">PARTS MARKET</b><small>RIDE • UPGRADE • REPEAT</small></span></a>
-    <div class="header-quick-actions" aria-label="ভাষা, নোটিফিকেশন, সংরক্ষিত পণ্য ও কার্ট">
+    <div class="header-quick-actions" aria-label="ভাষা, নোটিফিকেশন, সংরক্ষিত পণ্য, কার্ট ও থিম">
       <button type="button" id="productPushBell" class="push-bell-button" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" aria-haspopup="dialog" aria-controls="productPushModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" id="savedProductsOpen" class="saved-products-open" aria-label="সংরক্ষিত পণ্য" title="সংরক্ষিত পণ্য" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.75 3.75h10.5A1.75 1.75 0 0 1 19 5.5v15l-7-4.25-7 4.25v-15a1.75 1.75 0 0 1 1.75-1.75Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
       <button class="cart-open" id="cartOpen" type="button" aria-label="কার্ট খুলুন"><span class="cart-word">কার্ট</span><span id="cartCount">0</span></button>
+      <button type="button" id="storeThemeToggle" class="store-theme-toggle" aria-label="থিম পরিবর্তন করুন" title="থিম পরিবর্তন করুন" aria-pressed="false" data-theme-mode="dark"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="theme-bulb-glass" d="M12 2.5a6.6 6.6 0 0 0-3.8 12c.8.55 1.25 1.25 1.45 2.5h4.7c.2-1.25.65-1.95 1.45-2.5a6.6 6.6 0 0 0-3.8-12Z"/><path class="theme-bulb-base" d="M9.7 18.4h4.6M10.3 20.7h3.4"/><path class="theme-bulb-rays" d="M12 1v1.2M4.5 4.5l.9.9M1.5 10h1.3M20.3 10h1.3M18.6 4.5l-.9.9"/></svg></button>
     </div>
     <div class="search-wrap"><span class="search-symbol" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="পার্টস বা বাইক মডেল খুঁজুন..."><button id="searchBtn" aria-label="Search">খুঁজুন</button></div>
     <div class="store-filters"><button type="button" id="bikeSelectorOpen" class="bike-selector-open" aria-haspopup="dialog" aria-controls="bikeSelectorScreen"><span>🏍️ <b id="bikeSelectorCurrent">সব বাইকের পার্টস</b></span><span aria-hidden="true">⌄</span></button><select id="bikeFilter" class="bike-filter-native" aria-hidden="true" tabindex="-1"><option value="">সব বাইকের পার্টস</option></select></div>
@@ -78,15 +79,10 @@
       </a>
     </div>
   </div>
-  <div class="top-links-theme-strip" aria-label="সোশ্যাল মিডিয়া ও থিম">
+  <div class="top-links-theme-strip" aria-label="সোশ্যাল মিডিয়া">
     <div class="top-social-strip" aria-label="সোশ্যাল মিডিয়া লিংক">
       <span class="social-links-label">Social media links:</span>
       <div class="social-links top-social-links" id="socialLinks" aria-label="Facebook, TikTok ও YouTube লিংক"></div>
-    </div>
-    <div class="pm-theme-switcher" role="group" aria-label="ওয়েবসাইটের থিম নির্বাচন">
-      <span class="theme-switcher-label">theme :</span>
-      <button type="button" data-store-theme="light" aria-label="Light theme" title="Light theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <button type="button" data-store-theme="dark" aria-label="Dark theme" title="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" fill="currentColor"/></svg></button>
     </div>
   </div>
   <div id="siteNewsTicker" class="site-news-ticker" hidden></div>

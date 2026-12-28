@@ -4,6 +4,7 @@ const vm=require("node:vm");
 const index=fs.readFileSync("index.html","utf8");
 const app=fs.readFileSync("app.js","utf8");
 const css=fs.readFileSync("styles.css","utf8");
+const headerLayout=fs.readFileSync("header-contact-layout.css","utf8");
 const sw=fs.readFileSync("sw.js","utf8");
 
 for(const id of ["whatsappContactLink","callContactLink","socialLinks","mobileHomeOpen","mobileCatalogueOpen","mobileSearchOpen","mobileCartOpen","mobileAccountOpen"]){
@@ -41,13 +42,10 @@ assert.match(css,/\.top-contact-strip\{[\s\S]*?position:static/);
 assert.doesNotMatch(css,/\.top-contact-strip\{[^}]*position:fixed/);
 assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(css,/\.contact-action-links\{[^}]*width:100%/);
-assert.match(index,/class="top-links-theme-strip"[\s\S]*?class="top-social-strip"[\s\S]*?Social media links:[\s\S]*?class="pm-theme-switcher"/);
-assert.match(index,/class="theme-switcher-label">theme :<\/span>[\s\S]*?data-store-theme="light"[\s\S]*?aria-label="Light theme"/);
-assert.match(index,/data-store-theme="dark"[\s\S]*?aria-label="Dark theme"/);
-assert.doesNotMatch(index,/data-store-theme="cyber"|Cyber Racing|>THEME</);
-assert.match(css,/\.top-links-theme-strip\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-assert.match(css,/\.top-links-theme-strip>\.top-social-strip\{[\s\S]*?border-right:1px solid var\(--line\)/);
-assert.match(css,/\.top-links-theme-strip>\.pm-theme-switcher\{[\s\S]*?width:100%/);
+assert.match(index,/class="top-links-theme-strip"[^>]*aria-label="সোশ্যাল মিডিয়া"[\s\S]*?class="top-social-strip"[\s\S]*?Social media links:[\s\S]*?id="socialLinks"/);
+assert.doesNotMatch(index,/class="pm-theme-switcher"|data-store-theme="light"|data-store-theme="dark"/,"Theme selection must be consolidated into the header.");
+assert.match(css,/\.top-links-theme-strip\{grid-template-columns:minmax\(0,1fr\)!important\}/);
+assert.match(css,/\.top-links-theme-strip>\.top-social-strip\{border-right:0!important;padding-right:0!important\}/);
 assert.match(css,/gap:clamp\(8px,2vw,14px\)/);
 assert.match(css,/gap:16px !important/);
 assert.match(css,/column-gap:16px !important/);
@@ -56,7 +54,7 @@ assert.match(css,/#socialLinks \.social-icon-link\.facebook\{[\s\S]*?background:
 assert.match(css,/#socialLinks \.social-icon-link\.tiktok\{[\s\S]*?background:#000/);
 assert.match(css,/Rectangular social brand tiles and theme icon controls/);
 assert.match(css,/\.top-links-theme-strip #socialLinks \.social-icon-link\{[\s\S]*?height:28px;[\s\S]*?border-radius:6px !important/);
-assert.match(css,/\.top-links-theme-strip \.pm-theme-switcher button\{[\s\S]*?height:28px;[\s\S]*?border-radius:6px !important/);
+assert.match(headerLayout,/store-theme-toggle\[data-theme-mode="light"\][\s\S]*?theme-bulb-rays/);
 assert.match(css,/@media\(max-width:760px\)[\s\S]*?height:27px/);
 assert.match(css,/@media\(max-width:380px\)[\s\S]*?height:25px/);
 assert.match(app,/#25F4EE/);
@@ -131,7 +129,7 @@ assert.deepEqual(variantPriceGroups,[
 ],"Colors with equal numeric prices must share one group, preserving their original order.");
 assert.equal(sortContext.groupVariantPricesByPrice([{name:"Red",price:200},{name:"Blue",price:200}]).length,1,"Equal-priced colors must remain one group.");
 assert.match(app,/variantPriceGroups\.map\(group=>`<span class="variant-price-group">/,"Each distinct price group must render as its own display line.");
-assert.match(sw,/parts-market-pwa-theme-center-v23/);
+assert.match(sw,/parts-market-pwa-theme-center-v24/);
 assert.match(index,/styles\.css\?v=impeccable-polish-v1/);
 assert.ok(index.includes("app.js?v=browser-push-v1"));
 assert.ok(index.includes("sw.js?v=browser-push-v1"));

@@ -2072,3 +2072,8 @@ p,li{line-height:1.65}
 .push-notification-enable:disabled{opacity:.65;cursor:wait}
 .push-notification-footnote{display:block;margin-top:13px;color:#8996a6;font-size:11px;line-height:1.6}
 @media(max-width:650px){.push-bell-button{width:36px;height:36px;border-radius:9px}.site-header>nav{gap:6px}.cart-open{gap:6px;padding:8px 9px}.push-notification-card{padding:28px 20px 21px}.push-notification-card h2{font-size:19px}}
+
+
+/* Theme switching lives in the header; keep the social strip full width. */
+.top-links-theme-strip{grid-template-columns:minmax(0,1fr)!important}
+.top-links-theme-strip>.top-social-strip{border-right:0!important;padding-right:0!important}
