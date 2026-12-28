@@ -11,7 +11,7 @@ assert.match(index,/class="header-quick-actions"[^>]*>[\s\S]*?id="productPushBel
 assert.match(index,/id="savedProductsOpen"[^>]*aria-label="সংরক্ষিত পণ্য"[^>]*title="সংরক্ষিত পণ্য"/);
 assert.doesNotMatch(index,/id="wishlistToggle"|id="wishlistClear"/,"Old wishlist filter controls must be removed.");
 assert.match(index,/id="productSectionTitle"/);
-assert.match(headerCss,/\.header-quick-actions\{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/,"Header actions must use four equal columns.");
+assert.match(headerCss,/\.header-quick-actions\{[^}]*grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/,"Header actions must use five equal columns.");
 assert.match(headerCss,/\.header-quick-actions>#pmLanguageSwitcher,.header-quick-actions>.push-bell-button,.header-quick-actions>.saved-products-open,.header-quick-actions>.cart-open,.header-quick-actions>.store-theme-toggle\{[^}]*height:46px!important/);
 assert.match(app,/function updateSavedProductsButton\(/);
 assert.match(app,/p_wishlist_only:wishlistMode/,"Saved Products view must reuse the existing server-side wishlist filter.");
@@ -24,5 +24,5 @@ assert.match(app,/savedProductsOpen[\s\S]*?wishlistMode=!wishlistMode/,"The head
 assert.match(savedCss,/\.product-save-row \.wishlist-heart\{[^}]*position:static!important/);
 assert.match(savedCss,/\.product-save-row \.wishlist-heart\{[^}]*width:44px!important/);
 assert.match(sw,/saved-products\.css\?v=saved-products-v1/);
-assert.match(sw,/parts-market-pwa-theme-center-v23/);
+assert.match(sw,/parts-market-pwa-theme-center-v24/);
 console.log("Saved Products header and product bookmark contract checks passed.");

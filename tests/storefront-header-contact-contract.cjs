@@ -15,7 +15,7 @@ assert.equal((index.match(/id="cartOpen"/g)||[]).length,1,"Header cart button mu
 assert.match(language,/const quickActions=document\.querySelector\("\.header-quick-actions"\)/);
 assert.match(language,/if\(quickActions\)quickActions\.prepend\(wrap\)/);
 assert.match(css,/\.topline\{[\s\S]*?width:100vw!important/);
-assert.match(css,/\.header-quick-actions\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+assert.match(css,/\.header-quick-actions\{[\s\S]*?grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 assert.match(css,/\.header-quick-actions>#pmLanguageSwitcher,[\s\S]*?height:46px!important/);
 assert.match(css,/@media\(max-width:650px\)[\s\S]*?\.site-header>nav\{display:none!important\}/);
 console.log("Storefront delivery and header contact contract checks passed.");
