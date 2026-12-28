@@ -30,6 +30,7 @@ on:
       - "header-contact-layout.css"
       - "saved-products.css"
       - "tests/saved-products-contract.cjs"
+      - "tests/header-theme-toggle-contract.cjs"
       - "tests/storefront-header-contact-contract.cjs"
       - "image-optimizer.js"
       - "product-media-cleanup.js"
@@ -84,6 +85,7 @@ on:
       - "header-contact-layout.css"
       - "saved-products.css"
       - "tests/saved-products-contract.cjs"
+      - "tests/header-theme-toggle-contract.cjs"
       - "tests/storefront-header-contact-contract.cjs"
       - "image-optimizer.js"
       - "product-media-cleanup.js"
@@ -170,6 +172,8 @@ jobs:
         run: node tests/storefront-header-contact-contract.cjs
       - name: Run Saved Products bookmark contract checks
         run: node tests/saved-products-contract.cjs
+      - name: Run header theme bulb toggle contract checks
+        run: node tests/header-theme-toggle-contract.cjs
       - name: Run mobile admin navigation scroll contract checks
         run: node tests/admin-nav-scroll-contract.cjs
       - name: Run SEO, product sharing, performance and backup contract checks

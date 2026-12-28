@@ -9,7 +9,7 @@ assert.match(index,/ঢাকাসহ সারা দেশে ডেলিভ
 assert.match(index,/class="topline-icon-link topline-whatsapp" href="https:\/\/wa\.me\/8801954191730"/);
 assert.match(index,/class="topline-icon-link topline-call" href="tel:\+8801954191730"/);
 assert.match(index,/class="topline-phone">01954 191730/);
-assert.match(index,/class="header-quick-actions"[\s\S]*?id="productPushBell"[\s\S]*?id="cartOpen"/);
+assert.match(index,/class="header-quick-actions"[\s\S]*?id="productPushBell"[\s\S]*?id="cartOpen"[\s\S]*?id="storeThemeToggle"/);
 assert.equal((index.match(/id="productPushBell"/g)||[]).length,1,"Notification button must exist once.");
 assert.equal((index.match(/id="cartOpen"/g)||[]).length,1,"Header cart button must exist once.");
 assert.match(language,/const quickActions=document\.querySelector\("\.header-quick-actions"\)/);

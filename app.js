@@ -1159,6 +1159,10 @@ function applyStoreTheme(theme,persist=true){
  document.querySelectorAll("[data-store-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeTheme===fallback)));
 }
 document.querySelectorAll("[data-store-theme]").forEach(button=>button.addEventListener("click",()=>applyStoreTheme(button.dataset.storeTheme,true)));
+ document.getElementById("storeThemeToggle")?.addEventListener("click",()=>{
+  const current=window.PMThemeStore?.getCurrentMode?.()||document.body?.dataset.storeTheme||"dark";
+  applyStoreTheme(current==="light"?"dark":"light",true);
+ });
 try{
  const saved=localStorage.getItem(previewStorageKey("pm_store_theme_override"));
  const defaultMode=window.PMThemeStore?.getPublishedConfig()?.defaultMode||"dark";

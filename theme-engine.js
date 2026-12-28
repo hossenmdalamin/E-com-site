@@ -382,6 +382,12 @@
       button.setAttribute("aria-pressed", String(button.dataset.storeTheme === effectiveMode));
     });
     activeMode = effectiveMode;
+    const headerThemeToggle = document.getElementById("storeThemeToggle");
+    if (headerThemeToggle) {
+      headerThemeToggle.dataset.themeMode = effectiveMode;
+      headerThemeToggle.setAttribute("aria-pressed", String(effectiveMode === "light"));
+      headerThemeToggle.title = effectiveMode === "light" ? "Light theme" : "Dark theme";
+    }
   }
 
   function applyButtonLayout(theme){
