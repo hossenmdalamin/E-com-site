@@ -1,4 +1,4 @@
-const CACHE_NAME = "parts-market-pwa-theme-center-v21";
+const CACHE_NAME = "parts-market-pwa-theme-center-v22";
 const APP_SHELL = [
   "./index.html",
   "./track.html",
@@ -9,7 +9,7 @@ const APP_SHELL = [
   "./icon.svg",
   "./i18n.js?v=bilingual-stable-v4",
   "./language.css?v=strict-bilingual-v2",
-  "./header-contact-layout.css?v=header-contact-v2",
+  "./header-contact-layout.css?v=header-contact-v3",
   "./theme-engine.js?v=advanced-theme-center-v3&fullimage=2",
   "./theme-customization.css?v=topline-background-fix-v1&fullimage=2",
   "./image-optimizer.js?v=image-opt-v2",
