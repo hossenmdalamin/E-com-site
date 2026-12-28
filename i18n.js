@@ -5,7 +5,7 @@
   const translations={
     "হোম":"Home","হোমপেজ":"Home","শপ":"Shop","সব পণ্য":"All Products","সব পণ্য দেখুন":"View All Products",
     "ক্যাটাগরি":"Categories","ক্যাটাগরিসমূহ":"Categories","অর্ডার ট্র্যাক":"Track Order","অর্ডার ট্র্যাকিং":"Order Tracking",
-    "অর্ডার ট্র্যাক করুন":"Track Your Order","কার্ট":"Cart","কার্ট দেখুন":"View Cart","খুঁজুন":"Search",
+    "অর্ডার ট্র্যাক করুন":"Track Your Order","কার্ট":"Cart","কার্ট দেখুন":"View Cart","সংরক্ষিত পণ্য":"Saved Products","সংরক্ষিত পণ্য দেখানো হচ্ছে":"Saved Products are open","সংরক্ষিত পণ্যে যোগ করুন":"Save to Saved Products","সংরক্ষিত পণ্য থেকে সরান":"Remove from Saved Products","এখনো কোনো সংরক্ষিত পণ্য নেই। পণ্যের বুকমার্ক আইকনে ট্যাপ করে এখানে যোগ করুন।":"No saved products yet. Tap a product bookmark to add it here.","আপনার সংরক্ষিত পণ্যগুলো এখানে পাবেন।":"Your saved products will appear here.","খুঁজুন":"Search",
     "পার্টস, এক্সেসরিজ বা বাইক মডেল খুঁজুন...":"Search parts, accessories or bike models...",
     "বাইকের মডেল লিখুন...":"Enter bike model...","সব বাইকের পার্টস":"Parts for All Bikes",
     "সব":"All","সাজান:":"Sort by:","পণ্য সাজান":"Sort products","ডিফল্ট":"Default","দাম: কম থেকে বেশি":"Price: Low to High","দাম: বেশি থেকে কম":"Price: High to Low","নতুন পণ্য আগে":"Newest First","পুরোনো পণ্য আগে":"Oldest First","নাম: A থেকে Z":"Name: A to Z","নাম: Z থেকে A":"Name: Z to A","পছন্দের পণ্য":"Wishlist","তালিকা খালি করুন":"Clear List","বাইক নির্বাচন":"Select Bike",

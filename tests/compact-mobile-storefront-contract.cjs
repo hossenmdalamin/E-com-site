@@ -16,7 +16,7 @@ assert.match(index,/class="top-contact-strip"[\s\S]*?class="contact-action-links
 const headerContactCss=fs.readFileSync("header-contact-layout.css","utf8");
 assert.match(index,/class="topline"[^>]*aria-label="ডেলিভারি ও অর্ডার সহায়তা"/);
 assert.match(index,/class="topline-message">ঢাকাসহ সারা দেশে ডেলিভারি • অর্ডার সহায়তা:/);
-assert.match(index,/class="topline-contact-actions"[\s\S]*?class="topline-whatsapp"[\s\S]*?class="topline-call"[\s\S]*?class="topline-phone">01954 191730/);
+assert.match(index,/class="topline-contact-actions"[\s\S]*?class="topline-icon-link topline-whatsapp"[\s\S]*?class="topline-icon-link topline-call"[\s\S]*?class="topline-phone">01954 191730/);
 assert.match(headerContactCss,/\.topline\{[^}]*justify-content:center!important/,"Delivery text, WhatsApp, call and phone must be centered as one group.");
 assert.match(headerContactCss,/\.topline-message\{[^}]*flex:0 1 auto!important/,"Delivery text must not stretch to the left edge independently.");
 assert.match(headerContactCss,/\.topline-message\{[^}]*font-size:clamp\(10px,2\.6vw,14px\)!important/,"Delivery announcement text must use the larger responsive size.");
@@ -24,6 +24,9 @@ assert.match(headerContactCss,/\.topline-phone\{[^}]*font-size:clamp\(10px,2\.8v
 assert.match(headerContactCss,/@media\(max-width:650px\)[\s\S]*?\.topline-message\{font-size:clamp\(9px,2\.5vw,12px\)!important\}/,"Delivery text must remain enlarged on mobile.");
 
 assert.match(headerContactCss,/\.topline-contact-actions\{[^}]*justify-content:center!important/,"Contact actions must be centered and evenly spaced.");
+assert.match(index,/saved-products\.css\?v=saved-products-v1/,"Storefront must load Saved Products styles.");
+assert.match(index,/id="savedProductsOpen"/,"Storefront header must expose the Saved Products icon.");
+assert.doesNotMatch(index,/id="wishlistToggle"|id="wishlistClear"/,"Old wishlist controls must be removed from the filter row.");
 
 assert.match(index,/class="pm-mobile-bottom-nav"/);
 assert.match(app,/class="pm-category-quick-nav"/);
@@ -128,7 +131,7 @@ assert.deepEqual(variantPriceGroups,[
 ],"Colors with equal numeric prices must share one group, preserving their original order.");
 assert.equal(sortContext.groupVariantPricesByPrice([{name:"Red",price:200},{name:"Blue",price:200}]).length,1,"Equal-priced colors must remain one group.");
 assert.match(app,/variantPriceGroups\.map\(group=>`<span class="variant-price-group">/,"Each distinct price group must render as its own display line.");
-assert.match(sw,/parts-market-pwa-theme-center-v21/);
+assert.match(sw,/parts-market-pwa-theme-center-v23/);
 assert.match(index,/styles\.css\?v=impeccable-polish-v1/);
 assert.ok(index.includes("app.js?v=browser-push-v1"));
 assert.ok(index.includes("sw.js?v=browser-push-v1"));

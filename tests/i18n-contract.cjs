@@ -8,12 +8,12 @@ const pages = ["index.html", "product.html", "track.html", "admin.html", "live-p
 for (const page of pages) {
   const html = fs.readFileSync(page, "utf8");
   assert.match(html, /lang="bn-BD"/, page + " must declare the Bangladesh Bengali locale");
-  assert.match(html, /i18n\.js\?v=bilingual-stable-v4/, page + " must load the same language-engine version");
+  assert.match(html, /i18n\.js\?v=bilingual-stable-v5/, page + " must load the same language-engine version");
 }
 
 const sw = fs.readFileSync("sw.js", "utf8");
-assert.match(sw, /parts-market-pwa-theme-center-v20/);
-assert.match(sw, /i18n\.js\?v=bilingual-stable-v4/);
+assert.match(sw, /parts-market-pwa-theme-center-v23/);
+assert.match(sw, /i18n\.js\?v=bilingual-stable-v5/);
 assert.match(sw, /language\.css/);
 assert.match(sw, /image-optimizer\.js\?v=image-opt-v2/);
 
@@ -108,10 +108,13 @@ assert.equal(api.t("Delivered"), "ডেলিভারি সম্পন্ন
 assert.equal(api.t("Cancelled"), "বাতিল");
 assert.equal(api.t("All rights reserved."), "সর্বস্বত্ব সংরক্ষিত।");
 assert.equal(api.t("Categories"), "ক্যাটাগরি");
+assert.equal(api.t("সংরক্ষিত পণ্য"), "সংরক্ষিত পণ্য");
 assert.ok(!api.t("Small").includes("সব"), "The English word Small must not be corrupted by a match for All");
 assert.ok(!api.t("small-print").includes("small-সব"), "Substring matches must not alter a larger token");
 
 api.setLanguage("en");
+assert.equal(api.t("সংরক্ষিত পণ্য"), "Saved Products");
+assert.equal(api.t("সংরক্ষিত পণ্যে যোগ করুন"), "Save to Saved Products");
 assert.equal(api.t("ঢাকাসহ সারা দেশে ডেলিভারি • অর্ডার সহায়তা:"), "Delivery across Bangladesh • Order support:");
 assert.equal(api.t("সাজান:"), "Sort by:");
 assert.equal(api.t("পণ্য সাজান"), "Sort products");
