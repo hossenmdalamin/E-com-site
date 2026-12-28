@@ -24,7 +24,7 @@ assert.match(headerContactCss,/\.topline-phone\{[^}]*font-size:clamp\(10px,2\.8v
 assert.match(headerContactCss,/@media\(max-width:650px\)[\s\S]*?\.topline-message\{font-size:clamp\(9px,2\.5vw,12px\)!important\}/,"Delivery text must remain enlarged on mobile.");
 
 assert.match(headerContactCss,/\.topline-contact-actions\{[^}]*justify-content:center!important/,"Contact actions must be centered and evenly spaced.");
-assert.match(index,/saved-products\.css\\?v=saved-products-v1/,"Storefront must load Saved Products styles.");
+assert.match(index,/saved-products\.css\?v=saved-products-v1/,"Storefront must load Saved Products styles.");
 assert.match(index,/id="savedProductsOpen"/,"Storefront header must expose the Saved Products icon.");
 assert.doesNotMatch(index,/id="wishlistToggle"|id="wishlistClear"/,"Old wishlist controls must be removed from the filter row.");
 
