@@ -24,5 +24,5 @@ assert.match(app,/savedProductsOpen[\s\S]*?wishlistMode=!wishlistMode/,"The head
 assert.match(savedCss,/\.product-save-row \.wishlist-heart\{[^}]*position:static!important/);
 assert.match(savedCss,/\.product-save-row \.wishlist-heart\{[^}]*width:44px!important/);
 assert.match(sw,/saved-products\.css\?v=saved-products-v1/);
-assert.match(sw,/parts-market-pwa-theme-center-v24/);
+assert.match(sw,/parts-market-pwa-theme-center-v25/);
 console.log("Saved Products header and product bookmark contract checks passed.");

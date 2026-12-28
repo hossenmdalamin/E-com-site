@@ -24,7 +24,7 @@ assert.match(app,/getElementById\("storeThemeToggle"\)\?\.addEventListener/);
 assert.match(app,/applyStoreTheme\(current==="light"\?"dark":"light",true\)/);
 assert.match(engine,/headerThemeToggle\.dataset\.themeMode = effectiveMode/);
 assert.match(engine,/headerThemeToggle\.setAttribute\("aria-pressed", String\(effectiveMode === "light"\)\)/);
-assert.match(sw,/parts-market-pwa-theme-center-v24/);
+assert.match(sw,/parts-market-pwa-theme-center-v25/);
 assert.match(sw,/header-contact-layout\.css\?v=header-contact-v5/);
 assert.match(sw,/theme-engine\.js\?v=individual-button-studio-v1[^"]*headertoggle=1/);
 assert.match(styles,/top-links-theme-strip>\.top-social-strip\{border-right:0!important;padding-right:0!important/);

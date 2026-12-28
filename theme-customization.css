@@ -513,3 +513,48 @@ body[data-pm-theme="true"] [data-pm-button-theme][data-pm-button-theme][aria-dis
 /* Published theme: full product images, capped by the owner's setting. */
 body[data-pm-theme="true"] .product-image{height:auto!important;min-height:0!important;aspect-ratio:auto!important;max-height:var(--pm-product-image-max-height,480px)!important;padding:0!important}
 body[data-pm-theme="true"] .product-image img{width:100%!important;height:auto!important;max-height:var(--pm-product-image-max-height,480px)!important;object-fit:contain!important;object-position:center!important;aspect-ratio:auto!important}
+
+
+/* Header quick actions now participate in the published Global Buttons theme. */
+body[data-pm-theme="true"] .header-quick-actions > .push-bell-button,
+body[data-pm-theme="true"] .header-quick-actions > .saved-products-open,
+body[data-pm-theme="true"] .header-quick-actions > .store-theme-toggle,
+body[data-pm-theme="true"] .header-quick-actions > .cart-open {
+  background: var(--pm-action-gradient, var(--pm-action)) !important;
+  border-color: var(--pm-action) !important;
+  box-shadow: var(--pm-button-shadow, none) !important;
+  border-radius: var(--pm-button-radius, 10px) !important;
+  min-height: var(--pm-button-height, 44px) !important;
+  transition-duration: var(--pm-motion-speed, .22s) !important;
+}
+body[data-pm-theme="true"] .header-quick-actions > .push-bell-button,
+body[data-pm-theme="true"] .header-quick-actions > .saved-products-open {
+  color: var(--pm-action-text, #fff) !important;
+  border-width: var(--pm-button-border-width, 1px) !important;
+}
+body[data-pm-theme="true"] .header-quick-actions > .push-bell-button:hover,
+body[data-pm-theme="true"] .header-quick-actions > .saved-products-open:hover,
+body[data-pm-theme="true"] .header-quick-actions > .cart-open:hover {
+  background: var(--pm-action) !important;
+  border-color: var(--pm-action) !important;
+}
+body[data-pm-theme="true"] .header-quick-actions #pmLanguageSwitcher button {
+  min-height: var(--pm-button-height, 44px) !important;
+  border: var(--pm-button-border-width, 1px) solid var(--pm-action) !important;
+  border-radius: var(--pm-button-radius, 10px) !important;
+  background: var(--pm-action-gradient, var(--pm-action)) !important;
+  color: var(--pm-action-text, #fff) !important;
+  box-shadow: var(--pm-button-shadow, none) !important;
+  font-size: calc(10px * var(--pm-button-font-scale, 1)) !important;
+  transition-duration: var(--pm-motion-speed, .22s) !important;
+}
+body[data-pm-theme="true"] .header-quick-actions #pmLanguageSwitcher button[aria-pressed="true"],
+body[data-pm-theme="true"] .header-quick-actions #pmLanguageSwitcher button.active {
+  background: var(--pm-primary) !important;
+  border-color: var(--pm-primary) !important;
+  color: var(--pm-primary-text) !important;
+}
+body[data-pm-theme="true"] .header-quick-actions > .store-theme-toggle:hover {
+  background: var(--pm-action) !important;
+  border-color: var(--pm-action) !important;
+}
