@@ -16,7 +16,7 @@ assert.match(index,/class="top-contact-strip"[\s\S]*?class="contact-action-links
 const headerContactCss=fs.readFileSync("header-contact-layout.css","utf8");
 assert.match(index,/class="topline"[^>]*aria-label="ডেলিভারি ও অর্ডার সহায়তা"/);
 assert.match(index,/class="topline-message">ঢাকাসহ সারা দেশে ডেলিভারি • অর্ডার সহায়তা:/);
-assert.match(index,/class="topline-contact-actions"[\s\S]*?class="topline-whatsapp"[\s\S]*?class="topline-call"[\s\S]*?class="topline-phone">01954 191730/);
+assert.match(index,/class="topline-contact-actions"[\s\S]*?class="topline-icon-link topline-whatsapp"[\s\S]*?class="topline-icon-link topline-call"[\s\S]*?class="topline-phone">01954 191730/);
 assert.match(headerContactCss,/\.topline\{[^}]*justify-content:center!important/,"Delivery text, WhatsApp, call and phone must be centered as one group.");
 assert.match(headerContactCss,/\.topline-message\{[^}]*flex:0 1 auto!important/,"Delivery text must not stretch to the left edge independently.");
 assert.match(headerContactCss,/\.topline-message\{[^}]*font-size:clamp\(10px,2\.6vw,14px\)!important/,"Delivery announcement text must use the larger responsive size.");
