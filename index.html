@@ -30,18 +30,34 @@
   <link rel="stylesheet" href="./styles.css?v=impeccable-polish-v1&cleanup=2&fullimage=2&pushui=2">
 <link rel="stylesheet" href="./theme-customization.css?v=topline-background-fix-v1&fullimage=2">
   <link rel="stylesheet" href="./language.css?v=strict-bilingual-v2">
+  <link rel="stylesheet" href="./header-contact-layout.css?v=header-contact-v1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config-loader.js"></script>
 <script src="./theme-engine.js?v=individual-button-studio-v1&fullimage=2"></script>
-  <script src="./i18n.js?v=bilingual-stable-v3&pushui=3"></script>
+  <script src="./i18n.js?v=bilingual-stable-v4&pushui=3"></script>
 </head>
 <body>
-  <div class="topline"><span class="topline-message">ঢাকাসহ সারা বাংলাদেশে ডেলিভারি • অর্ডার সহায়তা: 01954 191730</span></div>
+  <div class="topline" aria-label="ডেলিভারি ও অর্ডার সহায়তা">
+    <span class="topline-message">ঢাকাসহ সারা দেশে ডেলিভারি • অর্ডার সহায়তা:</span>
+    <div class="topline-contact-actions" aria-label="সরাসরি যোগাযোগ">
+      <a class="topline-icon-link topline-whatsapp" href="https://wa.me/8801954191730" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ যোগাযোগ করুন" title="WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.1 0C5.56 0 .24 5.31.24 11.86c0 2.09.55 4.13 1.6 5.93L.14 24l6.37-1.67a11.83 11.83 0 0 0 5.58 1.42h.01c6.54 0 11.86-5.32 11.86-11.86 0-3.17-1.23-6.14-3.44-8.41ZM12.1 21.73a9.84 9.84 0 0 1-5.02-1.37l-.36-.21-3.78.99 1.01-3.69-.23-.38a9.84 9.84 0 1 1 8.38 4.66Zm5.4-7.38c-.3-.15-1.78-.88-2.06-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.96 1.18-.18.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5 0 1.48 1.08 2.9 1.23 3.1.15.2 2.12 3.23 5.14 4.53.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.3.18-1.43-.08-.12-.28-.2-.58-.35Z"/></svg>
+      </a>
+      <a class="topline-icon-link topline-call" href="tel:+8801954191730" aria-label="ফোনে সরাসরি কল করুন" title="সরাসরি কল">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.56 3.58.56.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.19 2.46.56 3.58.11.35.03.74-.24 1.01l-2.2 2.2Z"/></svg>
+      </a>
+      <strong class="topline-phone">01954 191730</strong>
+    </div>
+  </div>
   <header class="site-header">
     <a class="brand" href="./" id="siteBrand"><span class="brand-mark" id="brandMark">PM</span><img class="brand-logo" id="siteLogo" alt="PARTS MARKET logo" hidden><span><b id="siteBrandName">PARTS MARKET</b><small>RIDE • UPGRADE • REPEAT</small></span></a>
+    <div class="header-quick-actions" aria-label="ভাষা, নোটিফিকেশন ও কার্ট">
+      <button type="button" id="productPushBell" class="push-bell-button" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" aria-haspopup="dialog" aria-controls="productPushModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="cart-open" id="cartOpen" type="button" aria-label="কার্ট খুলুন"><span class="cart-word">কার্ট</span><span id="cartCount">0</span></button>
+    </div>
     <div class="search-wrap"><span class="search-symbol" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="পার্টস বা বাইক মডেল খুঁজুন..."><button id="searchBtn" aria-label="Search">খুঁজুন</button></div>
     <div class="store-filters"><button type="button" id="bikeSelectorOpen" class="bike-selector-open" aria-haspopup="dialog" aria-controls="bikeSelectorScreen"><span>🏍️ <b id="bikeSelectorCurrent">সব বাইকের পার্টস</b></span><span aria-hidden="true">⌄</span></button><select id="bikeFilter" class="bike-filter-native" aria-hidden="true" tabindex="-1"><option value="">সব বাইকের পার্টস</option></select><button type="button" id="wishlistToggle" class="wishlist-toggle" aria-pressed="false">♡ পছন্দের পণ্য <span id="wishlistCount">0</span></button><button type="button" id="wishlistClear" class="wishlist-clear" hidden>তালিকা খালি করুন</button></div>
-    <nav aria-label="প্রধান নেভিগেশন"><a href="#products">শপ</a><a href="#categories">ক্যাটাগরি</a><a href="./track.html">অর্ডার ট্র্যাক</a><button class="cart-open" id="cartOpen"><span class="cart-word">কার্ট</span><span id="cartCount">0</span></button><button type="button" id="productPushBell" class="push-bell-button" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" aria-haspopup="dialog" aria-controls="productPushModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav>
+    <nav aria-label="প্রধান নেভিগেশন"><a href="#products">শপ</a><a href="#categories">ক্যাটাগরি</a><a href="./track.html">অর্ডার ট্র্যাক</a></nav>
   </header>
 
   <div class="top-contact-strip" aria-label="যোগাযোগ ও গুরুত্বপূর্ণ লিংক">

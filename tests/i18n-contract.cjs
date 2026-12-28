@@ -3,17 +3,17 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const i18n = fs.readFileSync("i18n.js", "utf8");
-const pages = ["index.html", "product.html", "track.html", "admin.html"];
+const pages = ["index.html", "product.html", "track.html", "admin.html", "live-preview.html"];
 
 for (const page of pages) {
   const html = fs.readFileSync(page, "utf8");
   assert.match(html, /lang="bn-BD"/, page + " must declare the Bangladesh Bengali locale");
-  assert.match(html, /i18n\.js\?v=bilingual-stable-v3/, page + " must load the same language-engine version");
+  assert.match(html, /i18n\.js\?v=bilingual-stable-v4/, page + " must load the same language-engine version");
 }
 
 const sw = fs.readFileSync("sw.js", "utf8");
-assert.match(sw, /parts-market-pwa-theme-center-v19/);
-assert.match(sw, /i18n\.js\?v=bilingual-stable-v3/);
+assert.match(sw, /parts-market-pwa-theme-center-v20/);
+assert.match(sw, /i18n\.js\?v=bilingual-stable-v4/);
 assert.match(sw, /language\.css/);
 assert.match(sw, /image-optimizer\.js\?v=image-opt-v2/);
 
@@ -112,6 +112,7 @@ assert.ok(!api.t("Small").includes("সব"), "The English word Small must not b
 assert.ok(!api.t("small-print").includes("small-সব"), "Substring matches must not alter a larger token");
 
 api.setLanguage("en");
+assert.equal(api.t("ঢাকাসহ সারা দেশে ডেলিভারি • অর্ডার সহায়তা:"), "Delivery across Bangladesh • Order support:");
 assert.equal(api.t("সাজান:"), "Sort by:");
 assert.equal(api.t("পণ্য সাজান"), "Sort products");
 assert.equal(api.t("ডিফল্ট"), "Default");
