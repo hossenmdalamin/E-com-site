@@ -131,11 +131,26 @@ const readButtonTargets = source => {
 };
 const engineTargets = readButtonTargets(engine);
 const editorTargets = readButtonTargets(editor);
-assert.equal(engineTargets.length, 23, "expected 23 explicit storefront button targets including the three contact actions");
+assert.equal(engineTargets.length, 27, "expected 27 explicit storefront button targets including the new header quick actions");
 assert.deepEqual(editorTargets, engineTargets, "admin registry and storefront engine selectors must stay aligned");
 assert.match(engine, /buttonStyles:\s*\{\}/, "legacy theme defaults must remain valid without individual styles");
 assert.match(engine, /normalizeIndividualButtonStyle/);
 assert.match(engine, /applyIndividualButtonStyles/);
+for (const [id, selector] of [
+  ["header-notifications", "#productPushBell"],
+  ["header-saved-products", "#savedProductsOpen"],
+  ["header-language", "#pmLanguageSwitcher button"],
+  ["header-theme", "#storeThemeToggle"]
+]) {
+  const target = engineTargets.find(item => item.id === id);
+  assert.ok(target, "Missing new header Theme Settings target: " + id);
+  assert.equal(target.selector, selector, "Header target must match the live storefront control: " + id);
+  assert.ok(editorTargets.some(item => item.id === id && item.selector === selector), "Theme Studio must expose the same header target: " + id);
+}
+assert.match(css, /header-quick-actions[^\\n]*push-bell-button/);
+assert.match(css, /header-quick-actions[^\\n]*saved-products-open/);
+assert.match(css, /header-quick-actions[^\\n]*store-theme-toggle/);
+assert.match(css, /header-quick-actions #pmLanguageSwitcher button/);
 for (const id of ["contact-whatsapp", "contact-messenger", "contact-call"]) {
   assert.ok(engineTargets.some(target => target.id === id), "Missing storefront contact target: " + id);
   assert.ok(editorTargets.some(target => target.id === id), "Missing Theme Studio contact target: " + id);
