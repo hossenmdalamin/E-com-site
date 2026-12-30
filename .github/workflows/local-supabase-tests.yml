@@ -10,6 +10,9 @@ on:
       - "index.html"
       - "admin.html"
       - "product.html"
+      - "product.js"
+      - "styles.css"
+      - "theme-customization.css"
       - "track.html"
       - "tests/**"
       - "scripts/**"
@@ -23,6 +26,9 @@ on:
       - "index.html"
       - "admin.html"
       - "product.html"
+      - "product.js"
+      - "styles.css"
+      - "theme-customization.css"
       - "track.html"
       - "tests/**"
       - "scripts/**"
@@ -98,6 +104,9 @@ jobs:
           node --check scripts/create-local-admin.mjs
           bash -n scripts/start-local-supabase.sh
           bash -n scripts/stop-local-supabase.sh
+
+      - name: Product colour single-selection contract tests
+        run: node tests/product-color-selection-contract.cjs
 
       - name: Run checkout RPC contract checks
         run: node tests/checkout-contract-check.cjs
