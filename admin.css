@@ -257,3 +257,5 @@ body .admin-language-host #pmLanguageSwitcher button{min-height:32px!important;h
 .push-admin-settings p{margin:7px 0 16px;color:var(--muted);font-size:13px;line-height:1.7}
 .push-admin-settings button{min-width:210px}
 .push-admin-settings [data-push-status]{display:block;margin-top:10px}
+
+.facebook-video-status{display:block;color:#aeb8c6;font-size:12px;line-height:1.55;overflow-wrap:anywhere}.facebook-video-status:not(:empty){margin-top:2px}

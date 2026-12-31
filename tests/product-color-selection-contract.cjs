@@ -17,7 +17,7 @@ assert.doesNotMatch(product, /mainImageButton\.onclick=\(\)=>updateSelectedVaria
 assert.match(product, /color:selectedColor/, "The selected colour must remain attached to cart and direct-order items.");
 assert.match(styles, /\.detail-color-option\[aria-checked="true"\]::after[\s\S]*?content:"✓"/, "A checkmark must make the selected colour obvious.");
 assert.match(themeStyles, /\.detail-color-option\[aria-checked="true"\]/, "Custom themes must style the selected radio state.");
-assert.match(productHtml, /product\.js\?v=color-selection-v2/, "The updated product selection script must bypass stale browser cache.");
+assert.match(productHtml, /product\.js\?v=facebook-video-autoconvert-v1/, "The updated product selection script must bypass stale browser cache.");
 assert.match(productHtml, /color-selection=v2/, "Updated product colour styles must bypass stale browser cache.");
 
 console.log("Product colour single-selection contract checks passed.");
